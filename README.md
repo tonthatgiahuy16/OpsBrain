@@ -6,10 +6,10 @@ OpsBrain is an evidence-first knowledge system for IT incident investigation. It
 
 ## Current status
 
-- **Merged baseline:** `6bfd12f` (Pull Request #50, 2026-11-26).
-- **M5 closure:** shared error envelopes, request tracing, explicit query strategy/context behavior, and the contract-aligned reindex API.
-- **Latest local verification:** `283 passed in 24.12s`, with `0 failed`, `0 skipped`, and `0 warnings`; `git diff --check` passed.
-- **Live local E2E:** separate author and reviewer principals completed ingestion, cross-principal job reads, document state, independent approval, vector query, and reindex flows. The reviewer had all seven baseline capabilities.
+- **Merged baseline:** `4c81b92` (Pull Request #53, 2026-11-27).
+- **M6 closure:** PostgreSQL `english` full-text derived indexing (`tsvector` + GIN + RLS, migration `c6d4e2f1a8b3`), ACL-safe hybrid retrieval with deterministic RRF (`k=60`), configuration-aware `auto` strategy, and `v1.2` vector/hybrid comparison artifacts.
+- **Latest local verification:** `295 passed in 39.87s` across `opsbrain_test` and `opsbrain_concurrency_test`, with `0 failed`, `0 skipped`, and `0 warnings`; `alembic check` and `git diff --check` passed.
+- **Live local E2E (M5):** separate author and reviewer principals completed ingestion, cross-principal job reads, document state, independent approval, vector query, and reindex flows. The reviewer had all seven baseline capabilities.
 
 This is a local prototype, not a production incident-management platform.
 
@@ -18,9 +18,9 @@ This is a local prototype, not a production incident-management platform.
 - Validated Markdown ingestion with immutable document versions, lifecycle state, audit events, and idempotency.
 - Queued ingestion and reindex jobs with worker attempts, lease fencing, and stale-worker reclaim.
 - Organization isolation, user/team/role ACL resolution, capability enforcement, and PostgreSQL RLS for protected records.
-- ACL-safe vector retrieval with evidence citations and abstention.
+- ACL-safe vector, PostgreSQL `english` full-text (`tsvector`/GIN), and hybrid RRF (`k=60`) retrieval with evidence citations and abstention.
 - Document state, review, ingestion, query, and reindex HTTP endpoints.
-- Reproducible vector-only and ACL-sensitive evaluation artifacts.
+- Reproducible vector-only, ACL-sensitive, and `v1.2` vector/hybrid comparison evaluation artifacts.
 
 ## Quick start
 
@@ -124,8 +124,8 @@ The test databases persist in the local Docker volume and can be reused on later
 
 ## Current limitations
 
-- Retrieval is vector-only and `response_mode: answer` is not implemented.
-- Full-text/RRF retrieval is Milestone 6; bounded graph expansion is Milestone 7.
+- `response_mode: answer` (LLM generation) is not implemented; queries currently return `evidence_only`.
+- Bounded graph expansion is Milestone 7 and remains unimplemented.
 - The sample corpus and evaluation data are synthetic. Results apply only to the recorded corpus, access context, model, and configuration.
 - Production deployment, external-effect recovery, worker heartbeat, backup/restore, and the Obsidian plugin remain future work.
 
@@ -143,7 +143,9 @@ The test databases persist in the local Docker volume and can be reused on later
 | Path | Purpose |
 | --- | --- |
 | `src/api/` | FastAPI routes, authentication, and error responses |
-| `src/ingestion/` | Validation, lifecycle, retrieval, and background workers |
+| `src/authorization/` | Capability enforcement and ACL resolution |
+| `src/ingestion/` | Validation, lifecycle, chunking, and background workers |
+| `src/retrieval/` | Vector, full-text, and RRF hybrid retrieval |
 | `src/models/` | SQLAlchemy storage models |
 | `alembic/` | Schema migrations and RLS policies |
 | `scripts/` | Operators, sample data, workers, and evaluation runners |
