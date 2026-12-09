@@ -91,6 +91,7 @@ def test_all_gold_datasets_parse_and_score_cleanly() -> None:
     for filename in (
         "gold_questions_v1.jsonl",
         "gold_questions_v1_1.jsonl",
+        "gold_questions_v1_3.jsonl",
         "acl_sensitive_gold_questions_v0.jsonl",
     ):
         cases = _load_cases(root / filename)

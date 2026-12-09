@@ -535,7 +535,10 @@ Request body:
   `full_text_configuration` (hiện tại là `english`) và chọn `vector` khi
   `full_text_configuration` là `null`; gọi tường minh `strategy: hybrid` khi
   configuration chưa bật full-text trả `503 retrieval_unavailable`.
-  `hybrid_graph` vẫn trả `422 unsupported_retrieval_strategy` cho đến M7.
+  `strategy: hybrid_graph` dùng hybrid seed kết hợp bounded graph expansion
+  trên các tài liệu và quan hệ đã qua ACL/lifecycle/temporal filtering; gọi
+  tường minh `hybrid_graph` khi configuration chưa bật `full_text_configuration`
+  hoặc `relationship_extractor_version` trả `503 retrieval_unavailable`.
 - Public API M6 không thêm `full_text` strategy độc lập. Full-text source tồn
   tại để phục vụ hybrid và evaluation, không được âm thầm fallback từ hybrid
   về vector-only khi full-text unavailable.
@@ -757,7 +760,7 @@ Request body cho toàn organization:
 - `scope.type` nhận `documents` hoặc `organization`.
 - `document_ids` bắt buộc và không được rỗng khi scope là `documents`.
 - `document_ids` không được xuất hiện khi scope là `organization`.
-- `targets` là danh sách không rỗng gồm `chunks`, `embeddings`, `full_text` hoặc `relationships`. Ở baseline Milestone 6 hiện tại, backend hỗ trợ singleton `["chunks"]`, `["embeddings"]` hoặc `["full_text"]`; target `relationships` hoặc danh sách nhiều target thuộc milestone sau và hiện trả `422 invalid_target`.
+- `targets` là danh sách không rỗng gồm `chunks`, `embeddings`, `full_text` hoặc `relationships`. Ở baseline Milestone 7 hiện tại, backend hỗ trợ singleton `["chunks"]`, `["embeddings"]`, `["full_text"]` hoặc `["relationships"]`; danh sách nhiều target thuộc milestone sau và hiện trả `422 invalid_target`.
 - `reason` là chuỗi bắt buộc và không được rỗng.
 - Reindex sử dụng source document và current version trong PostgreSQL.
 - Request không được yêu cầu backend đọc một filesystem path tùy ý.
