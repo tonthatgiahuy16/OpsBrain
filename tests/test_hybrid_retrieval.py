@@ -47,3 +47,11 @@ def test_rrf_rejects_mismatched_provenance_for_the_same_chunk():
 def test_auto_uses_vector_only_when_full_text_is_not_configured():
     assert _resolve_strategy("auto", full_text_configuration=None) == "vector"
     assert _resolve_strategy("auto", full_text_configuration="english") == "hybrid"
+
+
+def test_graph_strategy_is_preserved_for_configuration_gate():
+    assert _resolve_strategy(
+        "hybrid_graph",
+        full_text_configuration="english",
+        relationship_extractor_version="frontmatter-v1",
+    ) == "hybrid_graph"

@@ -1,0 +1,1342 @@
+{
+  "run_at": "2026-12-09T11:49:30.522570+00:00",
+  "dataset_version": "gold-questions-v1.3",
+  "strategy": "hybrid",
+  "response_mode": "evidence_only",
+  "top_k": 5,
+  "cases": [
+    {
+      "id": "GQ-013",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-service",
+        "payment-service"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-service",
+        "payment-service"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-service#Operational context",
+        "fraud-service#Responsibilities",
+        "payment-service#Dependencies",
+        "payment-service#Responsibilities"
+      ],
+      "retrieved_sections": [
+        "fraud-service#Operational context",
+        "payment-service-deployment-v1-4-1#Summary",
+        "checkout-service#Operational context",
+        "payment-service#Operational context",
+        "payment-service-http-503-postmortem-2026-10-01#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "fraud-service#Operational context"
+      ],
+      "section_recall_at_k": 0.25,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "aa53668f-9d70-4b53-b228-d552fe51af13",
+        "query_id": "818abb48-8309-4b74-b83b-f21c7c06bdff",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-service",
+            "document_version": 2,
+            "chunk_id": "bdc1bbdf-51b0-4737-8758-b1f5c640bd42",
+            "document_type": "service",
+            "title": "Fraud Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/fraud-service.md",
+            "excerpt": "Payment Service calls Fraud Service before authorizing transactions that require risk evaluation.\n\nFraud Service was not identified as a cause of the HTTP 503 incident in the current synthetic scenario.",
+            "scores": {
+              "vector": 0.8546350755929482,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-deployment-v1-4-1",
+            "document_version": 2,
+            "chunk_id": "e6443184-872f-4292-b3c9-86a43931873a",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.1",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-1.md",
+            "excerpt": "Version 1.4.1 of Payment Service was deployed as a synthetic hotfix during the HTTP 503 incident.",
+            "scores": {
+              "vector": 0.7985999108195486,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "checkout-service",
+            "document_version": 2,
+            "chunk_id": "79ca231a-d97e-4d00-b518-5fbcab9d2f9d",
+            "document_type": "service",
+            "title": "Checkout Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/checkout-service.md",
+            "excerpt": "During the HTTP 503 incident, some checkout requests failed because Payment Service was temporarily unavailable.\n\nCheckout Service itself remained healthy and was not identified as the source of the failure.",
+            "scores": {
+              "vector": 0.7563110975676115,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service",
+            "document_version": 2,
+            "chunk_id": "2af92ecb-8b8f-4e18-8a59-74a4d869c638",
+            "document_type": "service",
+            "title": "Payment Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/payment-service.md",
+            "excerpt": "The service is used as the central component in the sample incident scenario. A deployment introduces a configuration problem that causes HTTP 503 responses and triggers an alert.",
+            "scores": {
+              "vector": 0.7371095105540169,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "4b54fa9d-67e0-4b60-b974-c53b933329bf",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "Payment Service intermittently returned HTTP 503 responses for 31 minutes after deployment version 1.4.0 changed the database connection-pool configuration.\n\nThis postmortem describes a synthetic incident created for the OpsBrain sample vault. It contains no real customer or production data.",
+            "scores": {
+              "vector": 0.7355963649388881,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 621,
+          "generation": null,
+          "total": 621
+        }
+      }
+    },
+    {
+      "id": "GQ-015",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-restore-reviewed-pool-config#Preconditions"
+      ],
+      "retrieved_sections": [
+        "payment-service-restore-reviewed-pool-config#Preconditions",
+        "payment-service-http-503-postmortem-2026-10-01#Action items",
+        "payment-service-restore-reviewed-pool-config#Step 2 \u2014 Prepare the proposed change",
+        "payment-service-restore-reviewed-pool-config#Purpose",
+        "payment-service-503-diagnosis#Decision"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-restore-reviewed-pool-config#Preconditions"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "33e6bfb1-19f6-4c82-9220-79960c1d2ba5",
+        "query_id": "b5822ca5-a142-4157-b2b7-de57e5e5f209",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "809bb58d-8dde-4544-b6a6-d880aeb560a6",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "Before proposing recovery, confirm that:\n\n- The active deployment changed `pool_size` or `max_overflow`.\n- Application or database evidence supports connection-pool exhaustion.\n- The last reviewed configuration is known.\n- PostgreSQL capacity has been considered.\n- A rollback condition has been defined.\n\nIf these conditions are not met, stop and continue diagnosis.",
+            "scores": {
+              "vector": 0.7185956825283788,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "8d893f79-0f90-4a4a-b1f0-2de4b6db0f0d",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "1. Add validation for database connection-pool configuration.\n2. Add an observable metric for connection checkout wait time.\n3. Review and approve the Payment Service HTTP 503 diagnosis runbook.\n4. Add a regression test covering constrained connection-pool capacity.\n5. Require human approval before applying pool changes in the synthetic workflow.\n6. Record post-change verification before closing an incident.",
+            "scores": {
+              "vector": 0.7079932315313471,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "65d68e7f-1e6e-4ce4-89c8-0ff625e3bc01",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "The proposal must include:\n\n- Current configuration.\n- Last reviewed configuration.\n- Supporting evidence.\n- Expected effect.\n- Deployment method.\n- Verification checks.\n- Rollback condition.\n\nFor the synthetic HTTP 503 scenario, the proposed change is to restore `pool_size` from 4 to 40 while keeping `max_overflow` at 0.",
+            "scores": {
+              "vector": 0.7023754520754248,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "940163e6-5c3c-4a9c-9de9-e410ca07be01",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "Use this synthetic recovery runbook when approved evidence shows that an unsafe SQLAlchemy connection-pool change is contributing to Payment Service failures.\n\nThis procedure has not been executed against a real production Payment Service.",
+            "scores": {
+              "vector": 0.6833463137369173,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "153b1b42-a098-4e53-8dac-40f1bdea095b",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Connection-pool exhaustion is supported when several signals align:\n\n- HTTP 503 errors began after a pool-related change.\n- Application logs show connection acquisition timeout or pool-limit errors.\n- Connection wait time increased.\n- Restoring the previous reviewed configuration reduces the error rate.\n\nIf these signals do not align, stop using this runbook and continue with a broader HTTP 503 investigation.",
+            "scores": {
+              "vector": 0.6800314796000659,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 447,
+          "generation": null,
+          "total": 447
+        }
+      }
+    },
+    {
+      "id": "GQ-016",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-restore-reviewed-pool-config#Step 5 \u2014 Verify the result"
+      ],
+      "retrieved_sections": [
+        "payment-service-http-503-postmortem-2026-10-01#Action items",
+        "payment-service-http-503-2026-10-01#Mitigation",
+        "payment-service-restore-reviewed-pool-config#Step 2 \u2014 Prepare the proposed change",
+        "payment-service-http-503-postmortem-2026-10-01#Contributing factors",
+        "payment-service-connection-pool-saturation-alert#Safety rule"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "75e4a4a4-169e-4736-866e-53437015892d",
+        "query_id": "e89d7d72-ab6a-4d0b-a84c-0bb7983165ea",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "8d893f79-0f90-4a4a-b1f0-2de4b6db0f0d",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "1. Add validation for database connection-pool configuration.\n2. Add an observable metric for connection checkout wait time.\n3. Review and approve the Payment Service HTTP 503 diagnosis runbook.\n4. Add a regression test covering constrained connection-pool capacity.\n5. Require human approval before applying pool changes in the synthetic workflow.\n6. Record post-change verification before closing an incident.",
+            "scores": {
+              "vector": 0.725351772467871,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-http-503-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "57e5234b-5309-491c-8ef3-257b2efb1e9b",
+            "document_type": "incident",
+            "title": "Payment Service HTTP 503 Incident",
+            "source_uri": "obsidian://sample-vault/payment-service/incidents/payment-service-http-503.md",
+            "excerpt": "The `pool_size` setting was restored to 40 and the Payment Service instances were restarted in a controlled sequence.",
+            "scores": {
+              "vector": 0.7161746069349382,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "65d68e7f-1e6e-4ce4-89c8-0ff625e3bc01",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "The proposal must include:\n\n- Current configuration.\n- Last reviewed configuration.\n- Supporting evidence.\n- Expected effect.\n- Deployment method.\n- Verification checks.\n- Rollback condition.\n\nFor the synthetic HTTP 503 scenario, the proposed change is to restore `pool_size` from 4 to 40 while keeping `max_overflow` at 0.",
+            "scores": {
+              "vector": 0.715582055782234,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "ebf51808-b25b-438e-893c-028437d3d245",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "- The pool configuration change did not receive a load-oriented validation.\n- No automated check compared the new pool size with the reviewed baseline.\n- The alert detected elevated 5xx responses but did not identify connection-pool saturation directly.\n- The diagnosis procedure had not yet been documented as a reviewed runbook.",
+            "scores": {
+              "vector": 0.6866493713948827,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "70ace669-e3d3-4d8b-a1d9-5e0bce19819f",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "This alert must not automatically increase pool capacity, restart Payment Service or apply rollback. Any configuration change requires authorized human approval and post-change verification.",
+            "scores": {
+              "vector": 0.6801639008620028,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 388,
+          "generation": null,
+          "total": 388
+        }
+      }
+    },
+    {
+      "id": "GQ-017",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-http-503-2026-10-01",
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-http-503-2026-10-01",
+        "payment-service-restore-reviewed-pool-config"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-http-503-2026-10-01#Mitigation",
+        "payment-service-restore-reviewed-pool-config#Rollback condition"
+      ],
+      "retrieved_sections": [
+        "payment-service-restore-reviewed-pool-config#Preconditions",
+        "payment-service-connection-pool-saturation-alert#Safety rule",
+        "payment-service-http-503-2026-10-01#Mitigation",
+        "payment-service-restore-reviewed-pool-config#Step 2 \u2014 Prepare the proposed change",
+        "payment-service-http-503-postmortem-2026-10-01#Contributing factors"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-http-503-2026-10-01#Mitigation"
+      ],
+      "section_recall_at_k": 0.5,
+      "citation_correct": [
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "0b125a6e-48be-4512-866f-222869ec870c",
+        "query_id": "ed485e66-30c1-4e9c-bd7f-102bd804ee20",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "809bb58d-8dde-4544-b6a6-d880aeb560a6",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "Before proposing recovery, confirm that:\n\n- The active deployment changed `pool_size` or `max_overflow`.\n- Application or database evidence supports connection-pool exhaustion.\n- The last reviewed configuration is known.\n- PostgreSQL capacity has been considered.\n- A rollback condition has been defined.\n\nIf these conditions are not met, stop and continue diagnosis.",
+            "scores": {
+              "vector": 0.755335884532437,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "70ace669-e3d3-4d8b-a1d9-5e0bce19819f",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "This alert must not automatically increase pool capacity, restart Payment Service or apply rollback. Any configuration change requires authorized human approval and post-change verification.",
+            "scores": {
+              "vector": 0.7309260918917927,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-http-503-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "57e5234b-5309-491c-8ef3-257b2efb1e9b",
+            "document_type": "incident",
+            "title": "Payment Service HTTP 503 Incident",
+            "source_uri": "obsidian://sample-vault/payment-service/incidents/payment-service-http-503.md",
+            "excerpt": "The `pool_size` setting was restored to 40 and the Payment Service instances were restarted in a controlled sequence.",
+            "scores": {
+              "vector": 0.7304382495267545,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "65d68e7f-1e6e-4ce4-89c8-0ff625e3bc01",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "The proposal must include:\n\n- Current configuration.\n- Last reviewed configuration.\n- Supporting evidence.\n- Expected effect.\n- Deployment method.\n- Verification checks.\n- Rollback condition.\n\nFor the synthetic HTTP 503 scenario, the proposed change is to restore `pool_size` from 4 to 40 while keeping `max_overflow` at 0.",
+            "scores": {
+              "vector": 0.6902736879047653,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "ebf51808-b25b-438e-893c-028437d3d245",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "- The pool configuration change did not receive a load-oriented validation.\n- No automated check compared the new pool size with the reviewed baseline.\n- The alert detected elevated 5xx responses but did not identify connection-pool saturation directly.\n- The diagnosis procedure had not yet been documented as a reviewed runbook.",
+            "scores": {
+              "vector": 0.688994876505855,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 347,
+          "generation": null,
+          "total": 347
+        }
+      }
+    },
+    {
+      "id": "GQ-018",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": null,
+      "expected_sections": [],
+      "retrieved_sections": [
+        "payment-service-restore-reviewed-pool-config#Preconditions",
+        "payment-service-restore-reviewed-pool-config#Step 2 \u2014 Prepare the proposed change",
+        "payment-service-http-503-postmortem-2026-10-01#Root cause",
+        "payment-service-http-503-2026-10-01#Mitigation",
+        "payment-service-deployment-v1-4-1#Configuration change"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": null,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": false,
+      "response": {
+        "request_id": "b794558b-54cd-4794-a6fa-efd99ece4d8a",
+        "query_id": "9166bf31-7971-4ee3-9c29-25690447d365",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "809bb58d-8dde-4544-b6a6-d880aeb560a6",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "Before proposing recovery, confirm that:\n\n- The active deployment changed `pool_size` or `max_overflow`.\n- Application or database evidence supports connection-pool exhaustion.\n- The last reviewed configuration is known.\n- PostgreSQL capacity has been considered.\n- A rollback condition has been defined.\n\nIf these conditions are not met, stop and continue diagnosis.",
+            "scores": {
+              "vector": 0.6529128453108158,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "65d68e7f-1e6e-4ce4-89c8-0ff625e3bc01",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "The proposal must include:\n\n- Current configuration.\n- Last reviewed configuration.\n- Supporting evidence.\n- Expected effect.\n- Deployment method.\n- Verification checks.\n- Rollback condition.\n\nFor the synthetic HTTP 503 scenario, the proposed change is to restore `pool_size` from 4 to 40 while keeping `max_overflow` at 0.",
+            "scores": {
+              "vector": 0.6519885580478428,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "43918b41-572a-4a89-910e-dd566f904488",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "Deployment version 1.4.0 reduced the SQLAlchemy `pool_size` setting from 40 to 4 while keeping `max_overflow` at 0.\n\nDuring increased request volume, all four available connections were checked out. Additional requests waited for a connection and eventually timed out, after which Payment Service returned HTTP 503 in the synthetic scenario.",
+            "scores": {
+              "vector": 0.6502044500139104,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-http-503-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "57e5234b-5309-491c-8ef3-257b2efb1e9b",
+            "document_type": "incident",
+            "title": "Payment Service HTTP 503 Incident",
+            "source_uri": "obsidian://sample-vault/payment-service/incidents/payment-service-http-503.md",
+            "excerpt": "The `pool_size` setting was restored to 40 and the Payment Service instances were restarted in a controlled sequence.",
+            "scores": {
+              "vector": 0.6478926035749826,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-deployment-v1-4-1",
+            "document_version": 2,
+            "chunk_id": "461cef93-e486-4e30-a8eb-f65dca7ab81d",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.1",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-1.md",
+            "excerpt": "The SQLAlchemy pool configuration restored `pool_size` from 4 to 40 while keeping `max_overflow` at 0.\n\nNo unrelated application behavior was intentionally changed by this synthetic hotfix.",
+            "scores": {
+              "vector": 0.6308402134991918,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 533,
+          "generation": null,
+          "total": 533
+        }
+      }
+    },
+    {
+      "id": "GQ-019",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-deployment-v1-4-0"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-deployment-v1-4-0"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-deployment-v1-4-0#Suspected change"
+      ],
+      "retrieved_sections": [
+        "payment-service-http-503-postmortem-2026-10-01#Root cause",
+        "payment-service-http-503-2026-10-01#Evidence",
+        "payment-service-deployment-v1-4-1#Configuration change",
+        "payment-service-deployment-v1-3-2#Configuration",
+        "payment-service-deployment-v1-4-0#Suspected change"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-deployment-v1-4-0#Suspected change"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "7c1f9da5-4e3c-4a1a-a9d4-2a09d56c4112",
+        "query_id": "81310856-b254-4d0f-b527-0543f2a5786c",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "43918b41-572a-4a89-910e-dd566f904488",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "Deployment version 1.4.0 reduced the SQLAlchemy `pool_size` setting from 40 to 4 while keeping `max_overflow` at 0.\n\nDuring increased request volume, all four available connections were checked out. Additional requests waited for a connection and eventually timed out, after which Payment Service returned HTTP 503 in the synthetic scenario.",
+            "scores": {
+              "vector": 0.8575238926751803,
+              "full_text": 0.009009009227156639,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-http-503-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "b3c98ced-7fa4-4279-b6d0-3b49112e5bc1",
+            "document_type": "incident",
+            "title": "Payment Service HTTP 503 Incident",
+            "source_uri": "obsidian://sample-vault/payment-service/incidents/payment-service-http-503.md",
+            "excerpt": "- HTTP 503 responses increased after deployment version 1.4.0.\n- Database connection wait time increased during the same interval.\n- The deployed SQLAlchemy settings changed `pool_size` from 40 to 4 while `max_overflow` remained 0.\n- Error rates decreased after the previous reviewed `pool_size` setting was restored.",
+            "scores": {
+              "vector": 0.7818581179972742,
+              "full_text": 0.005524862091988325,
+              "rrf": 0.0315136476426799
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-deployment-v1-4-1",
+            "document_version": 2,
+            "chunk_id": "461cef93-e486-4e30-a8eb-f65dca7ab81d",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.1",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-1.md",
+            "excerpt": "The SQLAlchemy pool configuration restored `pool_size` from 4 to 40 while keeping `max_overflow` at 0.\n\nNo unrelated application behavior was intentionally changed by this synthetic hotfix.",
+            "scores": {
+              "vector": 0.8588800682639969,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-deployment-v1-3-2",
+            "document_version": 2,
+            "chunk_id": "ace5327e-2501-4694-a02f-1403aeb55989",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.3.2",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-3-2.md",
+            "excerpt": "The reviewed SQLAlchemy pool configuration used `pool_size: 40` and `max_overflow: 0`.\n\nConnections were opened on demand. With overflow disabled, the application pool allowed at most 40 simultaneous checked-out connections per application instance.",
+            "scores": {
+              "vector": 0.852499791830792,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-deployment-v1-4-0",
+            "document_version": 2,
+            "chunk_id": "96fac71c-5bdf-4e9a-ab4b-22b60b094c00",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.0",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-0.md",
+            "excerpt": "The SQLAlchemy `pool_size` setting was reduced from 40 to 4 while `max_overflow` remained 0.\n\nWith overflow disabled, the application pool allowed at most four simultaneous checked-out connections per application instance. This change may have caused connection exhaustion under load.",
+            "scores": {
+              "vector": 0.8503720938715823,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 346,
+          "generation": null,
+          "total": 346
+        }
+      }
+    },
+    {
+      "id": "GQ-020",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-high-5xx-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-high-5xx-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-high-5xx-alert#Observed event"
+      ],
+      "retrieved_sections": [
+        "payment-service-high-5xx-alert#Observed event",
+        "payment-service-connection-pool-saturation-alert#Scenario status",
+        "payment-service-http-503-postmortem-2026-10-01#Related documents",
+        "checkout-service#Operational context",
+        "payment-service-high-5xx-alert#Trigger condition"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-high-5xx-alert#Observed event"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "552a983d-46d6-4a54-89f6-8f82eeed85be",
+        "query_id": "ee2ccc17-15ff-4f31-ad1d-c29d1a87fad9",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-high-5xx-alert",
+            "document_version": 2,
+            "chunk_id": "76fc8c58-a420-43de-8bec-d5fcb0d0e871",
+            "document_type": "alert",
+            "title": "Payment Service High 5xx Rate",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-high-5xx.md",
+            "excerpt": "The alert fired at `2026-10-01T09:07:00+07:00`, seven minutes after deployment version 1.4.0 began.",
+            "scores": {
+              "vector": 0.7903984146112344,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "8b372c5e-879e-4fe4-883f-34a9744a111b",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "This alert did not exist during the HTTP 503 incident on `2026-10-01`.\n\nIt was proposed as a postmortem action item and remains `in_review`. The sample vault does not claim that the alert rule has been deployed.",
+            "scores": {
+              "vector": 0.7190648812721716,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "116769d9-d04e-4549-ba2c-059887ef4a36",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "- Incident: [[incidents/payment-service-http-503]]\n- Deployment: [[deployments/payment-service-v1-4-0]]\n- Alert: [[alerts/payment-service-high-5xx]]\n- Runbook: [[runbooks/payment-service-503-diagnosis]]",
+            "scores": {
+              "vector": 0.686456391121434,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "checkout-service",
+            "document_version": 2,
+            "chunk_id": "79ca231a-d97e-4d00-b518-5fbcab9d2f9d",
+            "document_type": "service",
+            "title": "Checkout Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/checkout-service.md",
+            "excerpt": "During the HTTP 503 incident, some checkout requests failed because Payment Service was temporarily unavailable.\n\nCheckout Service itself remained healthy and was not identified as the source of the failure.",
+            "scores": {
+              "vector": 0.6693854548478556,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-high-5xx-alert",
+            "document_version": 2,
+            "chunk_id": "0ff1a60c-0064-4bbe-a362-8cada2038d83",
+            "document_type": "alert",
+            "title": "Payment Service High 5xx Rate",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-high-5xx.md",
+            "excerpt": "The alert fires when the proportion of HTTP 5xx responses exceeds 5 percent of Payment Service requests for five consecutive minutes.",
+            "scores": {
+              "vector": 0.6688838415646191,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 295,
+          "generation": null,
+          "total": 295
+        }
+      }
+    },
+    {
+      "id": "GQ-021",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "checkout-service",
+        "fraud-service",
+        "payment-service"
+      ],
+      "retrieved_expected_document_ids": [
+        "checkout-service",
+        "fraud-service",
+        "payment-service"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "checkout-service#Dependencies",
+        "fraud-service#Purpose",
+        "payment-service#Dependencies"
+      ],
+      "retrieved_sections": [
+        "checkout-service#Dependencies",
+        "checkout-service#Purpose",
+        "payment-service#Dependencies",
+        "fraud-service#Purpose",
+        "fraud-service#Operational context"
+      ],
+      "retrieved_expected_sections": [
+        "checkout-service#Dependencies",
+        "fraud-service#Purpose",
+        "payment-service#Dependencies"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "a3ca46c3-547f-4be6-8400-883ac816a6da",
+        "query_id": "d39c8127-fae3-42ba-97c5-f027660c555a",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "checkout-service",
+            "document_version": 2,
+            "chunk_id": "08262a33-03a6-4e39-85c6-f42e5f822499",
+            "document_type": "service",
+            "title": "Checkout Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/checkout-service.md",
+            "excerpt": "Checkout Service depends on Payment Service to authorize payment transactions.",
+            "scores": {
+              "vector": 0.7774661248841583,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "checkout-service",
+            "document_version": 2,
+            "chunk_id": "b450706b-9f79-418e-b8c7-9e568cda0c55",
+            "document_type": "service",
+            "title": "Checkout Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/checkout-service.md",
+            "excerpt": "Checkout Service coordinates the synthetic checkout workflow and requests payment authorization from Payment Service.",
+            "scores": {
+              "vector": 0.7430578163931204,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service",
+            "document_version": 2,
+            "chunk_id": "3b03de8f-6eaf-46e6-aeda-e71862dece90",
+            "document_type": "service",
+            "title": "Payment Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/payment-service.md",
+            "excerpt": "Payment Service calls Fraud Service before authorizing transactions that require risk evaluation.",
+            "scores": {
+              "vector": 0.72365698923379,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-service",
+            "document_version": 2,
+            "chunk_id": "96c85468-9970-4a07-a457-69d36c004fd5",
+            "document_type": "service",
+            "title": "Fraud Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/fraud-service.md",
+            "excerpt": "Fraud Service evaluates synthetic payment transactions and returns a risk decision to Payment Service.",
+            "scores": {
+              "vector": 0.7090769485968869,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "fraud-service",
+            "document_version": 2,
+            "chunk_id": "bdc1bbdf-51b0-4737-8758-b1f5c640bd42",
+            "document_type": "service",
+            "title": "Fraud Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/fraud-service.md",
+            "excerpt": "Payment Service calls Fraud Service before authorizing transactions that require risk evaluation.\n\nFraud Service was not identified as a cause of the HTTP 503 incident in the current synthetic scenario.",
+            "scores": {
+              "vector": 0.6925185071782137,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 265,
+          "generation": null,
+          "total": 265
+        }
+      }
+    },
+    {
+      "id": "GQ-022",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service",
+        "payment-service-http-503-2026-10-01",
+        "payment-service-http-503-postmortem-2026-10-01"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-http-503-postmortem-2026-10-01"
+      ],
+      "recall_at_k": 0.3333333333333333,
+      "expected_sections": [
+        "payment-service#Operational context",
+        "payment-service-http-503-2026-10-01#Summary",
+        "payment-service-http-503-postmortem-2026-10-01#Summary"
+      ],
+      "retrieved_sections": [
+        "payment-service-http-503-postmortem-2026-10-01#Summary",
+        "payment-service-http-503-postmortem-2026-10-01#Related documents",
+        "payment-service-deployment-v1-4-1#Summary",
+        "fraud-service#Operational context",
+        "checkout-service#Operational context"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-http-503-postmortem-2026-10-01#Summary"
+      ],
+      "section_recall_at_k": 0.3333333333333333,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "abstention_correct": true,
+      "response": {
+        "request_id": "3bd581b0-3d77-45d5-ac08-466a7ee3a1a5",
+        "query_id": "2b469425-1849-445d-9cf1-a8d2d81c46af",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "4b54fa9d-67e0-4b60-b974-c53b933329bf",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "Payment Service intermittently returned HTTP 503 responses for 31 minutes after deployment version 1.4.0 changed the database connection-pool configuration.\n\nThis postmortem describes a synthetic incident created for the OpsBrain sample vault. It contains no real customer or production data.",
+            "scores": {
+              "vector": 0.7794082861609718,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "116769d9-d04e-4549-ba2c-059887ef4a36",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "- Incident: [[incidents/payment-service-http-503]]\n- Deployment: [[deployments/payment-service-v1-4-0]]\n- Alert: [[alerts/payment-service-high-5xx]]\n- Runbook: [[runbooks/payment-service-503-diagnosis]]",
+            "scores": {
+              "vector": 0.7756801247596796,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-deployment-v1-4-1",
+            "document_version": 2,
+            "chunk_id": "e6443184-872f-4292-b3c9-86a43931873a",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.1",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-1.md",
+            "excerpt": "Version 1.4.1 of Payment Service was deployed as a synthetic hotfix during the HTTP 503 incident.",
+            "scores": {
+              "vector": 0.7713845508465562,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-service",
+            "document_version": 2,
+            "chunk_id": "bdc1bbdf-51b0-4737-8758-b1f5c640bd42",
+            "document_type": "service",
+            "title": "Fraud Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/fraud-service.md",
+            "excerpt": "Payment Service calls Fraud Service before authorizing transactions that require risk evaluation.\n\nFraud Service was not identified as a cause of the HTTP 503 incident in the current synthetic scenario.",
+            "scores": {
+              "vector": 0.7612527889400521,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "checkout-service",
+            "document_version": 2,
+            "chunk_id": "79ca231a-d97e-4d00-b518-5fbcab9d2f9d",
+            "document_type": "service",
+            "title": "Checkout Service",
+            "source_uri": "obsidian://sample-vault/payment-service/services/checkout-service.md",
+            "excerpt": "During the HTTP 503 incident, some checkout requests failed because Payment Service was temporarily unavailable.\n\nCheckout Service itself remained healthy and was not identified as the source of the failure.",
+            "scores": {
+              "vector": 0.7525239964624666,
+              "full_text": null,
+              "rrf": 0.015384615384615385
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "sample-vault-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 353,
+          "generation": null,
+          "total": 353
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 9,
+    "recall_at_5_document_level": 0.8571428571428571,
+    "section_recall_at_5": 0.5625,
+    "answerable_cases_with_any_expected_evidence": 1.0,
+    "citation_accuracy_document_level": 0.475,
+    "abstention_accuracy": 0.8888888888888888,
+    "acl_leakage_cases": [],
+    "metrics_by_category": {
+      "exact identifier": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.3,
+        "abstention_accuracy": 1.0,
+        "acl_leakage_cases": []
+      },
+      "multi-hop": {
+        "case_count": 4,
+        "recall_at_5_document_level": 0.8,
+        "section_recall_at_5": 0.5,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.6,
+        "abstention_accuracy": 1.0,
+        "acl_leakage_cases": []
+      },
+      "semantic symptom": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 0.5,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.4,
+        "abstention_accuracy": 1.0,
+        "acl_leakage_cases": []
+      },
+      "unanswerable": {
+        "case_count": 1,
+        "recall_at_5_document_level": null,
+        "section_recall_at_5": null,
+        "answerable_cases_with_any_expected_evidence": null,
+        "citation_accuracy_document_level": null,
+        "abstention_accuracy": 0.0,
+        "acl_leakage_cases": []
+      }
+    },
+    "failed_cases": [
+      "GQ-013",
+      "GQ-016",
+      "GQ-017",
+      "GQ-018",
+      "GQ-022"
+    ]
+  }
+}

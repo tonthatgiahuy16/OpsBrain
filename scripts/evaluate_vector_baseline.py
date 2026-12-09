@@ -276,7 +276,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument(
         "--strategy",
-        choices=("vector", "hybrid"),
+        choices=("vector", "hybrid", "hybrid_graph"),
         default="vector",
         help="Fixed retrieval strategy; never compare runs with implicit auto selection.",
     )

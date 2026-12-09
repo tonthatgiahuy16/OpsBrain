@@ -38,7 +38,6 @@ class Organization(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
-
     __table_args__ = (
         UniqueConstraint("organization_key"),
         CheckConstraint(
@@ -54,7 +53,6 @@ class Organization(Base):
             name="status_allowed",
         ),
     )
-
 
 class Principal(Base):
     __tablename__ = "principals"
@@ -1637,45 +1635,68 @@ class ChunkFullTextIndex(Base):
 
     __table_args__ = (
         UniqueConstraint("organization_id", "derived_set_id", "chunk_id"),
+        ForeignKeyConstraint(["organization_id", "derived_set_id"], ["derived_sets.organization_id", "derived_sets.id"], name="fk_chunk_full_text_indexes_derived_set", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["organization_id", "derived_set_id", "chunk_id"], ["chunks.organization_id", "chunks.derived_set_id", "chunks.id"], name="fk_chunk_full_text_indexes_chunk", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["organization_id", "document_pk", "document_version_id"], ["document_versions.organization_id", "document_versions.document_pk", "document_versions.id"], name="fk_chunk_full_text_indexes_document_version", ondelete="RESTRICT"),
+        CheckConstraint("full_text_configuration = 'english'", name="full_text_configuration_allowed"),
+        CheckConstraint("input_hash ~ '^[0-9a-f]{64}$'", name="input_hash_sha256_hex"),
+        Index("ix_chunk_full_text_indexes_lookup", "organization_id", "derived_set_id", "chunk_id"),
+        Index("ix_chunk_full_text_indexes_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+
+class DocumentRelationship(Base):
+    """Immutable, provenance-bound directed edge derived from frontmatter."""
+
+    __tablename__ = "document_relationships"
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id = Column(PGUUID(as_uuid=True), nullable=False)
+    derived_set_id = Column(PGUUID(as_uuid=True), nullable=False)
+    relationship_key = Column(Text, nullable=False)
+    source_document_pk = Column(PGUUID(as_uuid=True), nullable=False)
+    source_document_version_id = Column(PGUUID(as_uuid=True), nullable=False)
+    target_document_pk = Column(PGUUID(as_uuid=True), nullable=False)
+    resolved_target_version_id = Column(PGUUID(as_uuid=True), nullable=False)
+    source_field = Column(Text, nullable=False)
+    relationship_type = Column(Text, nullable=False)
+    reference_index = Column(Integer, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("organization_id", "derived_set_id", "relationship_key"),
+        UniqueConstraint("organization_id", "derived_set_id", "source_field", "target_document_pk"),
         ForeignKeyConstraint(
             ["organization_id", "derived_set_id"],
             ["derived_sets.organization_id", "derived_sets.id"],
-            name="fk_chunk_full_text_indexes_derived_set",
-            ondelete="RESTRICT",
+            name="fk_document_relationships_derived_set", ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
-            ["organization_id", "derived_set_id", "chunk_id"],
-            ["chunks.organization_id", "chunks.derived_set_id", "chunks.id"],
-            name="fk_chunk_full_text_indexes_chunk",
-            ondelete="RESTRICT",
+            ["organization_id", "source_document_pk", "source_document_version_id"],
+            ["document_versions.organization_id", "document_versions.document_pk", "document_versions.id"],
+            name="fk_document_relationships_source_version", ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
-            ["organization_id", "document_pk", "document_version_id"],
-            [
-                "document_versions.organization_id",
-                "document_versions.document_pk",
-                "document_versions.id",
-            ],
-            name="fk_chunk_full_text_indexes_document_version",
-            ondelete="RESTRICT",
+            ["organization_id", "target_document_pk"],
+            ["documents.organization_id", "documents.id"],
+            name="fk_document_relationships_target_document", ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "target_document_pk", "resolved_target_version_id"],
+            ["document_versions.organization_id", "document_versions.document_pk", "document_versions.id"],
+            name="fk_document_relationships_target_version", ondelete="RESTRICT",
+        ),
+        CheckConstraint("btrim(relationship_key) <> ''", name="relationship_key_not_blank"),
+        CheckConstraint("btrim(source_field) <> ''", name="source_field_not_blank"),
+        CheckConstraint("reference_index >= 0", name="reference_index_non_negative"),
+        CheckConstraint("source_document_pk <> target_document_pk", name="source_target_different"),
         CheckConstraint(
-            "full_text_configuration = 'english'",
-            name="full_text_configuration_allowed",
+            "relationship_type IN ('depends_on', 'deploys', 'affects', 'analyzes', "
+            "'involves', 'applies_to', 'monitors')",
+            name="relationship_type_allowed",
         ),
-        CheckConstraint(
-            "input_hash ~ '^[0-9a-f]{64}$'",
-            name="input_hash_sha256_hex",
-        ),
-        Index(
-            "ix_chunk_full_text_indexes_lookup",
-            "organization_id",
-            "derived_set_id",
-            "chunk_id",
-        ),
-        Index(
-            "ix_chunk_full_text_indexes_search_vector",
-            "search_vector",
-            postgresql_using="gin",
-        ),
+        Index("ix_document_relationships_source", "organization_id", "source_document_pk"),
+        Index("ix_document_relationships_target", "organization_id", "target_document_pk"),
+        Index("ix_document_relationships_type_source", "organization_id", "relationship_type", "source_document_pk"),
+        Index("ix_document_relationships_derived_set", "organization_id", "derived_set_id"),
     )

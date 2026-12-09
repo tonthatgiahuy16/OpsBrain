@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.ingestion.chunking import CHUNKING_VERSION, chunk_markdown_body
-from src.models.storage import Chunk, DerivedConfiguration, DerivedSet, DocumentVersion
+from src.models.storage import Chunk, DerivedConfiguration, DerivedSet, Document, DocumentVersion
 
 
 async def build_chunk_derived_set(
@@ -13,7 +13,7 @@ async def build_chunk_derived_set(
     *,
     organization_id: UUID,
     document_pk: UUID,
-    document_version_id: UUID,
+    document_version_id: UUID | None = None,
     configuration_id: UUID,
 ) -> DerivedSet:
     """Build and persist inactive chunks for one document version.
@@ -24,6 +24,15 @@ async def build_chunk_derived_set(
     """
 
     async with session.begin_nested():
+        if document_version_id is None:
+            document_version_id = await session.scalar(
+                select(Document.current_version_id).where(
+                    Document.organization_id == organization_id,
+                    Document.id == document_pk,
+                )
+            )
+            if document_version_id is None:
+                raise ValueError("source document has no current version")
         document_version = await session.scalar(
             select(DocumentVersion)
             .where(

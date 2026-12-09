@@ -21,12 +21,14 @@ async def persist_chunk_embeddings(
     *,
     organization_id: UUID,
     derived_set_id: UUID,
-    vectors_by_chunk_id: Mapping[UUID, Sequence[float]],
+    vectors_by_chunk_id: Mapping[UUID, Sequence[float]] | None = None,
+    embedding_client=None,
 ) -> list[ChunkEmbedding]:
     """Persist one vector per chunk, or replay the complete existing batch.
 
-    The caller supplies provider output. This function deliberately has no
-    network dependency so provider retry and durable writes remain separate.
+    The caller may supply provider output directly, or a test/local client
+    exposing ``embed_texts``. The latter is converted to the same immutable
+    chunk-id mapping before persistence.
     """
     async with session.begin_nested():
         derived_set = await session.scalar(
@@ -65,6 +67,17 @@ async def persist_chunk_embeddings(
             .order_by(Chunk.chunk_index)
             .with_for_update()
         )).all())
+        if vectors_by_chunk_id is not None and embedding_client is not None:
+            raise ValueError("supply vectors or embedding_client, not both")
+        if embedding_client is not None:
+            vectors = await embedding_client.embed_texts(
+                [chunk.content for chunk in chunks]
+            )
+            vectors_by_chunk_id = {
+                chunk.id: vector for chunk, vector in zip(chunks, vectors, strict=True)
+            }
+        if vectors_by_chunk_id is None:
+            raise ValueError("embedding vectors are required")
         chunk_ids = {chunk.id for chunk in chunks}
         if not chunks or set(vectors_by_chunk_id) != chunk_ids:
             raise ValueError("embedding batch must cover every chunk")

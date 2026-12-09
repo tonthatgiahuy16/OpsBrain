@@ -117,12 +117,16 @@ async def _configuration(
     principal_id: UUID,
     dimensions: int,
     full_text_configuration: str | None = None,
+    relationship_extractor_version: str | None = None,
 ):
-    key = (
-        "sample-vault-nomic-embed-text-ft-v1"
-        if full_text_configuration is not None
-        else "sample-vault-nomic-embed-text-v1"
-    )
+    if full_text_configuration is not None and relationship_extractor_version is not None:
+        key = "sample-vault-nomic-embed-text-ft-graph-v1"
+    elif full_text_configuration is not None:
+        key = "sample-vault-nomic-embed-text-ft-v1"
+    elif relationship_extractor_version is not None:
+        key = "sample-vault-nomic-embed-text-graph-v1"
+    else:
+        key = "sample-vault-nomic-embed-text-v1"
     configuration = await session.scalar(select(DerivedConfiguration).where(
         DerivedConfiguration.organization_id == organization_id,
         DerivedConfiguration.configuration_key == key,
@@ -134,6 +138,7 @@ async def _configuration(
             chunking_version=CHUNKING_VERSION, embedding_model="nomic-embed-text",
             embedding_dimensions=dimensions,
             full_text_configuration=full_text_configuration,
+            relationship_extractor_version=relationship_extractor_version,
             configuration_payload=payload,
             configuration_hash=sha256(repr(sorted(payload.items())).encode()).hexdigest(),
             status="active", created_by_principal_id=principal_id,
@@ -144,15 +149,19 @@ async def _configuration(
         configuration.embedding_model != "nomic-embed-text"
         or configuration.embedding_dimensions != dimensions
         or configuration.full_text_configuration != full_text_configuration
+        or configuration.relationship_extractor_version != relationship_extractor_version
     ):
         raise ValueError(
-            "sample-vault configuration conflicts with requested embedding model, dimensions, or full_text_configuration"
+            "sample-vault configuration conflicts with requested embedding model, dimensions, full_text_configuration, or relationship_extractor_version"
         )
     return configuration
 
 
 async def load_sample_vault(
-    *, dimensions: int, full_text_configuration: str | None = None,
+    *,
+    dimensions: int,
+    full_text_configuration: str | None = None,
+    relationship_extractor_version: str | None = None,
 ) -> int:
     notes = sorted(VAULT_ROOT.rglob("*.md"))
     if len(notes) != 12:
@@ -167,6 +176,7 @@ async def load_sample_vault(
             session, organization_id=organization.id, principal_id=author.id,
             dimensions=dimensions,
             full_text_configuration=full_text_configuration,
+            relationship_extractor_version=relationship_extractor_version,
         )
         queued = 0
         for path in notes:
@@ -205,6 +215,11 @@ def main() -> None:
         choices=("english",),
         default=None,
     )
+    parser.add_argument(
+        "--relationship-extractor-version",
+        choices=("frontmatter-v1",),
+        default=None,
+    )
     args = parser.parse_args()
     if args.dimensions < 1:
         parser.error("--dimensions must be positive")
@@ -212,6 +227,7 @@ def main() -> None:
         load_sample_vault(
             dimensions=args.dimensions,
             full_text_configuration=args.full_text_configuration,
+            relationship_extractor_version=args.relationship_extractor_version,
         )
     )
 

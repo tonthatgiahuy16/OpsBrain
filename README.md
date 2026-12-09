@@ -6,9 +6,10 @@ OpsBrain is an evidence-first knowledge system for IT incident investigation. It
 
 ## Current status
 
-- **Merged baseline:** `4c81b92` (Pull Request #53, 2026-11-27).
-- **M6 closure:** PostgreSQL `english` full-text derived indexing (`tsvector` + GIN + RLS, migration `c6d4e2f1a8b3`), ACL-safe hybrid retrieval with deterministic RRF (`k=60`), configuration-aware `auto` strategy, and `v1.2` vector/hybrid comparison artifacts.
-- **Latest local verification:** `295 passed in 39.87s` across `opsbrain_test` and `opsbrain_concurrency_test`, with `0 failed`, `0 skipped`, and `0 warnings`; `alembic check` and `git diff --check` passed.
+- **M6 merged baseline:** `2fbe3bd` (README alignment committed 2026-12-03).
+- **M7 local implementation:** provenance-bound, rebuildable document relationships; bounded ACL and lifecycle-aware graph traversal; `hybrid_graph` query evidence and citations; and singleton `["relationships"]` reindex.
+- **Latest Huy-reported verification (2026-12-09):** relationship suite `7 passed`, related suites `26 passed`, full suite `302 passed in 33.54s` across the two test databases; migration `a7e8f9a0b1c2` downgrade/upgrade round-trip and `alembic check` passed on `opsbrain_test`. `git diff --check` reported only an LF/CRLF conversion warning.
+- **Evaluation:** [M7 vector/hybrid/graph comparison](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md) records four `multi-hop` questions, raw runs for all three strategies, and zero ACL leakage cases on its synthetic 12-document corpus. `hybrid_graph` raises `multi-hop` Document Recall@5 from `0.800` to `1.000` in that run.
 - **Live local E2E (M5):** separate author and reviewer principals completed ingestion, cross-principal job reads, document state, independent approval, vector query, and reindex flows. The reviewer had all seven baseline capabilities.
 
 This is a local prototype, not a production incident-management platform.
@@ -19,8 +20,10 @@ This is a local prototype, not a production incident-management platform.
 - Queued ingestion and reindex jobs with worker attempts, lease fencing, and stale-worker reclaim.
 - Organization isolation, user/team/role ACL resolution, capability enforcement, and PostgreSQL RLS for protected records.
 - ACL-safe vector, PostgreSQL `english` full-text (`tsvector`/GIN), and hybrid RRF (`k=60`) retrieval with evidence citations and abstention.
+- Explicit frontmatter relationship extraction, bounded `hybrid_graph` expansion, per-hop ACL and temporal checks, and reauthorization before graph evidence is returned.
+- Reindex support for singleton `["relationships"]`; derived sets activate only after their configured components are complete.
 - Document state, review, ingestion, query, and reindex HTTP endpoints.
-- Reproducible vector-only, ACL-sensitive, and `v1.2` vector/hybrid comparison evaluation artifacts.
+- Recorded vector-only, ACL-sensitive, `v1.2` vector/hybrid, and `v1.3` vector/hybrid/graph evaluation artifacts.
 
 ## Quick start
 
@@ -89,10 +92,15 @@ WHERE NOT EXISTS (
 $testDatabaseSql | docker compose exec -T db sh -lc 'psql -U "$POSTGRES_OWNER_USER" -d postgres -v ON_ERROR_STOP=1'
 
 foreach ($database in 'opsbrain_test', 'opsbrain_concurrency_test') {
-  docker compose exec -T -e "POSTGRES_DB=$database" db sh -lc '
-    bash /docker-entrypoint-initdb.d/10_init_roles.sh
-    psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/20_init_pgvector.sql
-  '
+  # Normalize the repository script's CRLF before Bash reads it in the container.
+  $rolesScript = (Get-Content -Raw -LiteralPath 'migrations/init_roles.sh').Replace("`r", '') + '# end'
+  $rolesScript | docker compose exec -T `
+    -e "POSTGRES_DB=$database" -e "POSTGRES_USER=opsbrain_owner" db bash -s
+  if ($LASTEXITCODE -ne 0) { throw "Role bootstrap failed for $database" }
+
+  docker compose exec -T db psql -U opsbrain_owner -d $database `
+    -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/20_init_pgvector.sql
+  if ($LASTEXITCODE -ne 0) { throw "pgvector bootstrap failed for $database" }
 
   docker compose run --rm --no-deps `
     -v "${PWD}:/app" `
@@ -100,6 +108,7 @@ foreach ($database in 'opsbrain_test', 'opsbrain_concurrency_test') {
     -e "MIGRATION_DATABASE_URL=postgresql+asyncpg://opsbrain_owner:opsbrain_owner_password@db:5432/$database" `
     -e "WORKER_DATABASE_URL=postgresql+asyncpg://opsbrain_worker:opsbrain_worker_password@db:5432/$database" `
     api python -m alembic upgrade head
+  if ($LASTEXITCODE -ne 0) { throw "Migration failed for $database" }
 }
 
 docker compose run --rm --no-deps `
@@ -125,7 +134,7 @@ The test databases persist in the local Docker volume and can be reused on later
 ## Current limitations
 
 - `response_mode: answer` (LLM generation) is not implemented; queries currently return `evidence_only`.
-- Bounded graph expansion is Milestone 7 and remains unimplemented.
+- The M7 graph evaluation uses 12 synthetic documents and nine questions. In that run, `hybrid_graph` displaced the expected document for `GQ-019`; all three strategies returned evidence for the unanswerable `GQ-018`. See the [failed-case analysis](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md).
 - The sample corpus and evaluation data are synthetic. Results apply only to the recorded corpus, access context, model, and configuration.
 - Production deployment, external-effect recovery, worker heartbeat, backup/restore, and the Obsidian plugin remain future work.
 
@@ -145,7 +154,7 @@ The test databases persist in the local Docker volume and can be reused on later
 | `src/api/` | FastAPI routes, authentication, and error responses |
 | `src/authorization/` | Capability enforcement and ACL resolution |
 | `src/ingestion/` | Validation, lifecycle, chunking, and background workers |
-| `src/retrieval/` | Vector, full-text, and RRF hybrid retrieval |
+| `src/retrieval/` | Vector, full-text, RRF hybrid, and bounded graph retrieval |
 | `src/models/` | SQLAlchemy storage models |
 | `alembic/` | Schema migrations and RLS policies |
 | `scripts/` | Operators, sample data, workers, and evaluation runners |

@@ -318,8 +318,8 @@ async def test_query_rejects_unsupported_strategy_and_validates_context_acl(
 
             assert hybrid_top.status_code == 200
             assert hybrid_top.json()["strategy_used"] == "hybrid"
-            assert hybrid_nested.status_code == 422
-            assert hybrid_nested.json()["error"]["code"] == "unsupported_retrieval_strategy"
+            assert hybrid_nested.status_code == 503
+            assert hybrid_nested.json()["error"]["code"] == "retrieval_unavailable"
             assert conflict_strategy.status_code == 422
             assert conflict_strategy.json()["error"]["code"] == "validation_failed"
             assert conflict_top_k.status_code == 422
