@@ -8,6 +8,7 @@ from src.models.storage import (
     Chunk,
     ChunkEmbedding,
     ChunkFullTextIndex,
+    DocumentRelationship,
     DerivedConfiguration,
     DerivedSet,
     Document,
@@ -105,11 +106,16 @@ async def activate_derived_set(
         if configuration is None or configuration.status != "active":
             raise ValueError("derived configuration is not active")
 
-        # Relationship output still has no storage/build path.
-        # Embeddings and full-text indexes are required whenever enabled on the
-        # active configuration.
         if configuration.relationship_extractor_version is not None:
-            raise ValueError("required derived components are incomplete")
+            relationship_count = await session.scalar(
+                select(func.count()).select_from(DocumentRelationship).where(
+                    DocumentRelationship.organization_id == organization_id,
+                    DocumentRelationship.derived_set_id == derived_set.id,
+                )
+            )
+            # A source without explicit references is complete with zero edges.
+            if relationship_count is None:
+                raise ValueError("required derived components are incomplete")
 
         chunk_count = await session.scalar(
             select(func.count())

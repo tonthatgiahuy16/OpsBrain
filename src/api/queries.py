@@ -27,13 +27,15 @@ from src.models.storage import (
     AuditEvent,
     Chunk,
     DerivedConfiguration,
+    DerivedSet,
     Document,
     DocumentVersion,
     Organization,
 )
 from src.retrieval.vector_search import EmbeddingProfile, active_embedding_profiles, vector_top_k
 from src.retrieval.full_text_search import full_text_top_k
-from src.retrieval.hybrid import reciprocal_rank_fusion
+from src.retrieval.hybrid import HybridSearchHit, reciprocal_rank_fusion
+from src.retrieval.graph import bounded_expand
 
 
 router = APIRouter(prefix="/api/v1", tags=["Queries"])
@@ -200,6 +202,7 @@ def _resolve_strategy(
     requested: Literal["auto", "vector", "hybrid", "hybrid_graph"],
     *,
     full_text_configuration: str | None,
+    relationship_extractor_version: str | None = None,
 ) -> Literal["vector", "hybrid", "hybrid_graph"]:
     """Choose auto from available derived components without silent fallback."""
     if requested == "auto":
@@ -283,11 +286,6 @@ async def execute_query(
             details={"required_capability": QUERY_CAPABILITY},
         )
         raise HTTPException(status.HTTP_403_FORBIDDEN, "query_forbidden")
-    if request.effective_strategy == "hybrid_graph":
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "unsupported_retrieval_strategy",
-        )
     if request.response_mode == "answer":
         raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "generation_not_implemented")
     started = perf_counter()
@@ -295,10 +293,16 @@ async def execute_query(
     strategy_used = _resolve_strategy(
         request.effective_strategy,
         full_text_configuration=configuration.full_text_configuration,
+        relationship_extractor_version=configuration.relationship_extractor_version,
     )
     if (
         strategy_used == "hybrid"
         and configuration.full_text_configuration != "english"
+    ):
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable")
+    if strategy_used == "hybrid_graph" and (
+        configuration.full_text_configuration != "english"
+        or not configuration.relationship_extractor_version
     ):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable")
     allowed_document_pks = await resolve_readable_document_pks(
@@ -345,7 +349,7 @@ async def execute_query(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "embedding_unavailable")
     candidate_k = (
         min(max(request.effective_top_k * 4, 20), 50)
-        if active_document_pk is not None or strategy_used == "hybrid"
+        if active_document_pk is not None or strategy_used in ("hybrid", "hybrid_graph")
         else request.effective_top_k
     )
     hits = await vector_top_k(
@@ -374,7 +378,7 @@ async def execute_query(
             reason="insufficient_evidence", strategy_used=strategy_used,
         )
     full_text_hits = []
-    if strategy_used == "hybrid":
+    if strategy_used in ("hybrid", "hybrid_graph"):
         full_text_hits = await full_text_top_k(
             session,
             organization_id=principal.organization_id,
@@ -401,12 +405,57 @@ async def execute_query(
             request=request, configuration=configuration, started=started,
             strategy_used=strategy_used, reason="insufficient_evidence",
         )
-    if strategy_used == "hybrid":
+    if strategy_used in ("hybrid", "hybrid_graph"):
         hits = reciprocal_rank_fusion(
             vector_hits=hits,
             full_text_hits=full_text_hits,
             top_k=candidate_k,
         )
+    graph_paths: dict[UUID, tuple[tuple[UUID, str, UUID], ...]] = {}
+    if strategy_used == "hybrid_graph":
+        payload = configuration.configuration_payload
+        seed_candidates = hits[: request.effective_top_k]
+        paths = await bounded_expand(
+            session,
+            organization_id=principal.organization_id,
+            seed_document_pks={hit.document_pk for hit in seed_candidates},
+            allowed_document_pks=allowed_document_pks,
+            max_depth=min(int(payload.get("graph_max_depth", 2)), 3),
+            max_documents=min(int(payload.get("graph_max_documents", 5)), 10),
+            relationship_types=set(payload.get("graph_relationship_types", [
+                "depends_on", "deploys", "affects", "analyzes", "involves", "applies_to", "monitors",
+            ])),
+        )
+        graph_paths = {path.document_pk: path.hops for path in paths}
+        graph_hits: list[HybridSearchHit] = []
+        for path in paths:
+            row = (await session.execute(
+                select(Chunk.id, DerivedSet.document_version_id, DerivedSet.id)
+                .join(DerivedSet, DerivedSet.id == Chunk.derived_set_id)
+                .join(Document, Document.id == Chunk.document_pk)
+                .where(
+                    Chunk.organization_id == principal.organization_id,
+                    Chunk.document_pk == path.document_pk,
+                    DerivedSet.organization_id == principal.organization_id,
+                    DerivedSet.is_active.is_(True),
+                    Document.organization_id == principal.organization_id,
+                    Document.record_state == "active",
+                    Document.current_version_id == DerivedSet.document_version_id,
+                ).order_by(Chunk.chunk_index, Chunk.id).limit(1)
+            )).one_or_none()
+            if row is not None:
+                graph_hits.append(HybridSearchHit(
+                    chunk_id=row[0], document_pk=path.document_pk,
+                    document_version_id=row[1], derived_set_id=row[2],
+                    vector_score=None, full_text_score=None, rrf_score=0.0,
+                ))
+        max_graph_slots = max(
+            0,
+            request.effective_top_k - ((request.effective_top_k + 1) // 2),
+        )
+        graph_limit = min(len(graph_hits), max_graph_slots)
+        seed_limit = request.effective_top_k - graph_limit
+        hits = seed_candidates[:seed_limit] + graph_hits[:graph_limit]
     if active_document_pk is not None:
         # Apply a bounded priority boost to the active document only after ACL
         # and minimum-score gates, keeping reported vector scores unmutated.
@@ -414,11 +463,11 @@ async def execute_query(
             hits,
             key=lambda hit: (
                 -(
-                    (hit.rrf_score if strategy_used == "hybrid" else hit.score)
+                    (hit.rrf_score if strategy_used in ("hybrid", "hybrid_graph") else hit.score)
                     + (
                         (
                             ACTIVE_DOCUMENT_HYBRID_BOOST
-                            if strategy_used == "hybrid"
+                            if strategy_used in ("hybrid", "hybrid_graph")
                             else ACTIVE_DOCUMENT_VECTOR_BOOST
                         )
                         if hit.document_pk == active_document_pk else 0.0
@@ -475,28 +524,43 @@ async def execute_query(
             "source_uri": version.source_uri,
             "excerpt": chunk.content[:500],
             "scores": {
-                "vector": (
-                    hit.vector_score if strategy_used == "hybrid" else hit.score
-                ),
+                "vector": (hit.vector_score if strategy_used in ("hybrid", "hybrid_graph") else hit.score),
                 "full_text": (
-                    hit.full_text_score if strategy_used == "hybrid" else None
+                    hit.full_text_score if strategy_used in ("hybrid", "hybrid_graph") else None
                 ),
-                "rrf": hit.rrf_score if strategy_used == "hybrid" else None,
+                "rrf": hit.rrf_score if strategy_used in ("hybrid", "hybrid_graph") else None,
             },
             "relationship_path": [],
         })
+        if document.id in graph_paths:
+            path_entries = []
+            for index, (source_pk, relation_type, target_pk) in enumerate(graph_paths[document.id], start=1):
+                ids = (await session.execute(select(Document.id, Document.document_id).where(
+                    Document.organization_id == principal.organization_id,
+                    Document.id.in_([source_pk, target_pk]),
+                ))).all()
+                id_by_pk = {row[0]: row[1] for row in ids}
+                if source_pk not in id_by_pk or target_pk not in id_by_pk:
+                    continue
+                path_entries.append({
+                    "from_document_id": id_by_pk[source_pk],
+                    "relationship_type": relation_type,
+                    "to_document_id": id_by_pk[target_pk],
+                    "depth": index,
+                })
+            evidence[-1]["relationship_path"] = path_entries
         # Audit only identifiers and scores of evidence that is already in the
         # response; never the excerpt or question text.
         audit_evidence.append({
             "chunk_id": str(chunk.id),
             "document_version_id": str(version.id),
             "vector_score": round(float(
-                hit.vector_score if strategy_used == "hybrid" else hit.score
-            ), 6) if (hit.vector_score if strategy_used == "hybrid" else hit.score) is not None else None,
+                hit.vector_score if strategy_used in ("hybrid", "hybrid_graph") else hit.score
+            ), 6) if (hit.vector_score if strategy_used in ("hybrid", "hybrid_graph") else hit.score) is not None else None,
             "full_text_score": round(float(hit.full_text_score), 6)
-            if strategy_used == "hybrid" and hit.full_text_score is not None else None,
+            if strategy_used in ("hybrid", "hybrid_graph") and hit.full_text_score is not None else None,
             "rrf_score": round(float(hit.rrf_score), 6)
-            if strategy_used == "hybrid" else None,
+            if strategy_used in ("hybrid", "hybrid_graph") else None,
         })
     if not evidence:
         return await _abstain(

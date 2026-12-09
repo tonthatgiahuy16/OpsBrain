@@ -558,7 +558,7 @@ async def test_stale_full_text_worker_is_fenced_without_writing_rows(monkeypatch
                 document_version_id=version.id,
                 configuration_id=config.id,
             )
-            _, item = await _enqueue_reindex_job(
+            job, item = await _enqueue_reindex_job(
                 setup_session,
                 organization_id=org_id,
                 principal_id=actor_id,
@@ -574,7 +574,9 @@ async def test_stale_full_text_worker_is_fenced_without_writing_rows(monkeypatch
         async with session_factory() as worker_a:
             from src.ingestion import reindex_worker
 
-            claim_a = await reindex_worker.claim_next_full_text_reindex_item(worker_a)
+            claim_a = await reindex_worker.claim_next_full_text_reindex_item(
+                worker_a, job_id=job.id,
+            )
             assert claim_a is not None
 
         async with session_factory() as worker_b:

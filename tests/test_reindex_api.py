@@ -441,7 +441,7 @@ async def test_get_job_filters_items_by_acl_and_enforces_index_read(
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "targets",
-    [["relationships"], ["chunks", "embeddings"]],
+    [["chunks", "embeddings"]],
 )
 async def test_unsupported_and_multi_targets_return_422(
     migration_database_engine,

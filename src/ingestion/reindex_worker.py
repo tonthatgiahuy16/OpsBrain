@@ -21,12 +21,13 @@ from src.ingestion.full_text_build import (
     ALLOWED_FULL_TEXT_CONFIGURATIONS,
     persist_chunk_full_text_indexes,
 )
+from src.ingestion.relationship_build import persist_document_relationships
 from src.ingestion.canonicalization import normalize_markdown_body
 from src.ingestion.ollama_embeddings import OllamaEmbeddingClient, OllamaEmbeddingError
 from src.models.storage import (
     AuditEvent, Chunk, ChunkEmbedding, ChunkFullTextIndex, DerivedConfiguration,
     DerivedSet, Document, DocumentVersion,
-    Organization, ReindexJob, ReindexJobItem, ReindexJobItemAttempt,
+    DocumentRelationship, Organization, ReindexJob, ReindexJobItem, ReindexJobItemAttempt,
 )
 
 
@@ -108,6 +109,7 @@ async def _derive_job_status(session: AsyncSession, job: ReindexJob, now: dateti
 
 async def claim_next_chunk_reindex_item(
     session: AsyncSession, *, now: datetime | None = None, target: str = "chunks",
+    job_id: UUID | None = None,
 ) -> ClaimedChunkReindexItem | None:
     """Tx1: claim one due chunk item and commit its 60-second lease."""
     claimed_at = now or _now()
@@ -131,6 +133,7 @@ async def claim_next_chunk_reindex_item(
                 | (ReindexJobItem.next_retry_at <= claimed_at),
                 ReindexJob.status.in_(["queued", "running"]),
                 ReindexJob.targets == [target],
+                *( [ReindexJob.id == job_id] if job_id is not None else [] ),
                 attempt_count_query < MAX_ATTEMPTS,
             )
             .order_by(ReindexJob.submitted_at, ReindexJobItem.created_at)
@@ -199,9 +202,17 @@ async def claim_next_embedding_reindex_item(
 
 
 async def claim_next_full_text_reindex_item(
+    session: AsyncSession, *, now: datetime | None = None, job_id: UUID | None = None,
+) -> ClaimedChunkReindexItem | None:
+    return await claim_next_chunk_reindex_item(
+        session, now=now, target="full_text", job_id=job_id,
+    )
+
+
+async def claim_next_relationship_reindex_item(
     session: AsyncSession, *, now: datetime | None = None,
 ) -> ClaimedChunkReindexItem | None:
-    return await claim_next_chunk_reindex_item(session, now=now, target="full_text")
+    return await claim_next_chunk_reindex_item(session, now=now, target="relationships")
 
 
 async def _lock_claim(
@@ -360,6 +371,8 @@ async def _finalize_build(
         follow_up_targets.append("embeddings")
     if configuration.full_text_configuration is not None:
         follow_up_targets.append("full_text")
+    if configuration.relationship_extractor_version is not None:
+        follow_up_targets.append("relationships")
     if follow_up_targets:
         for target_name in follow_up_targets:
             follow_up = ReindexJob(
@@ -684,7 +697,11 @@ async def _all_required_derived_components_present(
     configuration: DerivedConfiguration,
 ) -> bool:
     if configuration.relationship_extractor_version is not None:
-        return False
+        # Zero explicit references is a valid complete graph component.
+        await session.scalar(select(func.count()).select_from(DocumentRelationship).where(
+            DocumentRelationship.organization_id == organization_id,
+            DocumentRelationship.derived_set_id == derived_set_id,
+        ))
     chunk_count = await session.scalar(
         select(func.count())
         .select_from(Chunk)
@@ -966,6 +983,70 @@ async def process_next_full_text_reindex_item(
         except Exception:
             await session.rollback()
             raise
+
+
+async def process_next_relationship_reindex_item(
+    session: AsyncSession,
+) -> UUID | None:
+    """Materialize one relationship component and activate only when complete."""
+    claim = await claim_next_relationship_reindex_item(session)
+    if claim is None:
+        return None
+    stage = "relationships_prepare"
+    try:
+        now = _now()
+        item, job, attempt = await _lock_claim(session, claim, now)
+        document = await session.scalar(select(Document).where(
+            Document.organization_id == claim.organization_id, Document.id == claim.document_pk,
+        ).with_for_update())
+        version = await session.scalar(select(DocumentVersion).where(
+            DocumentVersion.organization_id == claim.organization_id,
+            DocumentVersion.document_pk == claim.document_pk,
+            DocumentVersion.id == claim.source_document_version_id,
+        ))
+        organization = await session.scalar(select(Organization).where(Organization.id == claim.organization_id))
+        configuration = await session.scalar(select(DerivedConfiguration).where(
+            DerivedConfiguration.organization_id == claim.organization_id,
+            DerivedConfiguration.id == claim.configuration_id,
+        ))
+        if document is None or document.current_version_id != claim.source_document_version_id:
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="source_version_changed", derived_set=None, now=now)
+            await session.commit(); return item.id
+        if not is_pre_acl_retrieval_eligible(organization, document, version, now):
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="document_not_eligible", derived_set=None, now=now)
+            await session.commit(); return item.id
+        if configuration is None or configuration.status != "active" or not configuration.relationship_extractor_version:
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="configuration_not_applicable", derived_set=None, now=now)
+            await session.commit(); return item.id
+        source_set = await session.scalar(select(DerivedSet).where(
+            DerivedSet.organization_id == claim.organization_id,
+            DerivedSet.document_version_id == claim.source_document_version_id,
+            DerivedSet.configuration_id == claim.configuration_id,
+            DerivedSet.status == "ready",
+        ).order_by(DerivedSet.build_number.desc()).limit(1))
+        if source_set is None:
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="relationships_source_not_available", derived_set=None, now=now)
+            await session.commit(); return item.id
+        stage = "relationships_persist"
+        await persist_document_relationships(session, organization_id=claim.organization_id, derived_set_id=source_set.id)
+        final_now = _now()
+        item, job, attempt = await _lock_claim(session, claim, final_now)
+        document = await session.scalar(select(Document).where(
+            Document.organization_id == claim.organization_id, Document.id == claim.document_pk,
+        ).with_for_update())
+        if document is None or document.current_version_id != claim.source_document_version_id:
+            await session.rollback(); return claim.item_id
+        if await _all_required_derived_components_present(session, organization_id=claim.organization_id, derived_set_id=source_set.id, configuration=configuration):
+            source_set = await activate_derived_set(session, organization_id=claim.organization_id, derived_set_id=source_set.id)
+        await _succeed(session, item=item, job=job, attempt=attempt, outcome="rebuilt", code=None, derived_set=source_set, now=final_now)
+        await session.commit(); return item.id
+    except _FencedAttempt:
+        await session.rollback(); return claim.item_id
+    except Exception as error:
+        await session.rollback()
+        retryable, code = _classify_reindex_error(error)
+        item_id = await _record_failure(session, claim, retryable=retryable, code=f"{stage}_{code}", now=_now())
+        await session.commit(); return item_id
 
 
 async def reclaim_expired_chunk_reindex_item(
