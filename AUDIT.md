@@ -1,5 +1,7 @@
 # AUDIT TRAIL — Project: OpsBrain
 
+> **Historical archive notice:** This file records detailed audit logs only for the initial phase (M0 through M3 core storage, PR #11 on `2026-10-16`, commit `0b40113`) and is no longer updated. For current project status and later evaluation evidence (M3–M8+), see [README.md](README.md) and [docs/evaluation/runs/](docs/evaluation/runs/).
+
 - **Audit coverage:** Repository history and reproducible Evidence through `2026-10-16`.
 - **Repository baseline:** `main` and `origin/main` at merge commit `0b40113` after Pull Request #11.
 - **Evidence rule:** A merged document or code file proves delivery to the repository; runtime behavior is marked verified only when supported by test, migration, query or service output.

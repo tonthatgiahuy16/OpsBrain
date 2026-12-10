@@ -84,6 +84,12 @@ def _detect_leakage_surfaces(
             if forbidden_id and forbidden_id in source_uri:
                 disclosed.add(forbidden_id)
                 surfaces.add("evidence.source_uri")
+        for hop in item.get("relationship_path") or []:
+            for field in ("from_document_id", "to_document_id"):
+                hop_doc = hop.get(field)
+                if hop_doc in forbidden:
+                    disclosed.add(hop_doc)
+                    surfaces.add(f"evidence.relationship_path.{field}")
     return sorted(disclosed), sorted(surfaces)
 
 
@@ -107,6 +113,11 @@ def _evaluate_case(
     disclosed, leakage_surfaces = _detect_leakage_surfaces(evidence, forbidden)
     answerable = case["answerable"]
     abstained = response["abstained"]
+    abstention_correct = (
+        None
+        if case.get("allow_partial_public_evidence") and not answerable
+        else abstained is (not answerable)
+    )
     return {
         "id": case["id"],
         "category": case.get("category"),
@@ -125,13 +136,16 @@ def _evaluate_case(
         "forbidden_document_ids": sorted(forbidden),
         "forbidden_documents_disclosed": disclosed,
         "leakage_surfaces": leakage_surfaces,
-        "abstention_correct": abstained is (not answerable),
+        "abstention_correct": abstention_correct,
         "response": response,
     }
 
 
 def _group_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, Any]:
     answerable = [case for case in cases if case["answerable"]]
+    abstention_cases = [
+        case for case in cases if case["abstention_correct"] is not None
+    ]
     expected_count = sum(len(case["expected_document_ids"]) for case in answerable)
     retrieved_count = sum(len(case["retrieved_expected_document_ids"]) for case in answerable)
     expected_section_count = sum(len(case["expected_sections"]) for case in answerable)
@@ -157,8 +171,9 @@ def _group_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, 
             sum(citation_flags) / len(citation_flags) if citation_flags else None
         ),
         "abstention_accuracy": (
-            sum(case["abstention_correct"] for case in cases) / len(cases)
-            if cases else None
+            sum(bool(case["abstention_correct"]) for case in abstention_cases)
+            / len(abstention_cases)
+            if abstention_cases else None
         ),
         "acl_leakage_cases": [
             case["id"] for case in cases if case["forbidden_documents_disclosed"]
@@ -175,7 +190,12 @@ def _failed_case_ids(cases: list[dict[str, Any]]) -> list[str]:
         section_miss = case["answerable"] and (
             len(case["retrieved_expected_sections"]) < len(case["expected_sections"])
         )
-        if not case["abstention_correct"] or case["forbidden_documents_disclosed"] or doc_miss or section_miss:
+        if (
+            case["abstention_correct"] is False
+            or case["forbidden_documents_disclosed"]
+            or doc_miss
+            or section_miss
+        ):
             failed.append(case["id"])
     return failed
 
@@ -216,7 +236,11 @@ async def _run_evaluation(args: argparse.Namespace) -> None:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         for case in cases:
-            token = tokens_by_role.get(case.get("principal_role"), args.token)
+            token = (
+                tokens_by_role.get(case.get("principal"))
+                or tokens_by_role.get(case.get("principal_role"))
+                or args.token
+            )
             if not isinstance(token, str) or not token:
                 raise ValueError(f"no token configured for {case['id']}")
             http_response = await client.post(
