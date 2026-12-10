@@ -536,23 +536,44 @@ Request body:
   `full_text_configuration` là `null`; gọi tường minh `strategy: hybrid` khi
   configuration chưa bật full-text trả `503 retrieval_unavailable`.
   `strategy: hybrid_graph` dùng hybrid seed kết hợp bounded graph expansion
-  trên các tài liệu và quan hệ đã qua ACL/lifecycle/temporal filtering; gọi
-  tường minh `hybrid_graph` khi configuration chưa bật `full_text_configuration`
-  hoặc `relationship_extractor_version` trả `503 retrieval_unavailable`.
+  trên các tài liệu và quan hệ đã qua ACL/lifecycle/temporal filtering. Với mỗi tài
+  liệu mở rộng ngoài tập seed, hệ thống chấm điểm toàn bộ chunk hợp lệ theo đúng
+  active embedding profile (`embedding_model`, `embedding_model_revision`,
+  `embedding_dimensions`) bằng `vector_score + 0.25 * idf_ratio + 0.25 *
+  heading_idf_ratio` (trên ACL-bounded tokens), chọn chunk tốt nhất làm đại diện và
+  gán `vector_score`, `full_text_score` (nếu đạt ngưỡng phủ IDF `0.25`), `rrf_score`
+  (`rank RRF + 0.10 / (60 + graph_rank)` khi đạt `QUERY_MIN_VECTOR_SCORE` hoặc FTS).
+  Ứng viên graph không đạt cả ngưỡng vector lẫn ngưỡng phủ IDF bị loại trước khi
+  lấp slot trống hoặc cạnh tranh với seed. Khi `len(seeds) < top_k`, graph điền các
+  slot còn trống (tối đa `max_graph_slots`); khi đã đủ `top_k` seed, hệ thống giữ nguyên
+  `seeds[: top_k - 1]` và chỉ cho ứng viên graph có `rrf_score > 0` cạnh tranh tối
+  đa 1 slot đuôi khi `seed` cuối chỉ dựa trên một nguồn (`vector` hoặc `full_text`)
+  và ứng viên graph có `rrf_score` lớn hơn `seed` cuối (seed đa nguồn được bảo vệ).
+  Gọi tường minh `hybrid_graph`
+  khi configuration chưa bật `full_text_configuration` hoặc
+  `relationship_extractor_version` trả `503 retrieval_unavailable`.
 - Public API M6 không thêm `full_text` strategy độc lập. Full-text source tồn
   tại để phục vụ hybrid và evaluation, không được âm thầm fallback từ hybrid
   về vector-only khi full-text unavailable.
-- Full-text query dùng `websearch_to_tsquery('english', question)` và rank
-  bằng `ts_rank_cd(search_vector, query, 32)`. Configuration không lấy từ
-  request body hoặc string SQL động.
+- Full-text query tách token chữ/số và identifier từ `question`, loại trùng
+  theo chữ thường và bỏ stopword bằng `websearch_to_tsquery('english', token)`
+  (`numnode > 0`), sau đó tính smoothed IDF theo số document hợp lệ trong
+  `allowed_document_pks`: `idf(t) = 1.0 + ln((N_doc + 1) / (df_doc(t) + 1))`,
+  nhân `2.0x` cho token dạng identifier (`_`, `.`, `-`, `:`, chữ số, hoặc `>= 2` chữ hoa), lọc bỏ chunk có tổng trọng số khớp `< 0.25` tổng trọng số
+  các token hiện diện trong tập được phép đọc, và lấy `0.05 * ts_rank_cd(search_vector, or_query, 32)` làm tie-breaker. Mọi bước đếm `N_doc`, `df_doc`, lọc và rank chỉ chạy trên candidate đã qua ACL; configuration không lấy từ request body hoặc string SQL động.
+  PostgreSQL tổng hợp `N_doc`/`df_doc`, lọc theo tỷ lệ phủ, sắp xếp và áp dụng
+  `LIMIT candidate_k` trước khi chuyển các candidate row về ứng dụng.
 - Mỗi source lấy `candidate_k = min(max(top_k * 4, 20), 50)` candidate đã
   authorized. Candidate width là như nhau giữa vector và full-text; `top_k`
   chỉ được áp dụng sau fusion. Vector candidate vẫn phải qua
-  `QUERY_MIN_VECTOR_SCORE`; full-text chỉ nhận row có match query.
-- Fusion dùng Reciprocal Rank Fusion với `rrf_k = 60`:
-  `rrf_score(chunk) = Σ 1 / (60 + rank_source(chunk))`, trong đó rank bắt đầu
-  từ 1 ở từng source. Không cộng trực tiếp vector score với `ts_rank_cd` vì
-  hai score không cùng thang đo.
+  `QUERY_MIN_VECTOR_SCORE`; full-text chỉ nhận row vượt ngưỡng phủ IDF.
+- Fusion dùng Reciprocal Rank Fusion đối xứng với `rrf_k = 60`, `vector_weight = 1.0`,
+  `full_text_weight = 1.0`:
+  `rrf_score(chunk) = Σ weight_source / (60 + rank_source(chunk))`, trong đó rank bắt đầu
+  từ 1 ở từng source. Không cộng trực tiếp vector score với FTS score vì
+  hai score không cùng thang đo; nhờ FTS đã lọc nhiễu theo ACL-bounded IDF và
+  ngưỡng phủ tối thiểu, trọng số đối xứng `1.0 / 1.0` cho phép hit FTS-only
+  hạng cao (`rank_fts = 1..4`) vào được `top_k = 5` ngay cả khi vector đã trả đủ candidate.
 - Ordering sau fusion là `rrf` giảm dần, rồi `chunk_id` tăng dần. Context ưu
   tiên active document chỉ được áp dụng sau ACL/fusion, không thay đổi hay
   che giấu raw source scores, và phải có regression test riêng.
@@ -566,6 +587,8 @@ Request body:
   trước citation, endpoint phải re-authorize như vector baseline.
 
 ### 12.3 Evidence-only response
+
+`evidence_only` là **retrieval mode**: endpoint trả về các evidence được chọn trong `top_k` sau khi vượt qua ACL, lifecycle, temporal validity, `query_ready` và ngưỡng candidate tối thiểu của nguồn retrieval (`QUERY_MIN_VECTOR_SCORE` hoặc full-text match). Trong mode này, `abstained: true` chỉ có nghĩa không còn candidate hợp lệ vượt qua ACL và ngưỡng retrieval tối thiểu; `evidence_only` **không** đánh giá liệu tập evidence trả về đã trả lời đầy đủ mọi vế của câu hỏi hay chưa.
 
 ```json
 {
@@ -615,6 +638,7 @@ Request body:
 Khi `response_mode` là `answer`:
 
 - Retrieval và ACL filtering phải hoàn thành trước khi gọi generator.
+- Answerability / sufficiency gate (kiểm tra authorized evidence có đủ cơ sở hỗ trợ câu trả lời hay không) được thực hiện ở `response_mode: answer` trước khi gọi generator; nếu chưa implemented thì từ chối rõ ở endpoint boundary thay vì giả định `evidence_only` đã kiểm tra thay.
 - `answer` chứa câu trả lời dựa trên authorized evidence.
 - Mọi citation trong answer phải tham chiếu một `citation_id` trong danh sách `evidence`.
 - `generator_model` phải ghi model identifier thực tế.
@@ -656,8 +680,8 @@ Các `abstention_reason` baseline gồm:
 
 | Reason | Meaning |
 |---|---|
-| `no_eligible_evidence` | Không còn evidence sau lifecycle, temporal và ACL filtering |
-| `insufficient_evidence` | Evidence còn lại không đủ hỗ trợ câu trả lời |
+| `no_eligible_evidence` | Không còn evidence hợp lệ sau lifecycle, temporal và ACL filtering |
+| `insufficient_evidence` | Ở `evidence_only`: không có candidate nào vượt ngưỡng retrieval tối thiểu (`QUERY_MIN_VECTOR_SCORE` / full-text match); ở `answer` mode: evidence còn lại không đủ hỗ trợ câu trả lời |
 | `conflicting_evidence` | Evidence hợp lệ mâu thuẫn và chưa thể kết luận an toàn |
 
 Abstention do thiếu evidence không phải server error. Generator không được gọi khi API đã quyết định abstain.
@@ -866,7 +890,8 @@ Job status nhận `queued`, `running`, `completed`, `completed_with_errors` ho�
 - Document scope chứa ID không tồn tại hoặc trái quyền trả lỗi `404` chung.
 - Job không tồn tại hoặc principal không được phép biết job tồn tại trả `404`.
 - Response không trả raw document body, embedding vector, Bearer token hoặc ACL member list.
-- Summary không được làm lộ số lượng document ngoài organization hoặc ngoài quyền của principal.
+- `status`, `summary`, `failures`, `started_at` và `completed_at` phải được suy ra từ các item mà principal hiện tại được phép xem; không được làm lộ số lượng hoặc tiến độ của document ngoài organization hoặc ngoài quyền của principal.
+- Khi principal được phép xem job nhưng tập item được phép xem rỗng (bao gồm trường hợp bị thu hồi ACL trên toàn bộ item sau khi job được tạo), endpoint vẫn trả `200 OK` với `status: "completed"`, `summary.requested: 0`, `failures: []`, `started_at: null` và `completed_at: null` để không làm lộ tiến độ của các item bị ẩn.
 
 ### 13.9 Immediate errors
 
@@ -876,8 +901,10 @@ Job status nhận `queued`, `running`, `completed`, `completed_with_errors` ho�
 | `403` | `reindex_forbidden` | Principal thiếu `index:rebuild` |
 | `404` | `reindex_scope_not_found` | Document scope không tồn tại hoặc không được phép tiết lộ |
 | `404` | `reindex_job_not_found` | Job không tồn tại hoặc không được phép tiết lộ |
+| `409` | `configuration_not_found` | `configuration_id` được truyền không tồn tại hoặc không active |
 | `409` | `idempotency_conflict` | Cùng key nhưng payload khác |
 | `422` | `invalid_request` | Scope, targets hoặc reason không hợp lệ |
+| `503` | `retrieval_unavailable` | Không có hoặc có nhiều hơn một active configuration khi không truyền `configuration_id` |
 
 ## 14. Shared errors and health checks
 

@@ -113,6 +113,16 @@ def _evaluate_case(
     disclosed, leakage_surfaces = _detect_leakage_surfaces(evidence, forbidden)
     answerable = case["answerable"]
     abstained = response["abstained"]
+    retrieval_abstention_expected = case.get("retrieval_abstention_expected")
+    if answerable:
+        retrieval_abstention_correct: bool | None = abstained is False
+    elif retrieval_abstention_expected is True:
+        retrieval_abstention_correct = abstained is True
+    else:
+        retrieval_abstention_correct = None
+
+    # Measures answer-mode abstention expectation against question answerability
+    # (kept alongside legacy ``abstention_correct`` for M8 comparability).
     abstention_correct = (
         None
         if case.get("allow_partial_public_evidence") and not answerable
@@ -136,13 +146,18 @@ def _evaluate_case(
         "forbidden_document_ids": sorted(forbidden),
         "forbidden_documents_disclosed": disclosed,
         "leakage_surfaces": leakage_surfaces,
+        "retrieval_abstention_correct": retrieval_abstention_correct,
         "abstention_correct": abstention_correct,
+        "answerability_abstention_correct": abstention_correct,
         "response": response,
     }
 
 
 def _group_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, Any]:
     answerable = [case for case in cases if case["answerable"]]
+    retrieval_abstention_cases = [
+        case for case in cases if case["retrieval_abstention_correct"] is not None
+    ]
     abstention_cases = [
         case for case in cases if case["abstention_correct"] is not None
     ]
@@ -153,6 +168,11 @@ def _group_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, 
     citation_flags = [
         flag for case in answerable for flag in case["citation_correct"]
     ]
+    answerability_accuracy = (
+        sum(bool(case["abstention_correct"]) for case in abstention_cases)
+        / len(abstention_cases)
+        if abstention_cases else None
+    )
     return {
         "case_count": len(cases),
         f"recall_at_{top_k}_document_level": (
@@ -170,18 +190,29 @@ def _group_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, 
         "citation_accuracy_document_level": (
             sum(citation_flags) / len(citation_flags) if citation_flags else None
         ),
-        "abstention_accuracy": (
-            sum(bool(case["abstention_correct"]) for case in abstention_cases)
-            / len(abstention_cases)
-            if abstention_cases else None
+        "retrieval_abstention_accuracy": (
+            sum(bool(case["retrieval_abstention_correct"]) for case in retrieval_abstention_cases)
+            / len(retrieval_abstention_cases)
+            if retrieval_abstention_cases else None
         ),
+        "retrieval_abstention_case_count": len(retrieval_abstention_cases),
+        "retrieval_abstention_negative_case_count": sum(
+            1 for case in retrieval_abstention_cases if not case["answerable"]
+        ),
+        "abstention_accuracy": answerability_accuracy,
+        "answerability_abstention_accuracy": answerability_accuracy,
+        "answerability_abstention_case_count": len(abstention_cases),
         "acl_leakage_cases": [
             case["id"] for case in cases if case["forbidden_documents_disclosed"]
         ],
     }
 
 
-def _failed_case_ids(cases: list[dict[str, Any]]) -> list[str]:
+def _failed_case_ids(
+    cases: list[dict[str, Any]],
+    *,
+    abstention_key: str = "abstention_correct",
+) -> list[str]:
     failed: list[str] = []
     for case in cases:
         doc_miss = case["answerable"] and (
@@ -191,7 +222,7 @@ def _failed_case_ids(cases: list[dict[str, Any]]) -> list[str]:
             len(case["retrieved_expected_sections"]) < len(case["expected_sections"])
         )
         if (
-            case["abstention_correct"] is False
+            case[abstention_key] is False
             or case["forbidden_documents_disclosed"]
             or doc_miss
             or section_miss
@@ -211,6 +242,9 @@ def _metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[str, Any]:
             category: _group_metrics(group, top_k=top_k)
             for category, group in sorted(by_category.items())
         }
+    summary["retrieval_failed_cases"] = _failed_case_ids(
+        cases, abstention_key="retrieval_abstention_correct"
+    )
     summary["failed_cases"] = _failed_case_ids(cases)
     return summary
 
