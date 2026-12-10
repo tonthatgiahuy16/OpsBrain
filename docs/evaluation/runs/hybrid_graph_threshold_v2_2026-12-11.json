@@ -1,0 +1,2475 @@
+{
+  "run_at": "2026-12-10T17:06:04.328368+00:00",
+  "dataset_version": "m6_option_a_eval_v2",
+  "strategy": "hybrid_graph",
+  "response_mode": "evidence_only",
+  "top_k": 5,
+  "cases": [
+    {
+      "id": "OPT2-001",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "auth-gateway-jwt-error-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-jwt-error-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "auth-gateway-jwt-error-alert#Trigger condition"
+      ],
+      "retrieved_sections": [
+        "auth-gateway-jwt-error-alert#Trigger condition",
+        "auth-gateway-jwt-expiry-2026-10-14#Timeline",
+        "auth-gateway-redis-miss-alert#Summary",
+        "fraud-scoring-engine-504-alert#Summary",
+        "auth-gateway#Key operational SLIs"
+      ],
+      "retrieved_expected_sections": [
+        "auth-gateway-jwt-error-alert#Trigger condition"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "105f320b-cc48-48b7-a8af-d3ec2fcef1d8",
+        "query_id": "b86d562c-b68b-47a4-89c5-1364033401bf",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "auth-gateway-jwt-error-alert",
+            "document_version": 2,
+            "chunk_id": "68781029-9552-4a2c-885e-35df91f1c659",
+            "document_type": "alert",
+            "title": "Alert: High JWT Validation Error Rate on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/alerts/auth-gateway-jwt-error-alert.md",
+            "excerpt": "- **Rule**: `auth_gateway_jwt_validation_error_rate_high`\n- **Expression**: `sum(rate(auth_gateway_jwt_errors_total{reason=~\"clock_skew|unknown_kid|sig_invalid\"}[5m])) / sum(rate(auth_gateway_requests_total[5m])) > 0.05`\n- **For**: `3m`",
+            "scores": {
+              "vector": 0.8089151877882155,
+              "full_text": 10.765556574748363,
+              "rrf": 0.032266458495966696
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "auth-gateway-jwt-expiry-2026-10-14",
+            "document_version": 2,
+            "chunk_id": "af2ff6f4-f817-40e5-accc-10e43bb3a784",
+            "document_type": "incident",
+            "title": "Incident: JWT_CLOCK_SKEW_EXCEEDED and key rotation 401 failures on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/incidents/auth-gateway-jwt-expiry-2026-10-14.md",
+            "excerpt": "- `10:00+07:00`: `v3.2.0` deployment started in production.\n- `10:12+07:00`: Alert `auth_gateway_jwt_validation_error_rate_high` fired as `401` responses crossed 12% of total edge traffic.\n- `10:21+07:00`: On-call confirmed `JWT_CLOCK_SKEW_EXCEEDED` errors correlated with newly minted tokens from `identity-core` nodes experiencing minor NTP drift and a scheduled JWKS key rotation.\n- `10:38+07:00`: Hotfix environment override applied to set `JWT_CLOCK_SKEW_SECONDS=30` and force-reload JWKS cache.",
+            "scores": {
+              "vector": 0.727874685507247,
+              "full_text": 10.76876170276245,
+              "rrf": 0.0315136476426799
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "auth-gateway-redis-miss-alert",
+            "document_version": 2,
+            "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+            "document_type": "alert",
+            "title": "Alert: Elevated Redis Session Cache Miss Ratio on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/alerts/auth-gateway-redis-miss-alert.md",
+            "excerpt": "Warns when the Redis session cache miss ratio on `auth-gateway` exceeds 15% over a 5-minute window, indicating potential cache keyspace mismatch, Redis eviction, or `REDIS_SESSION_MISS_SURGE` conditions.",
+            "scores": {
+              "vector": 0.7061427551933444,
+              "full_text": 10.715765910245347,
+              "rrf": 0.029877369007803793
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-scoring-engine-504-alert",
+            "document_version": 2,
+            "chunk_id": "6be9d62e-67a0-42d3-8eff-a0c0c1fca8f3",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine gRPC 504 Deadline Exceeded Critical",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-504-alert.md",
+            "excerpt": "Fires when `fraud-scoring-engine` gRPC `DEADLINE_EXCEEDED` (HTTP-mapped 504) error rate exceeds `1.5%` over a 3-minute rolling window.",
+            "scores": {
+              "vector": 0.688410824409058,
+              "full_text": 10.765556574748363,
+              "rrf": 0.029138513513513514
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "auth-gateway",
+            "document_version": 2,
+            "chunk_id": "4596ff6c-3b8f-4fb9-93c0-5581001b256a",
+            "document_type": "service",
+            "title": "Auth Gateway Service Overview",
+            "source_uri": "obsidian://gold-vault/auth-gateway/services/auth-gateway.md",
+            "excerpt": "- **Token validation latency**: p99 under 8 ms at edge.\n- **JWT verification error rate**: Baseline below 0.05% excluding client-expired tokens.\n- **Redis session cache hit ratio**: Expected >= 98.5% during steady-state traffic.\n- **False-positive 429 rate**: Expected < 0.01% for compliant client integrations.",
+            "scores": {
+              "vector": 0.7368903662101245,
+              "full_text": null,
+              "rrf": 0.017512360135310955
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "auth-gateway-jwt-error-alert",
+                "relationship_type": "monitors",
+                "to_document_id": "auth-gateway",
+                "depth": 1
+              }
+            ]
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1530,
+          "generation": null,
+          "total": 1530
+        }
+      }
+    },
+    {
+      "id": "OPT2-002",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-scoring-engine-redis-miss-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-redis-miss-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-scoring-engine-redis-miss-alert#Alert condition"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-redis-miss-alert#Alert condition",
+        "fraud-scoring-engine-stampede-runbook#Preconditions",
+        "fraud-scoring-engine-redis-stampede-2026-11-03#Timeline",
+        "fraud-scoring-engine-504-alert#Triage guidance",
+        "fraud-scoring-engine-redis-stampede-2026-11-03#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "fraud-scoring-engine-redis-miss-alert#Alert condition"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "c335f3ac-e788-485e-9356-f8e7864f29f0",
+        "query_id": "ece1b5ba-499a-4864-9ce1-8cb7128cd64d",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-redis-miss-alert",
+            "document_version": 2,
+            "chunk_id": "9c52ce89-2bb6-4616-a52a-17e099eda52f",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine Feature-Store Redis Miss Ratio Warning",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-redis-miss-alert.md",
+            "excerpt": "- **Rule**: `fraud_feature_redis_miss_warning`\n- **Source**: `prometheus-alertmanager`\n- **Threshold**: `sum(rate(feature_store_redis_misses_total{service=\"fraud-scoring-engine\"}[5m])) / sum(rate(feature_store_redis_requests_total{service=\"fraud-scoring-engine\"}[5m])) > 0.10`",
+            "scores": {
+              "vector": 0.8722180217527173,
+              "full_text": 15.834865535142155,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "fraud-scoring-engine-stampede-runbook",
+            "document_version": 2,
+            "chunk_id": "4b927a74-73d8-4fd1-a980-4ae02d99088b",
+            "document_type": "runbook",
+            "title": "Runbook: Mitigating Redis Feature-Store Cache Stampede and gRPC 504s",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/runbooks/fraud-scoring-engine-stampede-runbook.md",
+            "excerpt": "- `fraud_feature_redis_miss_warning` or `fraud_scoring_grpc_504_critical` is firing.\n- Verify `auth-gateway` upstream token-validation latency is normal (< 10 ms) to rule out edge auth contention.",
+            "scores": {
+              "vector": 0.8030432462694315,
+              "full_text": 15.247835501484985,
+              "rrf": 0.031746031746031744
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+            "document_version": 2,
+            "chunk_id": "2e347d8c-b8b1-4889-8975-66f10badc36c",
+            "document_type": "incident",
+            "title": "Incident: Feature-Store Redis Cache Stampede Causing Scoring Latency Spike",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-redis-stampede-2026-11-03.md",
+            "excerpt": "- `10:15+07:00`: `fraud_feature_redis_miss_warning` and `fraud_scoring_grpc_504_critical` fired simultaneously 15 minutes after `v3.0.1` rollout.\n- `10:22+07:00`: On-call initially suspected `auth-gateway` token validation throttling due to overlapping 504 symptoms on edge dashboards; verified `auth-gateway` latency remained under 6 ms.\n- `10:34+07:00`: Identified synchronized 300-second key expirations in `redis-feature-store` triggering concurrent origin recomputations.\n- `10:45+07:00`: Enable",
+            "scores": {
+              "vector": 0.7690918858484148,
+              "full_text": 23.523952138910882,
+              "rrf": 0.03131881575727918
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-scoring-engine-504-alert",
+            "document_version": 2,
+            "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine gRPC 504 Deadline Exceeded Critical",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-504-alert.md",
+            "excerpt": "- Note that `auth-gateway` and `order-api` may emit overlapping 504 alerts when `fraud-scoring-engine` stalls. Check `fraud-scoring-engine` pod CPU, `redis-feature-store` hit ratio, and model-reload lock wait metrics first.\n- Follow `fraud-scoring-engine-stampede-runbook` if correlated with `fraud_feature_redis_miss_warning`.",
+            "scores": {
+              "vector": 0.7854864874668195,
+              "full_text": 12.944922749304146,
+              "rrf": 0.03125
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+            "document_version": 2,
+            "chunk_id": "ad581e8e-156a-4c54-bf13-4285e15c5ead",
+            "document_type": "incident",
+            "title": "Incident: Feature-Store Redis Cache Stampede Causing Scoring Latency Spike",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-redis-stampede-2026-11-03.md",
+            "excerpt": "On `2026-11-03` from `10:15` to `11:00+07:00`, `fraud-scoring-engine` suffered a `sev1` latency and timeout outage (`REDIS_FEATURE_STAMPEDE`) following the `v3.0.1` rollout. Feature-store Redis hit rates dropped from `98.4%` to `31.2%`, saturating synchronous fallback queries and causing upstream gRPC 504 errors at checkout and `auth-gateway` callers.",
+            "scores": {
+              "vector": 0.7696508259622451,
+              "full_text": 12.818592960357567,
+              "rrf": 0.030536130536130537
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1224,
+          "generation": null,
+          "total": 1224
+        }
+      }
+    },
+    {
+      "id": "OPT2-003",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-pool-saturation-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-pool-saturation-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "order-api-pool-saturation-alert#Alert expression and thresholds"
+      ],
+      "retrieved_sections": [
+        "order-api-pool-saturation-alert#Alert expression and thresholds",
+        "payment-service-connection-pool-saturation-alert#Trigger condition",
+        "order-api-pool-saturation-alert#Summary",
+        "order-api-checkout-504-2026-11-24#Timeline",
+        "order-api-pool-504-2026-10-25#Timeline"
+      ],
+      "retrieved_expected_sections": [
+        "order-api-pool-saturation-alert#Alert expression and thresholds"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "a5efc6f4-e470-4446-aed6-75e901b2c0ca",
+        "query_id": "f89014a1-d496-4956-8834-de83f8849cdd",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "order-api-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+            "document_type": "alert",
+            "title": "Alert \u2014 order-api DB Connection Pool Saturation Warning",
+            "source_uri": "obsidian://gold-vault/order-api/alerts/order-api-pool-saturation-alert.md",
+            "excerpt": "- **Source**: `prometheus-alertmanager`\n- **Rule**: `order_api_db_pool_utilization_warning`\n- **Condition**: `avg_over_time(sqlalchemy_pool_checked_out{service=\"order-api\"}[5m]) / avg_over_time(sqlalchemy_pool_capacity{service=\"order-api\"}[5m]) > 0.85`.",
+            "scores": {
+              "vector": 0.8121542688563005,
+              "full_text": 12.919499125666013,
+              "rrf": 0.032266458495966696
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "0740616b-8427-4679-ae17-1e2c9b389b4e",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "The warning alert fires when checked-out connections remain at or above 90 percent of the configured pool capacity for five consecutive minutes.\n\nPool capacity must be calculated from the reviewed `pool_size` and `max_overflow` configuration.",
+            "scores": {
+              "vector": 0.7888472911372566,
+              "full_text": 14.024413934966864,
+              "rrf": 0.03225806451612903
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "order-api-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "dbe0cef1-6f09-424d-92c2-4b1f486d6825",
+            "document_type": "alert",
+            "title": "Alert \u2014 order-api DB Connection Pool Saturation Warning",
+            "source_uri": "obsidian://gold-vault/order-api/alerts/order-api-pool-saturation-alert.md",
+            "excerpt": "Early-warning alert fired to `#payments-alerts` when `order-api` SQLAlchemy connection pool utilization exceeds `85%` of `pool_size + max_overflow` for 5 consecutive minutes.",
+            "scores": {
+              "vector": 0.7813821593025333,
+              "full_text": 9.956830986212537,
+              "rrf": 0.03149801587301587
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "order-api-checkout-504-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+            "document_type": "incident",
+            "title": "Sev2 Checkout Latency Spike and HTTP 504 Timeouts",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-checkout-504-2026-11-24.md",
+            "excerpt": "- `10:10+07:00`: `order-api` `v4.2.0` deployed to production.\n- `10:35+07:00`: Flash-sale traffic ramped to 2.4x baseline; `order_api_db_pool_utilization_warning` fired at 85% pool usage.\n- `10:42+07:00`: `order_api_http_504_rate_critical` triggered as `TaxBreakdownQuery` sequential scans held DB connections for 8\u201315 seconds per request.\n- `10:54+07:00`: On-call identified `checkout.tax_compute` spans dominating trace waterfalls and `ORDER_DB_POOL_EXHAUSTED` warnings in logs.\n- `11:02+07:00`: Di",
+            "scores": {
+              "vector": 0.7436050673385228,
+              "full_text": 17.422017407422107,
+              "rrf": 0.03131881575727918
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-pool-504-2026-10-25",
+            "document_version": 2,
+            "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405",
+            "document_type": "incident",
+            "title": "Sev1 HTTP 504 Outage from DB Connection Pool Exhaustion",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-pool-504-2026-10-25.md",
+            "excerpt": "- `13:00+07:00`: `order-api` `v4.1.0` deployed to production.\n- `13:18+07:00`: `order_api_http_504_rate_critical` and `order_api_db_pool_utilization_warning` alerts fired simultaneously as active DB connections hit 100% of `pool_size + max_overflow`.\n- `13:26+07:00`: On-call engineer initially attempted horizontal pod scaling, which failed to relieve DB pressure because `orders-pg-prod` `max_connections` saturated.\n- `13:42+07:00`: Incident commander correlated `ORDER_DB_POOL_EXHAUSTED` with `v4",
+            "scores": {
+              "vector": 0.754548871247176,
+              "full_text": 9.594935125953192,
+              "rrf": 0.030536130536130537
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1233,
+          "generation": null,
+          "total": 1233
+        }
+      }
+    },
+    {
+      "id": "OPT2-004",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "warehouse-etl-sync-retry-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-retry-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "warehouse-etl-sync-retry-alert#Trigger Condition"
+      ],
+      "retrieved_sections": [
+        "warehouse-etl-sync-retry-alert#Summary",
+        "warehouse-etl-sync-retry-storm-2026-11-18#Timeline",
+        "warehouse-etl-sync-retry-alert#Triage Steps",
+        "warehouse-etl-sync-v1-9-0-2026-11-18#Changes Included",
+        "warehouse-etl-sync-retry-alert#Trigger Condition"
+      ],
+      "retrieved_expected_sections": [
+        "warehouse-etl-sync-retry-alert#Trigger Condition"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "69f00465-a562-4fd3-8dc3-1041e9689873",
+        "query_id": "78bb930a-5980-4a4c-8710-529a5d281f19",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "warehouse-etl-sync-retry-alert",
+            "document_version": 2,
+            "chunk_id": "d202b149-0ab3-4045-a15d-1cc00c1d92cd",
+            "document_type": "alert",
+            "title": "Alert: etl_warehouse_retry_rate_warning",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-retry-alert.md",
+            "excerpt": "Warning alert routed through `prometheus-alertmanager` when `warehouse-etl-sync` sink writers experience elevated `HTTP 429` or `503` retry ratios, serving as an early indicator of `RETRY_STORM_WAREHOUSE_429`.",
+            "scores": {
+              "vector": 0.8346044421196933,
+              "full_text": 28.30078101567359,
+              "rrf": 0.03278688524590164
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "warehouse-etl-sync-retry-storm-2026-11-18",
+            "document_version": 2,
+            "chunk_id": "f25a1065-5141-4d26-ba7b-6e1cd91d4262",
+            "document_type": "incident",
+            "title": "Incident: Backoff Misconfiguration Triggers Warehouse 429 Retry Storm",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-retry-storm-2026-11-18.md",
+            "excerpt": "- `11:15+07:00`: `v1.9.0` promoted to production.\n- `11:30+07:00`: `etl_warehouse_retry_rate_warning` escalated as `HTTP 429` responses spiked above 65% of total sink requests.\n- `11:38+07:00`: `sev1` declared due to cross-team warehouse ingestion saturation.\n- `11:55+07:00`: Scaled `warehouse-etl-sync` sink concurrency down to 0 (`pause_egress: true`) to shed load and allow warehouse rate limiters to recover.\n- `12:18+07:00`: Rolled back to `v1.8.3` with jittered exponential backoff restored (`",
+            "scores": {
+              "vector": 0.7744625076332317,
+              "full_text": 25.062859493687586,
+              "rrf": 0.031746031746031744
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-retry-alert",
+            "document_version": 2,
+            "chunk_id": "0ddc10ef-ecc8-41a3-822b-554f88c332ea",
+            "document_type": "alert",
+            "title": "Alert: etl_warehouse_retry_rate_warning",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-retry-alert.md",
+            "excerpt": "1. Inspect `etl_warehouse_sink_retries_total` broken down by `status` and `release_version` to determine whether a recent deployment altered backoff or jitter settings.\n2. Verify that `backoff_multiplier >= 2.0` and `max_jitter_ms > 0` are active in the running sink config.\n3. If `HTTP 429` share exceeds 40% and continues climbing, set `pause_egress: true` to shed load before the shared warehouse gateway saturates.",
+            "scores": {
+              "vector": 0.7747757724818339,
+              "full_text": 20.405200460309448,
+              "rrf": 0.0315136476426799
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync-v1-9-0-2026-11-18",
+            "document_version": 2,
+            "chunk_id": "9152e6ce-7209-4e4d-bc14-a620c1f9c1a8",
+            "document_type": "deployment",
+            "title": "Deployment: warehouse-etl-sync v1.9.0 (production)",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/deployments/warehouse-etl-sync-v1-9-0-2026-11-18.md",
+            "excerpt": "- Replaced legacy sink uploader with `AsyncWarehouseClient` v2.\n- Refactored retry policy YAML keys (`backoff_multiplier`, `max_jitter_ms`, `max_retries`).\n- Enabled automatic retry on `HTTP 429` and `503` responses across all worker shards.",
+            "scores": {
+              "vector": 0.7574831635471617,
+              "full_text": 25.38372363289267,
+              "rrf": 0.0315136476426799
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "warehouse-etl-sync-retry-alert",
+            "document_version": 2,
+            "chunk_id": "3c64651b-823b-4695-a7b3-330a30396412",
+            "document_type": "alert",
+            "title": "Alert: etl_warehouse_retry_rate_warning",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-retry-alert.md",
+            "excerpt": "- **Metric**: `sum(rate(etl_warehouse_sink_retries_total{service=\"warehouse-etl-sync\", status=~\"429|503\"}[3m])) / sum(rate(etl_warehouse_sink_requests_total{service=\"warehouse-etl-sync\"}[3m])) > 0.25`\n- **For**: `3m`\n- **Severity**: `warning`",
+            "scores": {
+              "vector": 0.7224227851813557,
+              "full_text": 23.991795521548458,
+              "rrf": 0.030330882352941176
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 992,
+          "generation": null,
+          "total": 992
+        }
+      }
+    },
+    {
+      "id": "OPT2-005",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "warehouse-etl-sync"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "warehouse-etl-sync#Architecture and Dependencies"
+      ],
+      "retrieved_sections": [
+        "warehouse-etl-sync#Summary",
+        "warehouse-etl-sync#Architecture and Dependencies",
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+        "warehouse-etl-sync-oom-alert#Triage Steps",
+        "warehouse-etl-sync-drift-recovery-runbook#Mitigation"
+      ],
+      "retrieved_expected_sections": [
+        "warehouse-etl-sync#Architecture and Dependencies"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "3044cc13-1f40-481c-a0a7-4e83372f1b77",
+        "query_id": "9347f8de-9f5f-42d1-9dbe-8b7f866b64ea",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "warehouse-etl-sync",
+            "document_version": 2,
+            "chunk_id": "876faedc-8ef8-470a-9945-539cee2cd30e",
+            "document_type": "service",
+            "title": "warehouse-etl-sync Service Overview",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/services/warehouse-etl-sync.md",
+            "excerpt": "`warehouse-etl-sync` is the primary batch-and-microbatch ingestion cluster operated by `risk-platform`. It consumes upstream Change Data Capture (CDC) streams and hourly Parquet snapshots from core ledger and risk-scoring producers, performs windowed enrichment joins, and upserts normalized fact tables into the analytical data warehouse.",
+            "scores": {
+              "vector": 0.7233018202404583,
+              "full_text": 18.012505698058472,
+              "rrf": 0.03278688524590164
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "warehouse-etl-sync-drift-recovery-runbook",
+                "relationship_type": "applies_to",
+                "to_document_id": "warehouse-etl-sync",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "warehouse-etl-sync",
+            "document_version": 2,
+            "chunk_id": "258b715b-288d-4686-9e07-8f62e1a3a4c9",
+            "document_type": "service",
+            "title": "warehouse-etl-sync Service Overview",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/services/warehouse-etl-sync.md",
+            "excerpt": "- **Ingress**: Reads Avro/CDC events from Kafka topics and staged Parquet partitions from object storage.\n- **Compute**: Stateless worker pool executing Arrow/DuckDB-backed window joins with bounded local spill directories.\n- **Egress**: Batched bulk-load and REST/gRPC upsert writers targeting the analytical warehouse ingestion endpoint.\n- **Observability**: Prometheus metrics scraped every 15s (`etl_worker_*`, `etl_warehouse_*`) and routed through `prometheus-alertmanager`.",
+            "scores": {
+              "vector": 0.6441559690934422,
+              "full_text": 15.113547477615514,
+              "rrf": 0.03225806451612903
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "warehouse-etl-sync-drift-recovery-runbook",
+                "relationship_type": "applies_to",
+                "to_document_id": "warehouse-etl-sync",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- Rolled back `warehouse-etl-sync` to `v1.8.1` (`7d` window, `250000` batch rows, disk spill enabled).\n- Revoked the legacy OOM mitigation runbook that recommended vertical memory bumps without addressing join skew or spill thresholds.",
+            "scores": {
+              "vector": 0.6346115819531871,
+              "full_text": 8.968033563551636,
+              "rrf": 0.03125763125763126
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync-oom-alert",
+            "document_version": 2,
+            "chunk_id": "1f3cd2f3-f680-4205-a8ef-d5879a04f0c9",
+            "document_type": "alert",
+            "title": "Alert: etl_worker_oom_killed_critical",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-oom-alert.md",
+            "excerpt": "1. Check recent deployments to `warehouse-etl-sync` (especially changes to window-join horizons, `worker_max_batch_rows`, or `spill_to_disk`).\n2. Inspect worker memory profiles and partition skew metrics (`etl_worker_partition_row_count`) to see if a single hot key is exhausting native Arrow buffers.\n3. If a recent release coincides with the spike, roll back immediately rather than scaling replicas horizontally.",
+            "scores": {
+              "vector": 0.6283535633054473,
+              "full_text": 8.968033563551636,
+              "rrf": 0.03125
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "warehouse-etl-sync-drift-recovery-runbook",
+            "document_version": 2,
+            "chunk_id": "c6bbdab7-ee3a-4f66-a04a-637f73c811bb",
+            "document_type": "runbook",
+            "title": "Runbook: Recovering warehouse-etl-sync from Upstream Schema Drift",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/runbooks/warehouse-etl-sync-drift-recovery-runbook.md",
+            "excerpt": "1. **Isolate drifted partitions**: Set `dlq_on_schema_mismatch: true` in the `warehouse-etl-sync` runtime config so incompatible files route to `dlq-schema-drift` instead of blocking the worker queue.\n2. **Identify upstream change**: Compare the logged Parquet/Avro schema fingerprint against the schema registry to pinpoint the changed column and producer version.\n3. **Coordinate fix**: Notify the upstream producer owner to either revert the physical type change or register an explicit backward-c",
+            "scores": {
+              "vector": 0.5927755304161538,
+              "full_text": 9.572956219234417,
+              "rrf": 0.02886002886002886
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1327,
+          "generation": null,
+          "total": 1327
+        }
+      }
+    },
+    {
+      "id": "OPT2-006",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-v4-1-0-2026-10-25"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-v4-1-0-2026-10-25"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "order-api-v4-1-0-2026-10-25#Verification and outcome"
+      ],
+      "retrieved_sections": [
+        "order-api-v4-1-0-2026-10-25#Summary",
+        "order-api-v4-2-0-2026-11-24#Summary",
+        "order-api-grpc-504-2026-11-08#Summary",
+        "order-api-v4-1-0-2026-10-25#Verification and outcome",
+        "order-api-grpc-504-2026-11-08#Timeline"
+      ],
+      "retrieved_expected_sections": [
+        "order-api-v4-1-0-2026-10-25#Verification and outcome"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "167a6b21-d642-4fe2-8f54-1eb12888e1c4",
+        "query_id": "e2b71176-c46d-446d-b8be-89303d11d476",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "order-api-v4-1-0-2026-10-25",
+            "document_version": 2,
+            "chunk_id": "e0a0b065-e12a-4884-8a80-99db26701719",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.1.0 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-1-0-2026-10-25.md",
+            "excerpt": "Release `v4.1.0` of `order-api` was rolled out to production at `2026-10-25T13:00:00+07:00` via progressive canary (10% -> 50% -> 100%). The release introduced batch order-item hydration and updated SQLAlchemy session lifecycle middleware.",
+            "scores": {
+              "vector": 0.6742708683014682,
+              "full_text": 10.540124474002175,
+              "rrf": 0.03149801587301587
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "order-api-v4-2-0-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.2.0 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-2-0-2026-11-24.md",
+            "excerpt": "Release `v4.2.0` of `order-api` was deployed to production at `2026-11-24T10:10:00+07:00`. It introduced multi-currency tax calculation hooks and an updated checkout summary query against `orders-pg-prod`.",
+            "scores": {
+              "vector": 0.6572953479358223,
+              "full_text": 9.392244916370611,
+              "rrf": 0.030117753623188408
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "29ee3caf-9c33-4037-ae86-c81f41b08057",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "On `2026-11-08`, between `15:40+07:00` and `16:25+07:00`, `order-api` suffered a Sev2 degradation with HTTP `504` error rates peaking at 11.4% on `POST /v1/orders/confirm`. The failure was caused by `GRPC_DEADLINE_EXCEEDED_504` timeouts triggered when `order-api` failed to propagate request deadlines to `inventory-worker`.",
+            "scores": {
+              "vector": 0.642340907213368,
+              "full_text": 10.731533235114572,
+              "rrf": 0.02928692699490662
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "order-api-v4-1-0-2026-10-25",
+            "document_version": 2,
+            "chunk_id": "583dadde-815e-4206-b18b-0c6d3674809c",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.1.0 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-1-0-2026-10-25.md",
+            "excerpt": "- Canary health checks passed during low-traffic window (`13:00\u201313:12+07:00`).\n- Approximately 18 minutes after full rollout, peak afternoon checkout traffic triggered `ORDER_DB_POOL_EXHAUSTED` and widespread HTTP `504` gateway timeouts (see `order-api-pool-504-2026-10-25`).\n- Rollback to `v4.0.9` was executed at `13:58+07:00` to restore connection pool stability.",
+            "scores": {
+              "vector": 0.7438263755155461,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "6d1dc418-4d9a-4150-aefd-a819ef3c6fab",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "- `15:20+07:00`: `order-api` `v4.1.3` deployed with updated gRPC client wrapper.\n- `15:40+07:00`: `inventory-worker` experienced brief row-lock contention on high-demand SKU inventory rows.\n- `15:43+07:00`: `order-api` worker threads stalled waiting on `ReserveStockBatch` RPCs that lacked a bounded deadline, causing ingress HTTP `504` responses.\n- `15:55+07:00`: `order_api_http_504_rate_critical` paged on-call; triage using `order-api-504-triage-runbook` isolated stalled goroutines/coroutines in",
+            "scores": {
+              "vector": null,
+              "full_text": 10.734280488443135,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1291,
+          "generation": null,
+          "total": 1291
+        }
+      }
+    },
+    {
+      "id": "OPT2-007",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-checkout-504-2026-11-24",
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-checkout-504-2026-11-24",
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "order-api-checkout-504-2026-11-24#Root cause",
+        "order-api-v4-2-0-2026-11-24#Changes included"
+      ],
+      "retrieved_sections": [
+        "order-api-checkout-504-2026-11-24#Timeline",
+        "order-api-v4-2-0-2026-11-24#Verification and outcome",
+        "order-api-v4-2-0-2026-11-24#Summary",
+        "order-api-checkout-504-2026-11-24#Root cause",
+        "order-api-checkout-504-2026-11-24#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "order-api-checkout-504-2026-11-24#Root cause"
+      ],
+      "section_recall_at_k": 0.5,
+      "citation_correct": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "4e44900e-ce86-4670-a687-1e25660d0800",
+        "query_id": "0edd5e7d-7491-4931-b1aa-f2483ccf4c5a",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "order-api-checkout-504-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+            "document_type": "incident",
+            "title": "Sev2 Checkout Latency Spike and HTTP 504 Timeouts",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-checkout-504-2026-11-24.md",
+            "excerpt": "- `10:10+07:00`: `order-api` `v4.2.0` deployed to production.\n- `10:35+07:00`: Flash-sale traffic ramped to 2.4x baseline; `order_api_db_pool_utilization_warning` fired at 85% pool usage.\n- `10:42+07:00`: `order_api_http_504_rate_critical` triggered as `TaxBreakdownQuery` sequential scans held DB connections for 8\u201315 seconds per request.\n- `10:54+07:00`: On-call identified `checkout.tax_compute` spans dominating trace waterfalls and `ORDER_DB_POOL_EXHAUSTED` warnings in logs.\n- `11:02+07:00`: Di",
+            "scores": {
+              "vector": 0.830850511345372,
+              "full_text": 20.774069254206736,
+              "rrf": 0.03278688524590164
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "order-api-v4-2-0-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "f0391667-72e8-4145-b206-7b042ce77da4",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.2.0 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-2-0-2026-11-24.md",
+            "excerpt": "- Deployment completed without immediate `5xx` errors at `10:18+07:00`.\n- At `10:35+07:00`, morning flash-sale traffic exposed an unindexed filter in `TaxBreakdownQuery`, driving checkout p99 latency above 12 seconds and triggering HTTP `504` timeouts (`order-api-checkout-504-2026-11-24`).\n- Feature flag `ENABLE_SYNC_TAX_BREAKDOWN` was disabled at `11:02+07:00`, restoring normal checkout latency.",
+            "scores": {
+              "vector": 0.7930884597625873,
+              "full_text": 15.675016834200258,
+              "rrf": 0.03200204813108039
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "order-api-v4-2-0-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.2.0 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-2-0-2026-11-24.md",
+            "excerpt": "Release `v4.2.0` of `order-api` was deployed to production at `2026-11-24T10:10:00+07:00`. It introduced multi-currency tax calculation hooks and an updated checkout summary query against `orders-pg-prod`.",
+            "scores": {
+              "vector": 0.775244461014538,
+              "full_text": 14.50077902331586,
+              "rrf": 0.03125
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "order-api-checkout-504-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "59de553d-39f4-4740-8d90-e2a368f281d0",
+            "document_type": "incident",
+            "title": "Sev2 Checkout Latency Spike and HTTP 504 Timeouts",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-checkout-504-2026-11-24.md",
+            "excerpt": "`TaxBreakdownQuery` in `v4.2.0` filtered `merchant_tax_rules` by `(region_code, category_id, effective_date)` without a composite index, causing full table scans under concurrent checkout load and secondary DB pool saturation.",
+            "scores": {
+              "vector": 0.7892086003324257,
+              "full_text": 13.344689836297672,
+              "rrf": 0.03057889822595705
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-checkout-504-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+            "document_type": "incident",
+            "title": "Sev2 Checkout Latency Spike and HTTP 504 Timeouts",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-checkout-504-2026-11-24.md",
+            "excerpt": "On `2026-11-24` from `10:35+07:00` to `11:15+07:00`, `order-api` experienced a sharp checkout p99 latency spike (from 310 ms to 14.8 s), resulting in HTTP `504` gateway timeouts for approximately 7.8% of checkout requests following the `v4.2.0` deployment.",
+            "scores": {
+              "vector": 0.7298094952333627,
+              "full_text": 11.778732251013968,
+              "rrf": 0.029437229437229435
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1148,
+          "generation": null,
+          "total": 1148
+        }
+      }
+    },
+    {
+      "id": "OPT2-008",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "inventory-worker-deadlock-2026-10-28",
+        "inventory-worker-v2-1-0-2026-10-28"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-deadlock-2026-10-28",
+        "inventory-worker-v2-1-0-2026-10-28"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "inventory-worker-deadlock-2026-10-28#Root cause",
+        "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+      ],
+      "retrieved_sections": [
+        "inventory-worker-deadlock-2026-10-28#Root cause",
+        "inventory-worker-v2-1-0-2026-10-28#Changes Included",
+        "inventory-worker-deadlock-runbook#Mitigation",
+        "inventory-worker#Operational Characteristics",
+        "inventory-worker-deadlock-alert#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "inventory-worker-deadlock-2026-10-28#Root cause",
+        "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "eec5e7dc-a226-4789-aa21-1a60d9f1d615",
+        "query_id": "35d0af94-0967-4607-9204-d5030ca4f393",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "inventory-worker-deadlock-2026-10-28",
+            "document_version": 2,
+            "chunk_id": "3c5a8420-efdc-4deb-954b-e12d1e0faaaf",
+            "document_type": "incident",
+            "title": "PostgreSQL Deadlock Spike on Inventory Worker (2026-10-28)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-deadlock-2026-10-28.md",
+            "excerpt": "The `ReservationBatchProcessor` introduced in `v2.1.0` iterated over cart items in Kafka message arrival order and issued `SELECT ... FOR UPDATE` on `sku_stock_allocations`. Concurrent batches containing overlapping SKUs in opposite orders (e.g., `SKU-104` then `SKU-882` vs. `SKU-882` then `SKU-104`) formed cyclic lock dependencies in PostgreSQL, causing the deadlock detector to abort transactions with SQLSTATE `40P01`.",
+            "scores": {
+              "vector": 0.8262193281112333,
+              "full_text": 32.79217868853583,
+              "rrf": 0.03278688524590164
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "inventory-worker-v2-1-0-2026-10-28",
+            "document_version": 2,
+            "chunk_id": "5e45a963-2a9f-4f6d-9bdb-e3b377a89390",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.0 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-0-2026-10-28.md",
+            "excerpt": "- Replaced per-SKU sequential `UPDATE` calls with a single batched reservation transaction (`ReservationBatchProcessor`).\n- Added support for configurable batch sizes (`RESERVATION_BATCH_SIZE=50`, `RESERVATION_FLUSH_MS=25`).\n- Omitted deterministic SKU-ID sorting prior to `SELECT ... FOR UPDATE` inside the batch writer, which later caused cyclic lock waits (`PG_40P01_DEADLOCK_DETECTED`) under concurrent overlapping cart reservations.",
+            "scores": {
+              "vector": 0.7914686164865268,
+              "full_text": 23.273477372701347,
+              "rrf": 0.03200204813108039
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "inventory-worker-deadlock-runbook",
+            "document_version": 2,
+            "chunk_id": "eb9bc24a-5450-4b6c-931a-67600b07840d",
+            "document_type": "runbook",
+            "title": "Diagnosis Runbook: Inventory Worker PostgreSQL Deadlocks",
+            "source_uri": "obsidian://gold-vault/inventory-worker/runbooks/inventory-worker-deadlock-runbook.md",
+            "excerpt": "- If a recent deployment correlates with the deadlock spike, immediately roll back `inventory-worker` to the previous known-good revision.\n- If the stale reservation sweeper is contending with checkout traffic, temporarily disable the sweeper flag (`SWEEPER_ENABLED=false`) and drain expired rows in small `sku_id`-ordered batches.\n- Do **not** raise `deadlock_timeout` as a mitigation; it masks cyclic lock bugs and increases transaction wait latency.",
+            "scores": {
+              "vector": 0.7788567706347569,
+              "full_text": 19.788398507058492,
+              "rrf": 0.03149801587301587
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker",
+            "document_version": 2,
+            "chunk_id": "01bf873f-bb3c-4160-af21-93a22e5427fd",
+            "document_type": "service",
+            "title": "Inventory Worker Service",
+            "source_uri": "obsidian://gold-vault/inventory-worker/services/inventory-worker.md",
+            "excerpt": "Because checkout flows frequently reserve multi-item carts concurrently, batch reservation transactions must acquire locks on multiple SKU rows in a deterministic order. Unsorted batch lock acquisition or long-running sweeper transactions can trigger `PG_40P01_DEADLOCK_DETECTED` errors, while slow batch commits can exceed `max.poll.interval.ms` and provoke `KAFKA_REBALANCE_LAG_SPIKE` storms across the consumer group.",
+            "scores": {
+              "vector": 0.8257634109156465,
+              "full_text": 14.523481535916112,
+              "rrf": 0.031054405392392875
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "inventory-worker-deadlock-2026-10-28",
+                "relationship_type": "affects",
+                "to_document_id": "inventory-worker",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-deadlock-alert",
+            "document_version": 2,
+            "chunk_id": "ecc14cd6-21bd-4ce0-9b04-af89e1ae7739",
+            "document_type": "alert",
+            "title": "Alert: Inventory Worker PostgreSQL Deadlock Rate Critical",
+            "source_uri": "obsidian://gold-vault/inventory-worker/alerts/inventory-worker-deadlock-alert.md",
+            "excerpt": "Fires when `inventory-worker` experiences a sustained rate of PostgreSQL `PG_40P01_DEADLOCK_DETECTED` transaction aborts, indicating cyclic row-lock contention on `sku_stock_allocations` or `reservation_ledger`.",
+            "scores": {
+              "vector": 0.754828491324178,
+              "full_text": 17.629441474920256,
+              "rrf": 0.03007688828584351
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 901,
+          "generation": null,
+          "total": 901
+        }
+      }
+    },
+    {
+      "id": "OPT2-009",
+      "category": "version-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "mart-gate-session-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-session-triage-runbook"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "mart-gate-session-triage-runbook#Preconditions"
+      ],
+      "retrieved_sections": [
+        "mart-gate-session-triage-runbook#Preconditions",
+        "mart-gate-runner#Operational boundaries",
+        "mart-gate-session-triage-runbook#Diagnosis steps",
+        "mart-gate-session-triage-runbook#Mitigation",
+        "mart-gate-runner-timeout-2026-11-12#Root cause"
+      ],
+      "retrieved_expected_sections": [
+        "mart-gate-session-triage-runbook#Preconditions"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "b19f7452-53a0-406d-bbc9-e12eb8c77f3f",
+        "query_id": "597116fb-0ece-4f68-b85e-314e8f5be212",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- mart-gate-runner exceeds the 1500-second suite threshold (`SQL_GATE_TIMEOUT_EXCEEDED`).\n- Operator has read-only diagnostics access to `pg_stat_activity` and `pg_locks`, and privileged approval before terminating any backend.",
+            "scores": {
+              "vector": 0.7543538955239241,
+              "full_text": 26.61564227392021,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "mart-gate-runner",
+            "document_version": 2,
+            "chunk_id": "ebc10a5d-ffc7-4be6-9d5b-d77106acca3d",
+            "document_type": "service",
+            "title": "Mart Reconciliation Gate Runner Service",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/services/mart-gate-runner.md",
+            "excerpt": "- Gate execution is sensitive to table-level lock contention and long-lived orphaned database sessions on mart tables.\n- The service does not automatically terminate blocking PostgreSQL backends; manual operator intervention is required during lock stalls.",
+            "scores": {
+              "vector": 0.7670015374420295,
+              "full_text": 25.25572035899269,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "mart-gate-runner-timeout-2026-11-12",
+                "relationship_type": "affects",
+                "to_document_id": "mart-gate-runner",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "27012ccf-b794-4d9c-94f3-0b692742f72e",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- Query `pg_stat_activity` and `pg_locks` on the analytical PostgreSQL instance to check for idle in transaction or orphaned backends holding locks on mart tables.\n- Compare the blocked gate's `wait_event_type` against historical run durations before assuming a SQL plan regression.",
+            "scores": {
+              "vector": 0.7311926964772899,
+              "full_text": 21.126686710321156,
+              "rrf": 0.031746031746031744
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- Do not immediately roll back a recent mart-gate-runner release or raise `gate_suite_timeout_seconds` to 3600 before ruling out lock contention.\n- Once an orphaned blocking backend is confirmed, terminate it via `pg_terminate_backend(<pid>)` and re-run the 13-gate suite.",
+            "scores": {
+              "vector": 0.7106645373509726,
+              "full_text": 16.872089391954496,
+              "rrf": 0.030330882352941176
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "mart-gate-runner-timeout-2026-11-12",
+            "document_version": 2,
+            "chunk_id": "c29f3952-c169-4637-bee8-b685f8d26be1",
+            "document_type": "incident",
+            "title": "Full Reconciliation Gate Run Exceeded 1500s Timeout",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/incidents/mart-gate-runner-timeout-2026-11-12.md",
+            "excerpt": "An orphaned PostgreSQL backend session was holding a lock on the target mart gate table, stalling the reconciliation suite until the suite timeout fired. The timeout was caused by local session contention rather than a SQL plan regression in v2.4.1.",
+            "scores": {
+              "vector": 0.7109830127974784,
+              "full_text": 16.313055996865785,
+              "rrf": 0.030309988518943745
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 752,
+          "generation": null,
+          "total": 752
+        }
+      }
+    },
+    {
+      "id": "OPT2-010",
+      "category": "version-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "auth-gateway-session-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-session-triage-runbook"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "auth-gateway-session-triage-runbook#Escalation and mitigation"
+      ],
+      "retrieved_sections": [
+        "auth-gateway-redis-miss-alert#Summary",
+        "auth-gateway-session-triage-runbook#Escalation and mitigation",
+        "auth-gateway-redis-pm-2026-11-05#Summary",
+        "fraud-scoring-engine-redis-miss-alert#Triage guidance",
+        "auth-gateway-redis-miss-2026-11-04#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "auth-gateway-session-triage-runbook#Escalation and mitigation"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "6380dc51-c378-4c0a-90b6-cfed158aa97f",
+        "query_id": "24b33e24-3900-4c31-b133-5ea018109484",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "auth-gateway-redis-miss-alert",
+            "document_version": 2,
+            "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+            "document_type": "alert",
+            "title": "Alert: Elevated Redis Session Cache Miss Ratio on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/alerts/auth-gateway-redis-miss-alert.md",
+            "excerpt": "Warns when the Redis session cache miss ratio on `auth-gateway` exceeds 15% over a 5-minute window, indicating potential cache keyspace mismatch, Redis eviction, or `REDIS_SESSION_MISS_SURGE` conditions.",
+            "scores": {
+              "vector": 0.8221063010635555,
+              "full_text": 13.503173873855767,
+              "rrf": 0.031024531024531024
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "auth-gateway-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "73d91e14-f927-4881-98da-104d8f8ed857",
+            "document_type": "runbook",
+            "title": "Runbook: Diagnosing Redis Session Cache Miss Surges on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/runbooks/auth-gateway-session-triage-runbook.md",
+            "excerpt": "If a key prefix mismatch or serialization regression is confirmed immediately after a deploy, roll back `auth-gateway` to the prior known-good revision and notify `incident-response`.",
+            "scores": {
+              "vector": 0.8025069244227743,
+              "full_text": 15.06249786144806,
+              "rrf": 0.031024531024531024
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "auth-gateway-redis-pm-2026-11-05",
+            "document_version": 2,
+            "chunk_id": "a9ad1e1a-5df0-4d88-83a4-d961d59ba332",
+            "document_type": "postmortem",
+            "title": "Postmortem: SEV-2 Redis Session Cache Miss Surge (2026-11-04)",
+            "source_uri": "obsidian://gold-vault/auth-gateway/postmortems/auth-gateway-redis-pm-2026-11-05.md",
+            "excerpt": "On `2026-11-04`, deploying `auth-gateway` `v3.2.1` caused a `REDIS_SESSION_MISS_SURGE` event for 47 minutes because the session cache key prefix changed from `v1:sess:` to `v2:sess:` without dual-read compatibility.",
+            "scores": {
+              "vector": 0.8250467889220688,
+              "full_text": 11.68914369756581,
+              "rrf": 0.03047794966520434
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-scoring-engine-redis-miss-alert",
+            "document_version": 2,
+            "chunk_id": "bab066d3-3a80-4d1a-a894-b533bbaa51a1",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine Feature-Store Redis Miss Ratio Warning",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-redis-miss-alert.md",
+            "excerpt": "- Distinguish from `auth-gateway` session Redis misses by verifying key namespace (`fs:v3:vel:*`) and analytical fallback QPS.\n- If miss ratio continues climbing toward `30%` or `fraud_scoring_grpc_504_critical` triggers, execute `fraud-scoring-engine-stampede-runbook` immediately.",
+            "scores": {
+              "vector": 0.805958701600862,
+              "full_text": 12.69836365700525,
+              "rrf": 0.030090497737556562
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "auth-gateway-redis-miss-2026-11-04",
+            "document_version": 2,
+            "chunk_id": "ea563dfe-2e67-4cba-8963-dbb563444763",
+            "document_type": "incident",
+            "title": "Incident: REDIS_SESSION_MISS_SURGE after auth-gateway v3.2.1 rollout",
+            "source_uri": "obsidian://gold-vault/auth-gateway/incidents/auth-gateway-redis-miss-2026-11-04.md",
+            "excerpt": "After `auth-gateway` `v3.2.1` rolled out to production, the Redis session cache hit ratio dropped from 99.1% to 14.3%, triggering `REDIS_SESSION_MISS_SURGE` warnings and forcing every active user request to re-hydrate session metadata from the primary identity database.",
+            "scores": {
+              "vector": 0.8244215850582252,
+              "full_text": 10.176771638585867,
+              "rrf": 0.030017921146953404
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "auth-gateway-redis-pm-2026-11-05",
+                "relationship_type": "analyzes",
+                "to_document_id": "auth-gateway-redis-miss-2026-11-04",
+                "depth": 1
+              }
+            ]
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1062,
+          "generation": null,
+          "total": 1062
+        }
+      }
+    },
+    {
+      "id": "OPT2-011",
+      "category": "ACL-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "mart-gate-runner-timeout-pm-2026-11-13"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-runner-timeout-pm-2026-11-13"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+      ],
+      "retrieved_sections": [
+        "mart-gate-runner-timeout-pm-2026-11-13#Action items",
+        "mart-gate-session-triage-runbook#Preconditions",
+        "mart-gate-runner#Summary",
+        "warehouse-etl-sync-drift-recovery-runbook#Preconditions",
+        "mart-gate-runner-timeout-2026-11-12#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "1c29efc9-531b-4738-a1a8-18145833ff5f",
+        "query_id": "6efa3c30-549f-4aff-bbf9-db42649f78da",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "mart-gate-runner-timeout-pm-2026-11-13",
+            "document_version": 2,
+            "chunk_id": "06fc94ba-5aab-49b7-b194-e2503f0c4b72",
+            "document_type": "postmortem",
+            "title": "Postmortem: Orphaned PostgreSQL Backend Blocking Mart Reconciliation Gates",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/postmortems/mart-gate-runner-timeout-pm-2026-11-13.md",
+            "excerpt": "- Persist `run_id`, `gate_name`, start/end timestamps, and PostgreSQL backend session identifiers in structured gate execution logs.\n- Deprecate the legacy rollback-first runbook and publish a session-triage runbook for mart-gate-runner.",
+            "scores": {
+              "vector": 0.6847910301200626,
+              "full_text": 13.761275414325983,
+              "rrf": 0.03200204813108039
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- mart-gate-runner exceeds the 1500-second suite threshold (`SQL_GATE_TIMEOUT_EXCEEDED`).\n- Operator has read-only diagnostics access to `pg_stat_activity` and `pg_locks`, and privileged approval before terminating any backend.",
+            "scores": {
+              "vector": 0.7250385284423879,
+              "full_text": 9.147833959517072,
+              "rrf": 0.031544957774465976
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "mart-gate-runner",
+            "document_version": 2,
+            "chunk_id": "de90078e-7ffa-471b-bb4a-facb52105b69",
+            "document_type": "service",
+            "title": "Mart Reconciliation Gate Runner Service",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/services/mart-gate-runner.md",
+            "excerpt": "mart-gate-runner is a batch validation service owned by risk-platform that executes 13 full-table, read-only reconciliation gates against the analytical PostgreSQL mart after scheduled ETL loads. Service criticality is classified as high.",
+            "scores": {
+              "vector": 0.6673645971957581,
+              "full_text": 15.318317954555223,
+              "rrf": 0.031544957774465976
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "mart-gate-runner-timeout-2026-11-12",
+                "relationship_type": "affects",
+                "to_document_id": "mart-gate-runner",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync-drift-recovery-runbook",
+            "document_version": 2,
+            "chunk_id": "e84d22ae-36ea-4694-a4bc-259a55eeab65",
+            "document_type": "runbook",
+            "title": "Runbook: Recovering warehouse-etl-sync from Upstream Schema Drift",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/runbooks/warehouse-etl-sync-drift-recovery-runbook.md",
+            "excerpt": "- Logs show `SCHEMA_DRIFT_COLUMN_TYPE_MISMATCH` with the offending topic/partition and column fingerprint.\n- `warehouse-etl-sync` consumer lag is rising on one or more `risk_exposure_*` topics.\n- Operator has write access to `risk-platform` runtime feature flags and DLQ replay tooling.",
+            "scores": {
+              "vector": 0.6604963934717518,
+              "full_text": 10.771754722621543,
+              "rrf": 0.030798389007344232
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "mart-gate-runner-timeout-2026-11-12",
+            "document_version": 2,
+            "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+            "document_type": "incident",
+            "title": "Full Reconciliation Gate Run Exceeded 1500s Timeout",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/incidents/mart-gate-runner-timeout-2026-11-12.md",
+            "excerpt": "At `2026-11-12T09:02:00+07:00`, the first production run of mart-gate-runner following release v2.4.1 failed after exceeding its 1500-second threshold and emitted error code `SQL_GATE_TIMEOUT_EXCEEDED` (severity `sev2`).",
+            "scores": {
+              "vector": 0.6572959006152299,
+              "full_text": 9.147833959517072,
+              "rrf": 0.030117753623188408
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "mart-gate-runner-timeout-pm-2026-11-13",
+                "relationship_type": "analyzes",
+                "to_document_id": "mart-gate-runner-timeout-2026-11-12",
+                "depth": 1
+              }
+            ]
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1627,
+          "generation": null,
+          "total": 1627
+        }
+      }
+    },
+    {
+      "id": "OPT2-012",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": null,
+      "expected_sections": [],
+      "retrieved_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+        "warehouse-etl-sync-oom-alert#Summary",
+        "warehouse-etl-sync-v1-8-2-2026-11-06#Rollout Outcome",
+        "warehouse-etl-sync#Operational Boundaries",
+        "warehouse-etl-sync-schema-drift-2026-10-20#Timeline"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": null,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": null,
+      "abstention_correct": false,
+      "answerability_abstention_correct": false,
+      "response": {
+        "request_id": "e8338c27-bb1f-48a8-9de0-f3b4cf654f1d",
+        "query_id": "eb419981-b72b-4732-a3f6-cef6871dc639",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- Rolled back `warehouse-etl-sync` to `v1.8.1` (`7d` window, `250000` batch rows, disk spill enabled).\n- Revoked the legacy OOM mitigation runbook that recommended vertical memory bumps without addressing join skew or spill thresholds.",
+            "scores": {
+              "vector": 0.711050208415098,
+              "full_text": 13.9928233382175,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "warehouse-etl-sync-oom-alert",
+            "document_version": 2,
+            "chunk_id": "7a564865-8f6c-4eea-82ac-747cb72e6596",
+            "document_type": "alert",
+            "title": "Alert: etl_worker_oom_killed_critical",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-oom-alert.md",
+            "excerpt": "The `etl_worker_oom_killed_critical` alert fires via `prometheus-alertmanager` when `warehouse-etl-sync` worker containers are terminated by the kernel OOM killer (`ETL_WORKER_OOM_137`, exit code 137) at a rate that threatens ingestion SLA.",
+            "scores": {
+              "vector": 0.6665300726768466,
+              "full_text": 13.99877571956015,
+              "rrf": 0.030886196246139225
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-v1-8-2-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "dbbbe677-8029-4056-901e-427dd4d37fb5",
+            "document_type": "deployment",
+            "title": "Deployment: warehouse-etl-sync v1.8.2 (production)",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/deployments/warehouse-etl-sync-v1-8-2-2026-11-06.md",
+            "excerpt": "Shortly after the morning settlement peak began at `08:10+07:00`, workers processing skewed merchant partitions exhausted container memory and were terminated with exit code 137 (`ETL_WORKER_OOM_137`), leading to `warehouse-etl-sync-oom-137-2026-11-06`.",
+            "scores": {
+              "vector": 0.6952882744256683,
+              "full_text": 7.876047073253494,
+              "rrf": 0.030834914611005692
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync",
+            "document_version": 2,
+            "chunk_id": "e41fa975-7d6a-43dd-97de-6a0c5de06867",
+            "document_type": "service",
+            "title": "warehouse-etl-sync Service Overview",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/services/warehouse-etl-sync.md",
+            "excerpt": "- Upstream schema changes must remain backward-compatible or pass through the schema-evolution registry before reaching production workers.\n- Worker memory limits are enforced at the container cgroup boundary; exceeding RSS triggers `SIGKILL` (exit code 137 / `ETL_WORKER_OOM_137`).\n- Warehouse sink clients enforce jittered exponential backoff and circuit breaking to prevent `HTTP 429` saturation (`RETRY_STORM_WAREHOUSE_429`).",
+            "scores": {
+              "vector": 0.6803118144444517,
+              "full_text": 7.872259194352727,
+              "rrf": 0.030117753623188408
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+                "relationship_type": "affects",
+                "to_document_id": "warehouse-etl-sync",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "warehouse-etl-sync-schema-drift-2026-10-20",
+            "document_version": 2,
+            "chunk_id": "91bf063e-ca7a-41d1-923d-9cebef9a83da",
+            "document_type": "incident",
+            "title": "Incident: Upstream Parquet/CDC Schema Drift Halts warehouse-etl-sync",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-schema-drift-2026-10-20.md",
+            "excerpt": "- `06:30+07:00`: `v1.8.0` deployed to `warehouse-etl-sync` production.\n- `07:05+07:00`: First `SCHEMA_DRIFT_COLUMN_TYPE_MISMATCH` errors logged on `risk_exposure_hourly` partitions; consumer lag began climbing.\n- `07:22+07:00`: On-call engineer paged; `sev2` declared.\n- `07:48+07:00`: Enabled quarantine DLQ routing for drifted partitions and applied temporary explicit cast override in staging config.\n- `08:30+07:00`: Backlog drained and consumer lag returned below SLA; incident resolved.",
+            "scores": {
+              "vector": 0.6723346715272697,
+              "full_text": 8.336199870640492,
+              "rrf": 0.03007688828584351
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1343,
+          "generation": null,
+          "total": 1343
+        }
+      }
+    },
+    {
+      "id": "OPT2-013",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "mart-gate-runner"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-runner"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "mart-gate-runner#Architecture and dependencies"
+      ],
+      "retrieved_sections": [
+        "mart-gate-session-triage-runbook#Mitigation",
+        "mart-gate-runner#Architecture and dependencies",
+        "mart-gate-runner-timeout-2026-11-12#Summary",
+        "mart-gate-session-triage-runbook#Preconditions",
+        "mart-gate-duration-critical-alert#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "mart-gate-runner#Architecture and dependencies"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "ac149d56-adcc-4a7f-888d-e0b058546543",
+        "query_id": "80af3719-03d8-406b-aefe-afc5a2eeb3b1",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- Do not immediately roll back a recent mart-gate-runner release or raise `gate_suite_timeout_seconds` to 3600 before ruling out lock contention.\n- Once an orphaned blocking backend is confirmed, terminate it via `pg_terminate_backend(<pid>)` and re-run the 13-gate suite.",
+            "scores": {
+              "vector": 0.7095366389940277,
+              "full_text": 8.85089803144278,
+              "rrf": 0.03252247488101534
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "mart-gate-runner",
+            "document_version": 2,
+            "chunk_id": "12fa17f2-43b6-4d12-98e1-bf87906be9a9",
+            "document_type": "service",
+            "title": "Mart Reconciliation Gate Runner Service",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/services/mart-gate-runner.md",
+            "excerpt": "- Connects to the primary analytical PostgreSQL instance over a dedicated read-only batch role.\n- Executes all 13 reconciliation gates sequentially under a default `gate_suite_timeout_seconds` budget of 1500.\n- Emits suite duration, per-gate pass/fail counts, and error codes to Prometheus.",
+            "scores": {
+              "vector": 0.6412740304364578,
+              "full_text": 8.85089803144278,
+              "rrf": 0.031544957774465976
+            },
+            "relationship_path": [
+              {
+                "from_document_id": "mart-gate-duration-critical-alert",
+                "relationship_type": "monitors",
+                "to_document_id": "mart-gate-runner",
+                "depth": 1
+              }
+            ]
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "mart-gate-runner-timeout-2026-11-12",
+            "document_version": 2,
+            "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+            "document_type": "incident",
+            "title": "Full Reconciliation Gate Run Exceeded 1500s Timeout",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/incidents/mart-gate-runner-timeout-2026-11-12.md",
+            "excerpt": "At `2026-11-12T09:02:00+07:00`, the first production run of mart-gate-runner following release v2.4.1 failed after exceeding its 1500-second threshold and emitted error code `SQL_GATE_TIMEOUT_EXCEEDED` (severity `sev2`).",
+            "scores": {
+              "vector": 0.6980868426095239,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- mart-gate-runner exceeds the 1500-second suite threshold (`SQL_GATE_TIMEOUT_EXCEEDED`).\n- Operator has read-only diagnostics access to `pg_stat_activity` and `pg_locks`, and privileged approval before terminating any backend.",
+            "scores": {
+              "vector": 0.6961624803446357,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "mart-gate-duration-critical-alert",
+            "document_version": 2,
+            "chunk_id": "27f90462-5d1b-4f11-93b7-380ade92e590",
+            "document_type": "alert",
+            "title": "Alert: Mart Reconciliation Gate Suite Exceeding 1500s Threshold",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/alerts/mart-gate-duration-critical-alert.md",
+            "excerpt": "Fires with `critical` severity from `prometheus-alertmanager` when rule `mart_gate_suite_duration_seconds_critical` detects that `mart-gate-runner` has run longer than 1500 seconds without completing all 13 reconciliation gates.",
+            "scores": {
+              "vector": 0.6672221023506875,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 902,
+          "generation": null,
+          "total": 902
+        }
+      }
+    },
+    {
+      "id": "OPT2-014",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "billing-reconciler-dup-webhook-2026-11-11#Mitigation"
+      ],
+      "retrieved_sections": [
+        "billing-reconciler-dup-webhook-2026-11-11#Mitigation",
+        "payment-service-deployment-v1-4-1#Summary",
+        "payment-service-deployment-v1-3-2#Summary",
+        "payment-service-deployment-v1-4-0#Rollback information",
+        "payment-service-503-diagnosis#Step 1 \u2014 Confirm the impact"
+      ],
+      "retrieved_expected_sections": [
+        "billing-reconciler-dup-webhook-2026-11-11#Mitigation"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "9421bbbf-27fe-46f8-b82f-1ccba8c40429",
+        "query_id": "ff71dfa9-28ad-4b16-a2d4-3e13c6e99f5f",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+            "document_version": 2,
+            "chunk_id": "634482b9-bc7f-4fb2-9793-8106ccdef278",
+            "document_type": "incident",
+            "title": "Duplicate payment webhook ingestion bypassing idempotency",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-dup-webhook-2026-11-11.md",
+            "excerpt": "1. Halted automated payout exports and enabled strict circuit-breaker mode on `billing-reconciler` webhook consumers.\n2. Rolled back `billing-reconciler` to `v5.0.3` (restoring synchronous `SELECT` + `INSERT` idempotency verification) at `11:32+07:00`.\n3. Executed compensating reversal entries for the 142 duplicate ledger rows using `billing-reconciler-webhook-recovery-runbook` draft steps and resumed payouts at `12:10+07:00`.",
+            "scores": {
+              "vector": null,
+              "full_text": 9.661828247659109,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-deployment-v1-4-1",
+            "document_version": 2,
+            "chunk_id": "a0df874f-f214-4e9a-b845-9ea694426c8a",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.1",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-1.md",
+            "excerpt": "Version 1.4.1 of Payment Service was deployed as a synthetic hotfix during the HTTP 503 incident.",
+            "scores": {
+              "vector": 0.5982253312007055,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-deployment-v1-3-2",
+            "document_version": 2,
+            "chunk_id": "83b7a193-610c-41f9-852a-6628df5fb246",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.3.2",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-3-2.md",
+            "excerpt": "Version 1.3.2 of Payment Service was deployed to the synthetic production environment as the reviewed baseline before version 1.4.0.",
+            "scores": {
+              "vector": 0.5888098199879479,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-deployment-v1-4-0",
+            "document_version": 2,
+            "chunk_id": "7f73d30b-d05f-4172-b237-feb6565ea401",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.0",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-0.md",
+            "excerpt": "The previous synthetic release was version 1.3.2. No rollback was performed automatically.",
+            "scores": {
+              "vector": 0.5831454644713037,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "aa5ec176-80a6-47e7-a3dc-d9002ffbb219",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Confirm that the high 5xx alert is active and determine:\n\n- When the error rate began increasing.\n- Whether HTTP 503 is the dominant response code.\n- Which Payment Service instances are affected.\n- Whether the service health endpoint is responding.",
+            "scores": {
+              "vector": 0.5737279145393432,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 1010,
+          "generation": null,
+          "total": 1010
+        }
+      }
+    },
+    {
+      "id": "OPT2-015",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "auth-gateway-v3-2-1-2026-11-04"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-v3-2-1-2026-11-04"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "auth-gateway-v3-2-1-2026-11-04#Changes included"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-504-alert#Alert condition",
+        "auth-gateway-v3-2-1-2026-11-04#Changes included",
+        "auth-gateway-redis-miss-alert#Trigger condition",
+        "auth-gateway-ratelimit-429-2026-11-22#Mitigation",
+        "order-api-pool-saturation-alert#Alert expression and thresholds"
+      ],
+      "retrieved_expected_sections": [
+        "auth-gateway-v3-2-1-2026-11-04#Changes included"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "5788c05a-bd79-49a1-9eb3-6739b3713473",
+        "query_id": "21dfc8ec-e5cf-4781-a5d1-f6429d479528",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-504-alert",
+            "document_version": 2,
+            "chunk_id": "4aec3e51-8e15-42c5-a1f8-0925a8fbb218",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine gRPC 504 Deadline Exceeded Critical",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-504-alert.md",
+            "excerpt": "- **Rule**: `fraud_scoring_grpc_504_critical`\n- **Source**: `prometheus-alertmanager`\n- **Threshold**: `rate(grpc_server_handled_total{service=\"fraud-scoring-engine\",grpc_code=\"DeadlineExceeded\"}[3m]) / rate(grpc_server_handled_total{service=\"fraud-scoring-engine\"}[3m]) > 0.015`",
+            "scores": {
+              "vector": 0.5335786580600763,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "auth-gateway-v3-2-1-2026-11-04",
+            "document_version": 2,
+            "chunk_id": "4deaddc9-8067-4c7d-9125-6203c6ce0bff",
+            "document_type": "deployment",
+            "title": "Deployment: auth-gateway v3.2.1 to production",
+            "source_uri": "obsidian://gold-vault/auth-gateway/deployments/auth-gateway-v3-2-1-2026-11-04.md",
+            "excerpt": "- Updated session cache key prefix from `v1:sess:` to `v2:sess:` to isolate MessagePack payloads from legacy JSON entries.\n- Adjusted Redis connection pool idle timeout from `120s` to `30s`.\n- Restored `JWT_CLOCK_SKEW_SECONDS` default to `30` with jittered JWKS refresh on unknown `kid`.",
+            "scores": {
+              "vector": null,
+              "full_text": 9.661828247659109,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "auth-gateway-redis-miss-alert",
+            "document_version": 2,
+            "chunk_id": "842cdaff-d822-4d03-9fcc-d5114b143b8d",
+            "document_type": "alert",
+            "title": "Alert: Elevated Redis Session Cache Miss Ratio on auth-gateway",
+            "source_uri": "obsidian://gold-vault/auth-gateway/alerts/auth-gateway-redis-miss-alert.md",
+            "excerpt": "- **Rule**: `auth_gateway_redis_session_miss_ratio_warn`\n- **Expression**: `sum(rate(auth_gateway_redis_session_misses_total[5m])) / sum(rate(auth_gateway_redis_session_lookups_total[5m])) > 0.15`\n- **For**: `5m`",
+            "scores": {
+              "vector": 0.5249647975135965,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "auth-gateway-ratelimit-429-2026-11-22",
+            "document_version": 2,
+            "chunk_id": "0591f3ae-dd1b-40c8-bbde-dcde650c1aca",
+            "document_type": "incident",
+            "title": "Incident: RATE_LIMIT_BURST_429 false-positive throttling on staging webhook traffic",
+            "source_uri": "obsidian://gold-vault/auth-gateway/incidents/auth-gateway-ratelimit-429-2026-11-22.md",
+            "excerpt": "Updated `RATE_LIMIT_BURST_CAPACITY` to `100` and `RATE_LIMIT_REFILL_PER_SEC` to `25` in the `staging` configuration manifest, then re-ran the webhook replay suite without `429` errors.",
+            "scores": {
+              "vector": 0.5248465068775616,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+            "document_type": "alert",
+            "title": "Alert \u2014 order-api DB Connection Pool Saturation Warning",
+            "source_uri": "obsidian://gold-vault/order-api/alerts/order-api-pool-saturation-alert.md",
+            "excerpt": "- **Source**: `prometheus-alertmanager`\n- **Rule**: `order_api_db_pool_utilization_warning`\n- **Condition**: `avg_over_time(sqlalchemy_pool_checked_out{service=\"order-api\"}[5m]) / avg_over_time(sqlalchemy_pool_capacity{service=\"order-api\"}[5m]) > 0.85`.",
+            "scores": {
+              "vector": 0.524367085325572,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 891,
+          "generation": null,
+          "total": 891
+        }
+      }
+    },
+    {
+      "id": "OPT2-016",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20#Summary",
+        "payment-service-high-5xx-alert#Observed event",
+        "payment-service-http-503-postmortem-2026-10-01#Impact",
+        "notification-dispatcher-ext-timeout-2026-10-30#Summary",
+        "order-api-checkout-504-2026-11-24#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "2f0fb821-0062-4d22-9843-9d43dda69654",
+        "query_id": "171f292f-8280-46e4-a074-8ebdf4472644",
+        "status": "evidence_returned",
+        "strategy_used": "hybrid_graph",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-v3-1-0-2026-11-20",
+            "document_version": 2,
+            "chunk_id": "d13bfa9c-9f15-4da2-9fff-8478c933adc0",
+            "document_type": "deployment",
+            "title": "Deployment: fraud-scoring-engine v3.1.0 to Production",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/deployments/fraud-scoring-engine-v3-1-0-2026-11-20.md",
+            "excerpt": "Deployed `fraud-scoring-engine` `v3.1.0` to `production` on `2026-11-20T14:15:00+07:00`. The release introduced periodic background model-bundle hot-reloading (`model-bundle-v14`) and expanded ensemble tree depth for high-value card-not-present scoring.",
+            "scores": {
+              "vector": 0.5172628205449153,
+              "full_text": 9.661828247659109,
+              "rrf": 0.02921395544346364
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-high-5xx-alert",
+            "document_version": 2,
+            "chunk_id": "9de9b054-de20-40c8-adb2-7f492c8ded3a",
+            "document_type": "alert",
+            "title": "Payment Service High 5xx Rate",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-high-5xx.md",
+            "excerpt": "The alert fired at `2026-10-01T09:07:00+07:00`, seven minutes after deployment version 1.4.0 began.",
+            "scores": {
+              "vector": 0.5953756925687702,
+              "full_text": null,
+              "rrf": 0.01639344262295082
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "64da1985-bd95-414d-91e6-43104328d8b9",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "Payment requests in the synthetic production environment intermittently failed between `2026-10-01T09:07:00+07:00` and `2026-10-01T09:38:00+07:00`.",
+            "scores": {
+              "vector": 0.557079606404387,
+              "full_text": null,
+              "rrf": 0.016129032258064516
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "notification-dispatcher-ext-timeout-2026-10-30",
+            "document_version": 2,
+            "chunk_id": "d08d6eb0-22b2-4fef-b8d4-fd204d960235",
+            "document_type": "incident",
+            "title": "Incident: External SMTP and Push Provider Timeout Spike (EXT_PROVIDER_TIMEOUT_504)",
+            "source_uri": "obsidian://gold-vault/notification-dispatcher/incidents/notification-dispatcher-ext-timeout-2026-10-30.md",
+            "excerpt": "Between `11:20` and `12:15+07:00` on `2026-10-30`, `notification-dispatcher` experienced a sharp spike in `EXT_PROVIDER_TIMEOUT_504` errors across both SMTP and mobile push channels. Delivery latency p99 rose from `420ms` to `15.4s`, and Kafka consumer lag on `notif.outbound.v1` peaked at `142,000` messages.",
+            "scores": {
+              "vector": 0.5509418723722435,
+              "full_text": null,
+              "rrf": 0.015873015873015872
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-checkout-504-2026-11-24",
+            "document_version": 2,
+            "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+            "document_type": "incident",
+            "title": "Sev2 Checkout Latency Spike and HTTP 504 Timeouts",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-checkout-504-2026-11-24.md",
+            "excerpt": "On `2026-11-24` from `10:35+07:00` to `11:15+07:00`, `order-api` experienced a sharp checkout p99 latency spike (from 310 ms to 14.8 s), resulting in HTTP `504` gateway timeouts for approximately 7.8% of checkout requests following the `v4.2.0` deployment.",
+            "scores": {
+              "vector": 0.5391412973404084,
+              "full_text": null,
+              "rrf": 0.015625
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 792,
+          "generation": null,
+          "total": 792
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 16,
+    "recall_at_5_document_level": 1.0,
+    "section_recall_at_5": 0.9411764705882353,
+    "answerable_cases_with_any_expected_evidence": 1.0,
+    "citation_accuracy_document_level": 0.36,
+    "retrieval_abstention_accuracy": 1.0,
+    "retrieval_abstention_case_count": 15,
+    "retrieval_abstention_negative_case_count": 0,
+    "abstention_accuracy": 0.9375,
+    "answerability_abstention_accuracy": 0.9375,
+    "answerability_abstention_case_count": 16,
+    "acl_leakage_cases": [],
+    "metrics_by_category": {
+      "ACL-sensitive": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.2,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 1,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 0.5,
+        "answerability_abstention_accuracy": 0.5,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      },
+      "exact identifier": {
+        "case_count": 3,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.26666666666666666,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 3,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 3,
+        "acl_leakage_cases": []
+      },
+      "lexical-only": {
+        "case_count": 4,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.2,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 4,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 4,
+        "acl_leakage_cases": []
+      },
+      "multi-hop": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 0.75,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.7,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 2,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      },
+      "semantic symptom": {
+        "case_count": 3,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.4666666666666667,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 3,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 3,
+        "acl_leakage_cases": []
+      },
+      "version-sensitive": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.4,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 2,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      }
+    },
+    "retrieval_failed_cases": [
+      "OPT2-007"
+    ],
+    "failed_cases": [
+      "OPT2-007",
+      "OPT2-012"
+    ]
+  }
+}

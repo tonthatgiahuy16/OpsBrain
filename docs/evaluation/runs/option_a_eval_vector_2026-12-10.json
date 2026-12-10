@@ -1,0 +1,2404 @@
+{
+  "run_at": "2026-12-10T12:12:16.593627+00:00",
+  "dataset_version": "m6-option-a-eval-2026-12-10",
+  "strategy": "vector",
+  "response_mode": "evidence_only",
+  "top_k": 5,
+  "cases": [
+    {
+      "id": "OPT-EVAL-001",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "inventory-worker-deadlock-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-deadlock-alert"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "inventory-worker-deadlock-alert#Trigger Condition"
+      ],
+      "retrieved_sections": [
+        "inventory-worker-deadlock-alert#Trigger Condition",
+        "inventory-worker-deadlock-alert#Summary",
+        "inventory-worker-deadlock-alert#Triage and Mitigation",
+        "inventory-worker-kafka-lag-alert#Triage and Mitigation",
+        "inventory-worker-deadlock-2026-10-28#Mitigation"
+      ],
+      "retrieved_expected_sections": [
+        "inventory-worker-deadlock-alert#Trigger Condition"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "e0958cd5-6389-48fe-89a0-fa34a341f621",
+        "query_id": "d4c14c00-466d-4e65-86a4-2e9689434a51",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "inventory-worker-deadlock-alert",
+            "document_version": 2,
+            "chunk_id": "4a91d0c5-b564-458c-b4f1-af950333c9b4",
+            "document_type": "alert",
+            "title": "Alert: Inventory Worker PostgreSQL Deadlock Rate Critical",
+            "source_uri": "obsidian://gold-vault/inventory-worker/alerts/inventory-worker-deadlock-alert.md",
+            "excerpt": "- **Metric**: `rate(inventory_worker_pg_errors_total{sqlstate=\"40P01\"}[2m]) > 0.5`\n- **For**: `3m`\n- **Severity**: `critical` (pages `payments-platform` primary on-call)",
+            "scores": {
+              "vector": 0.7843639616857949,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "inventory-worker-deadlock-alert",
+            "document_version": 2,
+            "chunk_id": "ecc14cd6-21bd-4ce0-9b04-af89e1ae7739",
+            "document_type": "alert",
+            "title": "Alert: Inventory Worker PostgreSQL Deadlock Rate Critical",
+            "source_uri": "obsidian://gold-vault/inventory-worker/alerts/inventory-worker-deadlock-alert.md",
+            "excerpt": "Fires when `inventory-worker` experiences a sustained rate of PostgreSQL `PG_40P01_DEADLOCK_DETECTED` transaction aborts, indicating cyclic row-lock contention on `sku_stock_allocations` or `reservation_ledger`.",
+            "scores": {
+              "vector": 0.7711474579670198,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "inventory-worker-deadlock-alert",
+            "document_version": 2,
+            "chunk_id": "4d43252a-c060-4420-bcbf-9dbea91c0bb5",
+            "document_type": "alert",
+            "title": "Alert: Inventory Worker PostgreSQL Deadlock Rate Critical",
+            "source_uri": "obsidian://gold-vault/inventory-worker/alerts/inventory-worker-deadlock-alert.md",
+            "excerpt": "1. Follow `inventory-worker-deadlock-runbook` to inspect `pg_stat_activity` and correlate with recent `inventory-worker` deployments.\n2. Check `inventory_kafka_consumer_lag_warning` to verify whether deadlock retries are stalling the Kafka poll loop.\n3. Roll back any recently deployed `inventory-worker` revision if deadlock rate jumped post-deploy.",
+            "scores": {
+              "vector": 0.754679627019263,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker-kafka-lag-alert",
+            "document_version": 2,
+            "chunk_id": "5c2b6fd0-beb2-498f-a4ec-5eea4409f921",
+            "document_type": "alert",
+            "title": "Alert: Inventory Worker Kafka Consumer Lag Warning",
+            "source_uri": "obsidian://gold-vault/inventory-worker/alerts/inventory-worker-kafka-lag-alert.md",
+            "excerpt": "1. Check consumer group rebalance rate (`kafka_consumergroup_rebalance_rate`) and pod logs for `max.poll.interval.ms` eviction warnings.\n2. Inspect `inventory-worker` batch size (`RESERVATION_BATCH_SIZE`) and PostgreSQL deadlock retry rates.\n3. If lag is climbing due to slow batch processing, reduce `RESERVATION_BATCH_SIZE` via runtime config and scale `inventory-worker` replicas up to match partition count.",
+            "scores": {
+              "vector": 0.7453398482400386,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-deadlock-2026-10-28",
+            "document_version": 2,
+            "chunk_id": "13f4631e-b52d-4176-aeee-c6b038f2d566",
+            "document_type": "incident",
+            "title": "PostgreSQL Deadlock Spike on Inventory Worker (2026-10-28)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-deadlock-2026-10-28.md",
+            "excerpt": "- Paged on-call at 09:23+07:00 via `inventory_pg_deadlock_rate_critical`.\n- Verified active lock cycles in `pg_stat_activity` and `pg_locks`.\n- Rolled back `inventory-worker` from `v2.1.0` to `v2.0.9` at 10:02+07:00.\n- Confirmed deadlock rate returned to zero and consumer lag drained by 10:15+07:00.",
+            "scores": {
+              "vector": 0.7429962975679807,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 546,
+          "generation": null,
+          "total": 546
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-002",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-scoring-engine-model-pm-2026-11-21"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-model-pm-2026-11-21"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-scoring-engine-model-pm-2026-11-21#Root cause",
+        "fraud-scoring-engine-model-pm-2026-11-21#Summary"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-model-pm-2026-11-21#Summary",
+        "fraud-scoring-engine-model-pm-2026-11-21#Root cause",
+        "fraud-scoring-engine-504-alert#Triage guidance",
+        "fraud-scoring-engine-model-504-2026-11-20#Timeline",
+        "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "fraud-scoring-engine-model-pm-2026-11-21#Root cause",
+        "fraud-scoring-engine-model-pm-2026-11-21#Summary"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "7e06d8c7-beff-4dd7-9f81-e21e73e24ed7",
+        "query_id": "ac8a643a-3917-4fe5-aa99-7b6f44313462",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-model-pm-2026-11-21",
+            "document_version": 2,
+            "chunk_id": "44c0af6a-75fb-4779-87a7-4bcc5f7f89fe",
+            "document_type": "postmortem",
+            "title": "Postmortem: gRPC 504 Timeouts During Model-Bundle Hot Reload",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/postmortems/fraud-scoring-engine-model-pm-2026-11-21.md",
+            "excerpt": "On `2026-11-20`, `fraud-scoring-engine` suffered recurring 4\u20137 second `MODEL_RELOAD_504` stalls every 15 minutes (`sev2`) after deploying `v3.1.0`. Disabling automated model-bundle polling restored normal tail latency without requiring a full binary rollback.",
+            "scores": {
+              "vector": 0.8037559178514407,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "fraud-scoring-engine-model-pm-2026-11-21",
+            "document_version": 2,
+            "chunk_id": "82e3ab62-ab72-4a35-b86d-8d1be7eb129a",
+            "document_type": "postmortem",
+            "title": "Postmortem: gRPC 504 Timeouts During Model-Bundle Hot Reload",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/postmortems/fraud-scoring-engine-model-pm-2026-11-21.md",
+            "excerpt": "The `v3.1.0` model loader deserialized the expanded 112-feature `model-bundle-v14` artifact while holding an exclusive write lock on the active inference engine. Because every pod polled on the same 15-minute clock boundary, all replicas stalled concurrently and caused `order-api` and `auth-gateway` gRPC deadlines to expire.",
+            "scores": {
+              "vector": 0.7921629795834751,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "fraud-scoring-engine-504-alert",
+            "document_version": 2,
+            "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine gRPC 504 Deadline Exceeded Critical",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-504-alert.md",
+            "excerpt": "- Note that `auth-gateway` and `order-api` may emit overlapping 504 alerts when `fraud-scoring-engine` stalls. Check `fraud-scoring-engine` pod CPU, `redis-feature-store` hit ratio, and model-reload lock wait metrics first.\n- Follow `fraud-scoring-engine-stampede-runbook` if correlated with `fraud_feature_redis_miss_warning`.",
+            "scores": {
+              "vector": 0.7740067531484628,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-scoring-engine-model-504-2026-11-20",
+            "document_version": 2,
+            "chunk_id": "92d506fb-c429-4e56-9de6-c1802a1a4bbd",
+            "document_type": "incident",
+            "title": "Incident: gRPC 504 Timeouts During Model-Bundle Hot Reload",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-model-504-2026-11-20.md",
+            "excerpt": "- `14:30+07:00`: `fraud_scoring_grpc_504_critical` triggered during the first scheduled `model-bundle-v14` refresh after `v3.1.0` deployment.\n- `14:38+07:00`: Responders checked `redis-feature-store` for a repeat stampede; cache hit rate was normal at `98.6%`, ruling out Redis contention.\n- `14:46+07:00`: Thread dumps captured during the `14:45+07:00` reload window showed gRPC inference workers blocked on a global read-write lock held by synchronous model deserialization.\n- `15:02+07:00`: Paused",
+            "scores": {
+              "vector": 0.7615013234768679,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "fraud-scoring-engine-v3-1-0-2026-11-20",
+            "document_version": 2,
+            "chunk_id": "d13bfa9c-9f15-4da2-9fff-8478c933adc0",
+            "document_type": "deployment",
+            "title": "Deployment: fraud-scoring-engine v3.1.0 to Production",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/deployments/fraud-scoring-engine-v3-1-0-2026-11-20.md",
+            "excerpt": "Deployed `fraud-scoring-engine` `v3.1.0` to `production` on `2026-11-20T14:15:00+07:00`. The release introduced periodic background model-bundle hot-reloading (`model-bundle-v14`) and expanded ensemble tree depth for high-value card-not-present scoring.",
+            "scores": {
+              "vector": 0.7588220712012278,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 497,
+          "generation": null,
+          "total": 497
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-003",
+      "category": "exact identifier",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-grpc-pm-2026-11-09"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-grpc-pm-2026-11-09"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-pm-2026-11-09#Root cause"
+      ],
+      "retrieved_sections": [
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-pm-2026-11-09#Root cause",
+        "order-api-grpc-504-2026-11-08#Mitigation",
+        "order-api-grpc-504-2026-11-08#Root cause",
+        "order-api-v4-1-3-2026-11-08#Verification and outcome"
+      ],
+      "retrieved_expected_sections": [
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-pm-2026-11-09#Root cause"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "bb803ca2-a9cc-4e2f-8929-281e6977248c",
+        "query_id": "94707efd-0815-4ba3-aff8-14af02cd6a94",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "order-api-grpc-pm-2026-11-09",
+            "document_version": 2,
+            "chunk_id": "c19ea493-d98f-4b0c-955e-464fd949193c",
+            "document_type": "postmortem",
+            "title": "Postmortem \u2014 Sev2 gRPC Deadline Propagation Failure (2026-11-08)",
+            "source_uri": "obsidian://gold-vault/order-api/postmortems/order-api-grpc-pm-2026-11-09.md",
+            "excerpt": "- Enforce a mandatory default `GRPC_CLIENT_DEADLINE_MS=800` fallback in the gRPC client factory (`v4.1.4`).\n- Add chaos-engineering latency injection (2s delay on `inventory-worker`) to pre-production integration tests.\n- Propagate `grpc-timeout` from HTTP gateway remaining budget when `X-Request-Deadline` is present.",
+            "scores": {
+              "vector": 0.8567878433213595,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "order-api-grpc-pm-2026-11-09",
+            "document_version": 2,
+            "chunk_id": "ff5253c3-279f-40ef-ac3d-f59c66a14aa8",
+            "document_type": "postmortem",
+            "title": "Postmortem \u2014 Sev2 gRPC Deadline Propagation Failure (2026-11-08)",
+            "source_uri": "obsidian://gold-vault/order-api/postmortems/order-api-grpc-pm-2026-11-09.md",
+            "excerpt": "The upgraded `grpcio` client wrapper in `v4.1.3` defaulted `timeout=None` whenever the incoming HTTP request lacked an explicit `X-Request-Deadline` header. During transient row-lock contention in `inventory-worker`, `ReserveStockBatch` RPCs hung past the 30-second ingress gateway timeout, emitting `GRPC_DEADLINE_EXCEEDED_504` at the edge without cancelling upstream work.",
+            "scores": {
+              "vector": 0.8042513267775582,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "85b81f57-3a93-4025-bcae-1d5bf60e40ac",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "- Enforced `GRPC_CLIENT_DEADLINE_MS=800` via runtime config.\n- Drained stuck worker pods via rolling restart.",
+            "scores": {
+              "vector": 0.8037373083769361,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "2429cf24-a247-4582-bea0-a06a4e647915",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "The `v4.1.3` gRPC wrapper initialized stubs with `timeout=None` when incoming HTTP `X-Request-Deadline` headers were absent, disabling deadline propagation to `inventory-worker`.",
+            "scores": {
+              "vector": 0.7994661331177667,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-v4-1-3-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "899597b5-7a58-49a6-9e52-eb7077099a7b",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.1.3 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-1-3-2026-11-08.md",
+            "excerpt": "- Unit and staging integration tests passed prior to release, though staging used mocked `inventory-worker` latency (<10 ms).\n- Within 20 minutes of production cutover, a missing deadline propagation flag caused `order-api` gRPC calls to hang indefinitely when `inventory-worker` experienced transient lock contention, resulting in `order-api-grpc-504-2026-11-08`.\n- Hotfix configuration patch (`GRPC_CLIENT_DEADLINE_MS=800`) was applied via feature flag at `16:10+07:00` before full code patch in `v",
+            "scores": {
+              "vector": 0.7989318727174164,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 528,
+          "generation": null,
+          "total": 528
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-004",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "inventory-worker-rebalance-pm-2026-11-16#Root cause"
+      ],
+      "retrieved_sections": [
+        "inventory-worker-rebalance-pm-2026-11-16#Root cause",
+        "inventory-worker-rebalance-2026-11-15#Root cause",
+        "inventory-worker-v2-1-4-2026-11-15#Rollout Notes",
+        "inventory-worker-v2-1-4-2026-11-15#Changes Included",
+        "inventory-worker-rebalance-2026-11-15#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "inventory-worker-rebalance-pm-2026-11-16#Root cause"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "e90f6f9a-c785-493d-85ae-ff3d32725e3f",
+        "query_id": "449bb1ea-3455-4015-8f94-1175159f30c7",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "inventory-worker-rebalance-pm-2026-11-16",
+            "document_version": 2,
+            "chunk_id": "5cc42574-a423-4a57-9cb4-17e40c10804f",
+            "document_type": "postmortem",
+            "title": "Postmortem: Inventory Worker Kafka Rebalance Storm (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/postmortems/inventory-worker-rebalance-pm-2026-11-16.md",
+            "excerpt": "Increasing `RESERVATION_BATCH_SIZE` to `200` coupled with synchronous deadlock retry backoff (`500ms` * up to 5 attempts) inside the Kafka poll loop caused batch processing time to exceed `max.poll.interval.ms` (`30000` ms). Once the broker evicted slow consumers, partition reassignment overloaded surviving replicas, triggering a cascading rebalance loop.",
+            "scores": {
+              "vector": 0.8443197329617284,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "c1542ca8-9195-4b38-ab96-769193ebb263",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "Release `v2.1.4` increased `RESERVATION_BATCH_SIZE` to `200` and added synchronous retry backoff on `PG_40P01_DEADLOCK_DETECTED` inside the Kafka poll thread. During a flash-sale burst, several worker pods spent more than `30000` ms processing a single batch, exceeding `max.poll.interval.ms`. The Kafka broker evicted those consumers and initiated group rebalances, which redistributed partitions to remaining pods and caused cascading poll-interval timeouts.",
+            "scores": {
+              "vector": 0.8390077448483038,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "inventory-worker-v2-1-4-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "685f369d-2fae-422f-92b2-414ae6ce5eb2",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.4 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-4-2026-11-15.md",
+            "excerpt": "- Deployed across all 16 production replicas via rolling update between 14:00+07:00 and 14:15+07:00.\n- Under afternoon flash-sale traffic, synchronous deadlock retries combined with larger batches pushed poll-loop execution past `30000` ms, triggering `KAFKA_REBALANCE_LAG_SPIKE` (`inventory-worker-rebalance-2026-11-15`).",
+            "scores": {
+              "vector": 0.8122601212214903,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker-v2-1-4-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "0348a5eb-d3e3-43ec-a572-4db3ef169888",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.4 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-4-2026-11-15.md",
+            "excerpt": "- Upgraded Kafka consumer SDK to `3.8.1` with cooperative sticky assignor enabled.\n- Increased `RESERVATION_BATCH_SIZE` from `50` to `200` and `RESERVATION_FLUSH_MS` to `100`, while keeping `max.poll.interval.ms` at `30000` ms.\n- Added synchronous retry backoff (`500ms` base, up to 5 attempts) on transient `PG_40P01_DEADLOCK_DETECTED` exceptions inside the poll loop.",
+            "scores": {
+              "vector": 0.7722496254593583,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "2a773166-811b-4f66-80ac-deb1fc8b6bde",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "At 14:25+07:00 on November 15, 2026, the `inventory-worker-prod` Kafka consumer group entered a sustained rebalance storm (`KAFKA_REBALANCE_LAG_SPIKE`), pushing partition lag above 180,000 messages and delaying checkout stock confirmations by up to 4 minutes.",
+            "scores": {
+              "vector": 0.7687387652762362,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 531,
+          "generation": null,
+          "total": 531
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-005",
+      "category": "semantic symptom",
+      "answerable": true,
+      "expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Root cause",
+        "warehouse-etl-sync-oom-137-2026-11-06#Timeline"
+      ],
+      "retrieved_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+        "warehouse-etl-sync-oom-137-2026-11-06#Timeline",
+        "warehouse-etl-sync-retry-pm-2026-11-19#Detection and Response",
+        "warehouse-etl-sync-retry-storm-2026-11-18#Timeline",
+        "warehouse-etl-sync-oom-alert#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Timeline"
+      ],
+      "section_recall_at_k": 0.5,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "862da649-8b81-4630-90fc-64d2a61c5029",
+        "query_id": "6fb57d7e-f52d-4863-b995-a7e65494f9a6",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- Rolled back `warehouse-etl-sync` to `v1.8.1` (`7d` window, `250000` batch rows, disk spill enabled).\n- Revoked the legacy OOM mitigation runbook that recommended vertical memory bumps without addressing join skew or spill thresholds.",
+            "scores": {
+              "vector": 0.7531836698675811,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "f52bbcef-6f2d-4048-a7d8-af4a89f56232",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- `07:45+07:00`: `v1.8.2` deployed to production.\n- `08:10+07:00`: `etl_worker_oom_killed_critical` fired as 6 of 12 worker pods were OOM-killed with exit code 137.\n- `08:25+07:00`: Initial attempt to scale horizontal replicas failed because skewed partitions still landed on single pods.\n- `08:42+07:00`: Initiated rollback to `v1.8.1` and re-enabled `spill_to_disk: true`.\n- `09:25+07:00`: All worker pods stable; backlog cleared and incident resolved.",
+            "scores": {
+              "vector": 0.7360368995787735,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-retry-pm-2026-11-19",
+            "document_version": 2,
+            "chunk_id": "f1658a58-169e-4497-9000-13efef8882fa",
+            "document_type": "postmortem",
+            "title": "Postmortem: Warehouse 429 Retry Storm Caused by Backoff Misconfiguration",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/postmortems/warehouse-etl-sync-retry-pm-2026-11-19.md",
+            "excerpt": "- `etl_warehouse_retry_rate_warning` fired at `11:30+07:00` as retry ratios crossed 25%, escalating rapidly to 65%+ `429` responses.\n- Pausing egress (`pause_egress: true`) at `11:55+07:00` broke the feedback loop and allowed the warehouse gateway to drain queued connections before rolling back to `v1.8.3`.",
+            "scores": {
+              "vector": 0.7325851061372761,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync-retry-storm-2026-11-18",
+            "document_version": 2,
+            "chunk_id": "f25a1065-5141-4d26-ba7b-6e1cd91d4262",
+            "document_type": "incident",
+            "title": "Incident: Backoff Misconfiguration Triggers Warehouse 429 Retry Storm",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-retry-storm-2026-11-18.md",
+            "excerpt": "- `11:15+07:00`: `v1.9.0` promoted to production.\n- `11:30+07:00`: `etl_warehouse_retry_rate_warning` escalated as `HTTP 429` responses spiked above 65% of total sink requests.\n- `11:38+07:00`: `sev1` declared due to cross-team warehouse ingestion saturation.\n- `11:55+07:00`: Scaled `warehouse-etl-sync` sink concurrency down to 0 (`pause_egress: true`) to shed load and allow warehouse rate limiters to recover.\n- `12:18+07:00`: Rolled back to `v1.8.3` with jittered exponential backoff restored (`",
+            "scores": {
+              "vector": 0.7284706834905862,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "warehouse-etl-sync-oom-alert",
+            "document_version": 2,
+            "chunk_id": "7a564865-8f6c-4eea-82ac-747cb72e6596",
+            "document_type": "alert",
+            "title": "Alert: etl_worker_oom_killed_critical",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-oom-alert.md",
+            "excerpt": "The `etl_worker_oom_killed_critical` alert fires via `prometheus-alertmanager` when `warehouse-etl-sync` worker containers are terminated by the kernel OOM killer (`ETL_WORKER_OOM_137`, exit code 137) at a rate that threatens ingestion SLA.",
+            "scores": {
+              "vector": 0.7218553639011197,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 501,
+          "generation": null,
+          "total": 501
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-006",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-grpc-pm-2026-11-09",
+        "order-api-v4-1-3-2026-11-08"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-grpc-pm-2026-11-09",
+        "order-api-v4-1-3-2026-11-08"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-pm-2026-11-09#Root cause"
+      ],
+      "retrieved_sections": [
+        "order-api-grpc-pm-2026-11-09#Root cause",
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-504-2026-11-08#Root cause",
+        "order-api-v4-1-3-2026-11-08#Verification and outcome",
+        "order-api-grpc-504-2026-11-08#Summary"
+      ],
+      "retrieved_expected_sections": [
+        "order-api-grpc-pm-2026-11-09#Action items",
+        "order-api-grpc-pm-2026-11-09#Root cause"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "6120a72b-f58e-4bff-9771-e46284a6c752",
+        "query_id": "1275686d-d06b-4934-b595-903a2ec9c54c",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "order-api-grpc-pm-2026-11-09",
+            "document_version": 2,
+            "chunk_id": "ff5253c3-279f-40ef-ac3d-f59c66a14aa8",
+            "document_type": "postmortem",
+            "title": "Postmortem \u2014 Sev2 gRPC Deadline Propagation Failure (2026-11-08)",
+            "source_uri": "obsidian://gold-vault/order-api/postmortems/order-api-grpc-pm-2026-11-09.md",
+            "excerpt": "The upgraded `grpcio` client wrapper in `v4.1.3` defaulted `timeout=None` whenever the incoming HTTP request lacked an explicit `X-Request-Deadline` header. During transient row-lock contention in `inventory-worker`, `ReserveStockBatch` RPCs hung past the 30-second ingress gateway timeout, emitting `GRPC_DEADLINE_EXCEEDED_504` at the edge without cancelling upstream work.",
+            "scores": {
+              "vector": 0.8200602012748158,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "order-api-grpc-pm-2026-11-09",
+            "document_version": 2,
+            "chunk_id": "c19ea493-d98f-4b0c-955e-464fd949193c",
+            "document_type": "postmortem",
+            "title": "Postmortem \u2014 Sev2 gRPC Deadline Propagation Failure (2026-11-08)",
+            "source_uri": "obsidian://gold-vault/order-api/postmortems/order-api-grpc-pm-2026-11-09.md",
+            "excerpt": "- Enforce a mandatory default `GRPC_CLIENT_DEADLINE_MS=800` fallback in the gRPC client factory (`v4.1.4`).\n- Add chaos-engineering latency injection (2s delay on `inventory-worker`) to pre-production integration tests.\n- Propagate `grpc-timeout` from HTTP gateway remaining budget when `X-Request-Deadline` is present.",
+            "scores": {
+              "vector": 0.8040594796851007,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "2429cf24-a247-4582-bea0-a06a4e647915",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "The `v4.1.3` gRPC wrapper initialized stubs with `timeout=None` when incoming HTTP `X-Request-Deadline` headers were absent, disabling deadline propagation to `inventory-worker`.",
+            "scores": {
+              "vector": 0.8024398073912872,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "order-api-v4-1-3-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "899597b5-7a58-49a6-9e52-eb7077099a7b",
+            "document_type": "deployment",
+            "title": "Deployment order-api v4.1.3 (Production)",
+            "source_uri": "obsidian://gold-vault/order-api/deployments/order-api-v4-1-3-2026-11-08.md",
+            "excerpt": "- Unit and staging integration tests passed prior to release, though staging used mocked `inventory-worker` latency (<10 ms).\n- Within 20 minutes of production cutover, a missing deadline propagation flag caused `order-api` gRPC calls to hang indefinitely when `inventory-worker` experienced transient lock contention, resulting in `order-api-grpc-504-2026-11-08`.\n- Hotfix configuration patch (`GRPC_CLIENT_DEADLINE_MS=800`) was applied via feature flag at `16:10+07:00` before full code patch in `v",
+            "scores": {
+              "vector": 0.8011631125626255,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "order-api-grpc-504-2026-11-08",
+            "document_version": 2,
+            "chunk_id": "29ee3caf-9c33-4037-ae86-c81f41b08057",
+            "document_type": "incident",
+            "title": "Sev2 HTTP 504 Spike from gRPC Deadline Propagation Failure",
+            "source_uri": "obsidian://gold-vault/order-api/incidents/order-api-grpc-504-2026-11-08.md",
+            "excerpt": "On `2026-11-08`, between `15:40+07:00` and `16:25+07:00`, `order-api` suffered a Sev2 degradation with HTTP `504` error rates peaking at 11.4% on `POST /v1/orders/confirm`. The failure was caused by `GRPC_DEADLINE_EXCEEDED_504` timeouts triggered when `order-api` failed to propagate request deadlines to `inventory-worker`.",
+            "scores": {
+              "vector": 0.7918300429201146,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 492,
+          "generation": null,
+          "total": 492
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-007",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "inventory-worker-deadlock-alert",
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": 0.0,
+      "expected_sections": [
+        "inventory-worker-deadlock-alert#Trigger Condition",
+        "inventory-worker-rebalance-pm-2026-11-16#Action Items"
+      ],
+      "retrieved_sections": [
+        "inventory-worker-v2-1-4-2026-11-15#Rollout Notes",
+        "inventory-worker-rebalance-2026-11-15#Root cause",
+        "billing-reconciler-lock-alert#Detection logic",
+        "inventory-worker-rebalance-2026-11-15#Summary",
+        "inventory-worker-v2-1-4-2026-11-15#Changes Included"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "733b6d71-cd4e-4dc0-a1d5-b96d68a6726f",
+        "query_id": "440610f7-f28a-4e33-a608-ee772a97a219",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "inventory-worker-v2-1-4-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "685f369d-2fae-422f-92b2-414ae6ce5eb2",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.4 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-4-2026-11-15.md",
+            "excerpt": "- Deployed across all 16 production replicas via rolling update between 14:00+07:00 and 14:15+07:00.\n- Under afternoon flash-sale traffic, synchronous deadlock retries combined with larger batches pushed poll-loop execution past `30000` ms, triggering `KAFKA_REBALANCE_LAG_SPIKE` (`inventory-worker-rebalance-2026-11-15`).",
+            "scores": {
+              "vector": 0.7519931192414957,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "c1542ca8-9195-4b38-ab96-769193ebb263",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "Release `v2.1.4` increased `RESERVATION_BATCH_SIZE` to `200` and added synchronous retry backoff on `PG_40P01_DEADLOCK_DETECTED` inside the Kafka poll thread. During a flash-sale burst, several worker pods spent more than `30000` ms processing a single batch, exceeding `max.poll.interval.ms`. The Kafka broker evicted those consumers and initiated group rebalances, which redistributed partitions to remaining pods and caused cascading poll-interval timeouts.",
+            "scores": {
+              "vector": 0.7406279576947626,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "billing-reconciler-lock-alert",
+            "document_version": 2,
+            "chunk_id": "5ef1bdbd-1665-4077-a39c-4f88ebfaa478",
+            "document_type": "alert",
+            "title": "Alert: PostgreSQL lock wait critical on billing-reconciler",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/alerts/billing-reconciler-lock-alert.md",
+            "excerpt": "- **Rule**: `billing_pg_lock_wait_critical` in `prometheus-alertmanager`.\n- **Signal**: `pg_stat_activity_max_tx_duration{wait_event_type=\"Lock\",relname=~\"settlement_entries|webhook_events\"} > 10` for 1 minute, or `rate(billing_db_errors_total{sqlstate=\"55P03\"}[1m]) > 0.08`.",
+            "scores": {
+              "vector": 0.7107562595155198,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "2a773166-811b-4f66-80ac-deb1fc8b6bde",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "At 14:25+07:00 on November 15, 2026, the `inventory-worker-prod` Kafka consumer group entered a sustained rebalance storm (`KAFKA_REBALANCE_LAG_SPIKE`), pushing partition lag above 180,000 messages and delaying checkout stock confirmations by up to 4 minutes.",
+            "scores": {
+              "vector": 0.7078198643375733,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-v2-1-4-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "0348a5eb-d3e3-43ec-a572-4db3ef169888",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.4 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-4-2026-11-15.md",
+            "excerpt": "- Upgraded Kafka consumer SDK to `3.8.1` with cooperative sticky assignor enabled.\n- Increased `RESERVATION_BATCH_SIZE` from `50` to `200` and `RESERVATION_FLUSH_MS` to `100`, while keeping `max.poll.interval.ms` at `30000` ms.\n- Added synchronous retry backoff (`500ms` base, up to 5 attempts) on transient `PG_40P01_DEADLOCK_DETECTED` exceptions inside the poll loop.",
+            "scores": {
+              "vector": 0.7060200291931829,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 443,
+          "generation": null,
+          "total": 443
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-008",
+      "category": "multi-hop",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-scoring-engine-model-pm-2026-11-21"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-model-pm-2026-11-21"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-scoring-engine-model-pm-2026-11-21#Action items",
+        "fraud-scoring-engine-model-pm-2026-11-21#Root cause"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-model-pm-2026-11-21#Summary",
+        "fraud-scoring-engine-model-504-2026-11-20#Root cause",
+        "fraud-scoring-engine-504-alert#Triage guidance",
+        "inventory-worker-rebalance-2026-11-15#Root cause",
+        "inventory-worker-rebalance-pm-2026-11-16#Root cause"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "995c4f7e-7800-4de5-84ea-5c02032f4fca",
+        "query_id": "8376ac87-6238-491b-874c-79e0206e84ca",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-model-pm-2026-11-21",
+            "document_version": 2,
+            "chunk_id": "44c0af6a-75fb-4779-87a7-4bcc5f7f89fe",
+            "document_type": "postmortem",
+            "title": "Postmortem: gRPC 504 Timeouts During Model-Bundle Hot Reload",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/postmortems/fraud-scoring-engine-model-pm-2026-11-21.md",
+            "excerpt": "On `2026-11-20`, `fraud-scoring-engine` suffered recurring 4\u20137 second `MODEL_RELOAD_504` stalls every 15 minutes (`sev2`) after deploying `v3.1.0`. Disabling automated model-bundle polling restored normal tail latency without requiring a full binary rollback.",
+            "scores": {
+              "vector": 0.7981418119491697,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "fraud-scoring-engine-model-504-2026-11-20",
+            "document_version": 2,
+            "chunk_id": "14b0aaaa-6238-4d07-b770-208f93696246",
+            "document_type": "incident",
+            "title": "Incident: gRPC 504 Timeouts During Model-Bundle Hot Reload",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-model-504-2026-11-20.md",
+            "excerpt": "In `v3.1.0`, the model-bundle loader acquired an exclusive write lock on the active scoring engine while decompressing and deserializing the larger 112-feature ensemble on the gRPC worker runtime. Because all pods shared the same 15-minute cron-aligned polling offset, the entire fleet stalled simultaneously.",
+            "scores": {
+              "vector": 0.7833623344811904,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "fraud-scoring-engine-504-alert",
+            "document_version": 2,
+            "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151",
+            "document_type": "alert",
+            "title": "Alert: fraud-scoring-engine gRPC 504 Deadline Exceeded Critical",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/alerts/fraud-scoring-engine-504-alert.md",
+            "excerpt": "- Note that `auth-gateway` and `order-api` may emit overlapping 504 alerts when `fraud-scoring-engine` stalls. Check `fraud-scoring-engine` pod CPU, `redis-feature-store` hit ratio, and model-reload lock wait metrics first.\n- Follow `fraud-scoring-engine-stampede-runbook` if correlated with `fraud_feature_redis_miss_warning`.",
+            "scores": {
+              "vector": 0.7638523243269628,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "c1542ca8-9195-4b38-ab96-769193ebb263",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "Release `v2.1.4` increased `RESERVATION_BATCH_SIZE` to `200` and added synchronous retry backoff on `PG_40P01_DEADLOCK_DETECTED` inside the Kafka poll thread. During a flash-sale burst, several worker pods spent more than `30000` ms processing a single batch, exceeding `max.poll.interval.ms`. The Kafka broker evicted those consumers and initiated group rebalances, which redistributed partitions to remaining pods and caused cascading poll-interval timeouts.",
+            "scores": {
+              "vector": 0.7561925519086589,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-rebalance-pm-2026-11-16",
+            "document_version": 2,
+            "chunk_id": "5cc42574-a423-4a57-9cb4-17e40c10804f",
+            "document_type": "postmortem",
+            "title": "Postmortem: Inventory Worker Kafka Rebalance Storm (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/postmortems/inventory-worker-rebalance-pm-2026-11-16.md",
+            "excerpt": "Increasing `RESERVATION_BATCH_SIZE` to `200` coupled with synchronous deadlock retry backoff (`500ms` * up to 5 attempts) inside the Kafka poll loop caused batch processing time to exceed `max.poll.interval.ms` (`30000` ms). Once the broker evicted slow consumers, partition reassignment overloaded surviving replicas, triggering a cascading rebalance loop.",
+            "scores": {
+              "vector": 0.746453924064965,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 500,
+          "generation": null,
+          "total": 500
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-009",
+      "category": "version-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation"
+      ],
+      "retrieved_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+        "warehouse-etl-sync-oom-137-2026-11-06#Timeline",
+        "warehouse-etl-sync-oom-137-2026-11-06#Summary",
+        "warehouse-etl-sync-oom-alert#Summary",
+        "warehouse-etl-sync-v1-8-2-2026-11-06#Rollout Outcome"
+      ],
+      "retrieved_expected_sections": [
+        "warehouse-etl-sync-oom-137-2026-11-06#Mitigation"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "a8c1dd7e-2ca8-45dc-b7f5-9d9a638d9f8e",
+        "query_id": "61af6d5b-656d-4023-8c2f-708db97cf8ad",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- Rolled back `warehouse-etl-sync` to `v1.8.1` (`7d` window, `250000` batch rows, disk spill enabled).\n- Revoked the legacy OOM mitigation runbook that recommended vertical memory bumps without addressing join skew or spill thresholds.",
+            "scores": {
+              "vector": 0.7797386706654232,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "f52bbcef-6f2d-4048-a7d8-af4a89f56232",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "- `07:45+07:00`: `v1.8.2` deployed to production.\n- `08:10+07:00`: `etl_worker_oom_killed_critical` fired as 6 of 12 worker pods were OOM-killed with exit code 137.\n- `08:25+07:00`: Initial attempt to scale horizontal replicas failed because skewed partitions still landed on single pods.\n- `08:42+07:00`: Initiated rollback to `v1.8.1` and re-enabled `spill_to_disk: true`.\n- `09:25+07:00`: All worker pods stable; backlog cleared and incident resolved.",
+            "scores": {
+              "vector": 0.7345081093028426,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "8f4d2188-8c24-4963-81ee-83cfa96767ea",
+            "document_type": "incident",
+            "title": "Incident: Worker OOM (Exit 137) During Wide Window-Join",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/incidents/warehouse-etl-sync-oom-137-2026-11-06.md",
+            "excerpt": "On `2026-11-06T08:10:00+07:00`, `warehouse-etl-sync` worker pods entered a `CrashLoopBackOff` cycle with `ETL_WORKER_OOM_137` (cgroup `SIGKILL`) shortly after `v1.8.2` rolled out. Enrichment throughput dropped by 70% for 75 minutes until the deployment was rolled back.",
+            "scores": {
+              "vector": 0.7291446216443871,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "warehouse-etl-sync-oom-alert",
+            "document_version": 2,
+            "chunk_id": "7a564865-8f6c-4eea-82ac-747cb72e6596",
+            "document_type": "alert",
+            "title": "Alert: etl_worker_oom_killed_critical",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/alerts/warehouse-etl-sync-oom-alert.md",
+            "excerpt": "The `etl_worker_oom_killed_critical` alert fires via `prometheus-alertmanager` when `warehouse-etl-sync` worker containers are terminated by the kernel OOM killer (`ETL_WORKER_OOM_137`, exit code 137) at a rate that threatens ingestion SLA.",
+            "scores": {
+              "vector": 0.7232458325331462,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "warehouse-etl-sync-v1-8-2-2026-11-06",
+            "document_version": 2,
+            "chunk_id": "dbbbe677-8029-4056-901e-427dd4d37fb5",
+            "document_type": "deployment",
+            "title": "Deployment: warehouse-etl-sync v1.8.2 (production)",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/deployments/warehouse-etl-sync-v1-8-2-2026-11-06.md",
+            "excerpt": "Shortly after the morning settlement peak began at `08:10+07:00`, workers processing skewed merchant partitions exhausted container memory and were terminated with exit code 137 (`ETL_WORKER_OOM_137`), leading to `warehouse-etl-sync-oom-137-2026-11-06`.",
+            "scores": {
+              "vector": 0.7013235781167514,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 471,
+          "generation": null,
+          "total": 471
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-010",
+      "category": "version-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "payment-service-503-diagnosis"
+      ],
+      "retrieved_expected_document_ids": [
+        "payment-service-503-diagnosis"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "payment-service-503-diagnosis#Step 4 \u2014 Inspect PostgreSQL activity",
+        "payment-service-503-diagnosis#Step 5 \u2014 Review pool configuration"
+      ],
+      "retrieved_sections": [
+        "payment-service-503-diagnosis#Step 4 \u2014 Inspect PostgreSQL activity",
+        "payment-service-connection-pool-saturation-alert#Expected response",
+        "payment-service-restore-reviewed-pool-config#Preconditions",
+        "payment-service-503-diagnosis#Step 5 \u2014 Review pool configuration",
+        "payment-service-503-diagnosis#Purpose"
+      ],
+      "retrieved_expected_sections": [
+        "payment-service-503-diagnosis#Step 4 \u2014 Inspect PostgreSQL activity",
+        "payment-service-503-diagnosis#Step 5 \u2014 Review pool configuration"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "1d423c29-ce3e-4cf3-b32e-78133fc4ffb7",
+        "query_id": "a8e6db6c-6bec-4cfa-b0f8-172022b7691d",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "aea9daab-0f92-43c0-b00c-1b19be4e8f3e",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Use an authorized read-only database session to summarize current connection states:\n\n```sql\nSELECT state, count(*) AS connection_count\nFROM pg_stat_activity\nWHERE datname = current_database()\nGROUP BY state\nORDER BY state;\n```\n\nAccess to session details may be restricted by PostgreSQL permissions. Do not elevate privileges solely to complete this check.",
+            "scores": {
+              "vector": 0.7462082940960926,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "a8de441d-5e64-4e31-899e-ed1f32f52902",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "- Confirm whether connection checkout wait duration is increasing.\n- Compare current pool configuration with the latest reviewed deployment.\n- Review application logs for connection acquisition timeout.\n- Follow `payment-service-503-diagnosis` when user impact or HTTP 503 errors are present.",
+            "scores": {
+              "vector": 0.7439206533337418,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-restore-reviewed-pool-config",
+            "document_version": 2,
+            "chunk_id": "b431822a-1341-49c8-be97-66116584322e",
+            "document_type": "runbook",
+            "title": "Restore Reviewed Payment Service Pool Configuration",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-restore-reviewed-pool-config.md",
+            "excerpt": "Before proposing recovery, confirm that:\n\n- The active deployment changed `pool_size` or `max_overflow`.\n- Application or database evidence supports connection-pool exhaustion.\n- The last reviewed configuration is known.\n- PostgreSQL capacity has been considered.\n- A rollback condition has been defined.\n\nIf these conditions are not met, stop and continue diagnosis.",
+            "scores": {
+              "vector": 0.7331957299930248,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "971e2a8d-47f0-4697-bf0b-226509e598ce",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Compare the currently deployed configuration with the last reviewed configuration:\n\n- `pool_size`\n- `max_overflow`\n- `pool_timeout`\n- Number of application instances\n- PostgreSQL connection capacity\n\nA small application pool may cause requests to wait when all connections are checked out. Increasing the pool without checking database capacity may move the failure to PostgreSQL rather than resolve it.",
+            "scores": {
+              "vector": 0.732467913318147,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "a001c0ef-b6a9-4faf-969c-ae839783b7fc",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Use this runbook to investigate elevated HTTP 503 responses from Payment Service when database connection exhaustion is suspected.\n\nThis runbook belongs to a synthetic demonstration scenario. Its commands and thresholds have not been verified against a real production Payment Service.",
+            "scores": {
+              "vector": 0.712339742539102,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 420,
+          "generation": null,
+          "total": 420
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-011",
+      "category": "ACL-sensitive",
+      "answerable": true,
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "recall_at_k": 1.0,
+      "expected_sections": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Action items",
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Root cause"
+      ],
+      "retrieved_sections": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Action items",
+        "fraud-scoring-engine-redis-stampede-2026-11-03#Mitigation",
+        "fraud-scoring-engine-v3-0-1-2026-11-03#Summary",
+        "fraud-scoring-engine-rule-cache-2026-11-30#Summary",
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Root cause"
+      ],
+      "retrieved_expected_sections": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Action items",
+        "fraud-scoring-engine-stampede-pm-2026-11-04#Root cause"
+      ],
+      "section_recall_at_k": 1.0,
+      "citation_correct": [
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "e156351f-9634-4138-aad3-e6888fe4aab6",
+        "query_id": "fd069a01-2a67-4360-8a27-97b70b735fe3",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "fraud-scoring-engine-stampede-pm-2026-11-04",
+            "document_version": 2,
+            "chunk_id": "a2175147-9b2d-45b5-b32d-b02363b3cf03",
+            "document_type": "postmortem",
+            "title": "Postmortem: Feature-Store Redis Cache Stampede After v3.0.1 Rollout",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/postmortems/fraud-scoring-engine-stampede-pm-2026-11-04.md",
+            "excerpt": "- Enforce mandatory `\u00b120%` TTL jitter and single-flight request coalescing on all `redis-feature-store` write and fallback paths.\n- Revoke `fraud-scoring-engine-cache-legacy-runbook` and publish `fraud-scoring-engine-stampede-runbook` for on-call mitigation.",
+            "scores": {
+              "vector": 0.7253781393396789,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+            "document_version": 2,
+            "chunk_id": "bffcc2b3-fdea-4d65-87b5-159be602076d",
+            "document_type": "incident",
+            "title": "Incident: Feature-Store Redis Cache Stampede Causing Scoring Latency Spike",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-redis-stampede-2026-11-03.md",
+            "excerpt": "- Rolled back `fraud-scoring-engine` to `v3.0.0` to restore previous key namespace and staggered TTLs.\n- Activated emergency single-flight coalescing on feature-store miss paths to cap concurrent origin queries per entity key.",
+            "scores": {
+              "vector": 0.7165221154173037,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "fraud-scoring-engine-v3-0-1-2026-11-03",
+            "document_version": 2,
+            "chunk_id": "b892194f-afaf-4eb5-8b02-d4e32b7388fb",
+            "document_type": "deployment",
+            "title": "Deployment: fraud-scoring-engine v3.0.1 to Production",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/deployments/fraud-scoring-engine-v3-0-1-2026-11-03.md",
+            "excerpt": "Deployed `fraud-scoring-engine` `v3.0.1` to `production` on `2026-11-03T10:00:00+07:00`. This release updated feature-key serialization for velocity counters and introduced a unified 300-second TTL across newly written `redis-feature-store` entries.",
+            "scores": {
+              "vector": 0.6993060287090707,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "fraud-scoring-engine-rule-cache-2026-11-30",
+            "document_version": 2,
+            "chunk_id": "6f4fbe80-c443-4ff4-8b0a-c9dde7efb68f",
+            "document_type": "incident",
+            "title": "Incident: Stale Rule-Cache Fallback Serving Outdated Velocity Thresholds",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-rule-cache-2026-11-30.md",
+            "excerpt": "On `2026-11-30` from `09:00` to `09:40+07:00`, `fraud-scoring-engine` silently fell back to a stale in-memory rule-cache snapshot (`sev3`) after a transient policy-store TLS certificate rotation failure. No gRPC 504s occurred, but newly published high-risk merchant block rules were not enforced for 40 minutes.",
+            "scores": {
+              "vector": 0.6860750948325566,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "fraud-scoring-engine-stampede-pm-2026-11-04",
+            "document_version": 2,
+            "chunk_id": "9e2c2736-0b5b-4834-be44-bcdbb6447aef",
+            "document_type": "postmortem",
+            "title": "Postmortem: Feature-Store Redis Cache Stampede After v3.0.1 Rollout",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/postmortems/fraud-scoring-engine-stampede-pm-2026-11-04.md",
+            "excerpt": "`v3.0.1` introduced a new velocity key namespace (`fs:v3:vel:*`) with a fixed 300-second TTL and no randomized jitter. Because canary and initial production pods backfilled hot merchant keys in a tight burst, thousands of keys expired at the same second and bypassed single-flight protection.",
+            "scores": {
+              "vector": 0.6769030570828869,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 554,
+          "generation": null,
+          "total": 554
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-012",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": null,
+      "expected_sections": [],
+      "retrieved_sections": [
+        "billing-reconciler-webhook-recovery-runbook#Summary",
+        "billing-reconciler-migration-lock-2026-11-01#Summary",
+        "billing-reconciler-dup-webhook-2026-11-11#Mitigation",
+        "billing-reconciler-v5-0-2-2026-11-01#Summary",
+        "billing-reconciler-dup-webhook-2026-11-11#Impact"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": null,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [
+        "billing-reconciler-webhook-pm-2026-11-12"
+      ],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": null,
+      "abstention_correct": false,
+      "answerability_abstention_correct": false,
+      "response": {
+        "request_id": "55f2db56-16d8-413b-aed3-100ea5bd7311",
+        "query_id": "bc19a7b2-034b-4d3c-941f-3fec9daae27c",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "billing-reconciler-webhook-recovery-runbook",
+            "document_version": 2,
+            "chunk_id": "cd744b96-61db-41c9-80f6-a6dbf494eaf2",
+            "document_type": "runbook",
+            "title": "Billing Reconciler Duplicate Webhook Recovery Runbook",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/runbooks/billing-reconciler-webhook-recovery-runbook.md",
+            "excerpt": "Active recovery procedure for containing and reversing duplicate settlement ledger entries caused by `WEBHOOK_IDEMPOTENCY_BYPASS` or `billing_duplicate_webhook_detected` alerts in `billing-reconciler`.",
+            "scores": {
+              "vector": 0.720736136304863,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "billing-reconciler-migration-lock-2026-11-01",
+            "document_version": 2,
+            "chunk_id": "960ba3dd-5293-4477-a278-92a89d55833d",
+            "document_type": "incident",
+            "title": "Settlement stalled by PostgreSQL ALTER TABLE lock queue",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-migration-lock-2026-11-01.md",
+            "excerpt": "At `02:04+07:00` on 2026-11-01, `billing-reconciler` settlement workers and webhook consumers were blocked from writing for 24 minutes (`02:04` to `02:28+07:00`) following the `v5.0.2` deployment, with full backlog recovery taking 45 minutes until `02:49+07:00`. Database connection pools saturated with `PG_55P03_LOCK_NOT_AVAILABLE` and lock-wait timeouts across all `settlement_entries` writers.",
+            "scores": {
+              "vector": 0.715478249674281,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+            "document_version": 2,
+            "chunk_id": "634482b9-bc7f-4fb2-9793-8106ccdef278",
+            "document_type": "incident",
+            "title": "Duplicate payment webhook ingestion bypassing idempotency",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-dup-webhook-2026-11-11.md",
+            "excerpt": "1. Halted automated payout exports and enabled strict circuit-breaker mode on `billing-reconciler` webhook consumers.\n2. Rolled back `billing-reconciler` to `v5.0.3` (restoring synchronous `SELECT` + `INSERT` idempotency verification) at `11:32+07:00`.\n3. Executed compensating reversal entries for the 142 duplicate ledger rows using `billing-reconciler-webhook-recovery-runbook` draft steps and resumed payouts at `12:10+07:00`.",
+            "scores": {
+              "vector": 0.7125741414682208,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+            "document_version": 2,
+            "chunk_id": "4008ce37-ddd7-428e-a749-0842a3cb2f9d",
+            "document_type": "deployment",
+            "title": "Deploy billing-reconciler v5.0.2 to production",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/deployments/billing-reconciler-v5-0-2-2026-11-01.md",
+            "excerpt": "Production rollout of `billing-reconciler` `v5.0.2` during the low-traffic Sunday maintenance window. The release bundled a schema migration adding a `settlement_batch_ref` column with a default expression on `settlement_entries` and updated batch export queries.",
+            "scores": {
+              "vector": 0.7119433071630918,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+            "document_version": 2,
+            "chunk_id": "2b9ab382-2bbf-423a-83ee-43944eb22e91",
+            "document_type": "incident",
+            "title": "Duplicate payment webhook ingestion bypassing idempotency",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-dup-webhook-2026-11-11.md",
+            "excerpt": "- 142 orders received duplicate settlement credit rows in `settlement_entries`.\n- Automated payout jobs were paused manually at `11:12+07:00` to prevent over-disbursement.\n- No external merchant payouts were executed with duplicate funds.",
+            "scores": {
+              "vector": 0.7102982591160493,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 564,
+          "generation": null,
+          "total": 564
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-013",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "auth-gateway-session-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": 0.0,
+      "expected_sections": [
+        "auth-gateway-session-triage-runbook#Diagnosis steps"
+      ],
+      "retrieved_sections": [
+        "auth-gateway#Architecture and dependencies",
+        "fraud-scoring-engine-redis-stampede-2026-11-03#Root cause",
+        "warehouse-etl-sync-retry-pm-2026-11-19#Root cause",
+        "auth-gateway-ratelimit-429-2026-11-22#Root cause",
+        "mart-gate-session-triage-runbook#Diagnosis steps"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "f60125e7-aaf4-4d34-88a4-1c3522e428c0",
+        "query_id": "ddd0a8d9-67d1-42a1-90ae-afacf68d2b34",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "auth-gateway",
+            "document_version": 2,
+            "chunk_id": "4a1e3756-9f02-435c-8fe4-5583ec50ecfc",
+            "document_type": "service",
+            "title": "Auth Gateway Service Overview",
+            "source_uri": "obsidian://gold-vault/auth-gateway/services/auth-gateway.md",
+            "excerpt": "- **JWKS Key Store**: Fetches and caches public signing keys from the identity issuer (`identity-core`) with a configurable refresh interval and clock-skew leeway.\n- **Session Cache (`redis-session-cluster`)**: Stores short-lived session state, revocation flags, and permission scopes keyed by hashed session ID (`sess:<tenant>:<hash>`).\n- **Rate Limiter**: In-process and Redis-backed distributed token bucket enforcing burst and sustained request quotas per API client and IP prefix.",
+            "scores": {
+              "vector": 0.5540201535177495,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+            "document_version": 2,
+            "chunk_id": "7a93f48f-b24a-42d7-ada7-df7c07fc125a",
+            "document_type": "incident",
+            "title": "Incident: Feature-Store Redis Cache Stampede Causing Scoring Latency Spike",
+            "source_uri": "obsidian://gold-vault/fraud-scoring-engine/incidents/fraud-scoring-engine-redis-stampede-2026-11-03.md",
+            "excerpt": "`v3.0.1` migrated velocity features to a new key namespace (`fs:v3:vel:*`) with a uniform 300-second TTL and no jitter. Cold-cache backfill populated thousands of hot merchant keys in a tight window, causing them to expire simultaneously and trigger a thundering-herd stampede (`REDIS_FEATURE_STAMPEDE`) against the analytical feature store.",
+            "scores": {
+              "vector": 0.5284568071366709,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "warehouse-etl-sync-retry-pm-2026-11-19",
+            "document_version": 2,
+            "chunk_id": "7f82a0f9-dad5-422c-a098-af4a3930de89",
+            "document_type": "postmortem",
+            "title": "Postmortem: Warehouse 429 Retry Storm Caused by Backoff Misconfiguration",
+            "source_uri": "obsidian://gold-vault/warehouse-etl-sync/postmortems/warehouse-etl-sync-retry-pm-2026-11-19.md",
+            "excerpt": "`AsyncWarehouseClient` v2 renamed its retry configuration keys without backward-compatible validation. Missing key bindings silently fell back to `backoff_multiplier: 1.0`, `max_jitter_ms: 0`, and `max_retries: 25`, turning routine `HTTP 429` backpressure into a synchronized thundering herd across all worker shards.",
+            "scores": {
+              "vector": 0.5213629165296515,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "auth-gateway-ratelimit-429-2026-11-22",
+            "document_version": 2,
+            "chunk_id": "6802075a-dd19-4ecd-95d4-0e09e9bc19e9",
+            "document_type": "incident",
+            "title": "Incident: RATE_LIMIT_BURST_429 false-positive throttling on staging webhook traffic",
+            "source_uri": "obsidian://gold-vault/auth-gateway/incidents/auth-gateway-ratelimit-429-2026-11-22.md",
+            "excerpt": "`RATE_LIMIT_BURST_CAPACITY` was configured to `10` tokens per tenant key instead of the intended `100` tokens, causing parallel webhook bursts of 25-40 concurrent requests to exhaust the bucket immediately even when sustained per-minute volume was well below quota.",
+            "scores": {
+              "vector": 0.5178344249726666,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "mart-gate-session-triage-runbook",
+            "document_version": 2,
+            "chunk_id": "27012ccf-b794-4d9c-94f3-0b692742f72e",
+            "document_type": "runbook",
+            "title": "Active Runbook: Triage Orphaned PostgreSQL Sessions During Gate Timeouts",
+            "source_uri": "obsidian://gold-vault/mart-gate-runner/runbooks/mart-gate-session-triage-runbook.md",
+            "excerpt": "- Query `pg_stat_activity` and `pg_locks` on the analytical PostgreSQL instance to check for idle in transaction or orphaned backends holding locks on mart tables.\n- Compare the blocked gate's `wait_event_type` against historical run durations before assuming a SQL plan regression.",
+            "scores": {
+              "vector": 0.512593293896158,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 492,
+          "generation": null,
+          "total": 492
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-014",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": 0.0,
+      "expected_sections": [
+        "order-api-504-triage-runbook#Triage steps"
+      ],
+      "retrieved_sections": [
+        "payment-service-http-503-postmortem-2026-10-01#Action items",
+        "payment-service-503-diagnosis#Decision",
+        "payment-service-deployment-v1-4-0#Changes",
+        "payment-service-deployment-v1-3-2#Configuration",
+        "payment-service-connection-pool-saturation-alert#Trigger condition"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "0c224041-64ed-4478-810f-73a7b4bd0cf4",
+        "query_id": "4f53f425-268e-44a3-a983-d096cb9deb81",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "payment-service-http-503-postmortem-2026-10-01",
+            "document_version": 2,
+            "chunk_id": "2c67d5ad-2b21-4134-83f7-fcf5a90005a6",
+            "document_type": "postmortem",
+            "title": "Payment Service HTTP 503 Postmortem",
+            "source_uri": "obsidian://sample-vault/payment-service/postmortems/payment-service-http-503-postmortem.md",
+            "excerpt": "1. Add validation for database connection-pool configuration.\n2. Add an observable metric for connection checkout wait time.\n3. Review and approve the Payment Service HTTP 503 diagnosis runbook.\n4. Add a regression test covering constrained connection-pool capacity.\n5. Require human approval before applying pool changes in the synthetic workflow.\n6. Record post-change verification before closing an incident.",
+            "scores": {
+              "vector": 0.7039279198539216,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "payment-service-503-diagnosis",
+            "document_version": 2,
+            "chunk_id": "84f91554-87a5-4a2a-8097-15dfff3eff15",
+            "document_type": "runbook",
+            "title": "Diagnose Payment Service HTTP 503 Errors",
+            "source_uri": "obsidian://sample-vault/payment-service/runbooks/payment-service-503-diagnosis.md",
+            "excerpt": "Connection-pool exhaustion is supported when several signals align:\n\n- HTTP 503 errors began after a pool-related change.\n- Application logs show connection acquisition timeout or pool-limit errors.\n- Connection wait time increased.\n- Restoring the previous reviewed configuration reduces the error rate.\n\nIf these signals do not align, stop using this runbook and continue with a broader HTTP 503 investigation.",
+            "scores": {
+              "vector": 0.6983509366658829,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "payment-service-deployment-v1-4-0",
+            "document_version": 2,
+            "chunk_id": "4b959eba-8d0a-4d1f-a8b4-1e3ce75a3545",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.4.0",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-4-0.md",
+            "excerpt": "- Updated the database connection-pool configuration.\n- Added transaction timeout metrics.\n- Updated the service runtime configuration.",
+            "scores": {
+              "vector": 0.6967057431795888,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "payment-service-deployment-v1-3-2",
+            "document_version": 2,
+            "chunk_id": "b5dff102-cc1d-4adb-8659-8d2dbb58f030",
+            "document_type": "deployment",
+            "title": "Payment Service Deployment v1.3.2",
+            "source_uri": "obsidian://sample-vault/payment-service/deployments/payment-service-v1-3-2.md",
+            "excerpt": "The reviewed SQLAlchemy pool configuration used `pool_size: 40` and `max_overflow: 0`.\n\nConnections were opened on demand. With overflow disabled, the application pool allowed at most 40 simultaneous checked-out connections per application instance.",
+            "scores": {
+              "vector": 0.6947925090789795,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "payment-service-connection-pool-saturation-alert",
+            "document_version": 2,
+            "chunk_id": "0740616b-8427-4679-ae17-1e2c9b389b4e",
+            "document_type": "alert",
+            "title": "Payment Service Connection Pool Saturation",
+            "source_uri": "obsidian://sample-vault/payment-service/alerts/payment-service-connection-pool-saturation.md",
+            "excerpt": "The warning alert fires when checked-out connections remain at or above 90 percent of the configured pool capacity for five consecutive minutes.\n\nPool capacity must be calculated from the reviewed `pool_size` and `max_overflow` configuration.",
+            "scores": {
+              "vector": 0.6775449494937261,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 516,
+          "generation": null,
+          "total": 516
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-015",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-alert"
+      ],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": 0.0,
+      "expected_sections": [
+        "billing-reconciler-dup-webhook-alert#Summary"
+      ],
+      "retrieved_sections": [
+        "billing-reconciler-rounding-drift-2026-11-26#Impact",
+        "billing-reconciler-v5-1-2-2026-11-26#Summary",
+        "billing-reconciler#Summary",
+        "billing-reconciler-rounding-drift-2026-11-26#Summary",
+        "billing-reconciler-v5-0-2-2026-11-01#Summary"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "0ec6c2af-bc2e-4019-8e4e-73acd7661147",
+        "query_id": "4c5e3f86-3638-4819-b2de-cb10128cf9b8",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "billing-reconciler-rounding-drift-2026-11-26",
+            "document_version": 2,
+            "chunk_id": "e32c7071-02cd-451d-929d-5eacb246e758",
+            "document_type": "incident",
+            "title": "Cross-currency fee rounding drift in settlement batches",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-rounding-drift-2026-11-26.md",
+            "excerpt": "- 318 multi-currency settlement entries (`USD` to `VND` and `EUR` to `JPY`) drifted by 1 minor unit per line item.\n- End-of-day reconciliation job raised a mismatch warning and held the affected batch in `pending_review` state.\n- Total cumulative variance across all 318 entries was under \\$4.50 equivalent.",
+            "scores": {
+              "vector": 0.5830104524794358,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "billing-reconciler-v5-1-2-2026-11-26",
+            "document_version": 2,
+            "chunk_id": "d9cd5154-c92a-4657-b3b0-20c1c8e861e8",
+            "document_type": "deployment",
+            "title": "Deploy billing-reconciler v5.1.2 to production",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/deployments/billing-reconciler-v5-1-2-2026-11-26.md",
+            "excerpt": "Production release of `billing-reconciler` `v5.1.2` adding multi-currency FX settlement support for `JPY` and `VND` zero-decimal currencies alongside `USD` and `EUR` fractional-cent splits.",
+            "scores": {
+              "vector": 0.5574529503257851,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "billing-reconciler",
+            "document_version": 2,
+            "chunk_id": "7fa19a8f-64e9-4231-aa78-7b3edcfd8f46",
+            "document_type": "service",
+            "title": "Billing Reconciler Service",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/services/billing-reconciler.md",
+            "excerpt": "`billing-reconciler` is the core settlement and ledger reconciliation service owned by `payments-platform`. It consumes payment provider webhooks, matches settled charges against orders from `order-api`, and persists double-entry ledger records in PostgreSQL.",
+            "scores": {
+              "vector": 0.5563946630719515,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "billing-reconciler-rounding-drift-2026-11-26",
+            "document_version": 2,
+            "chunk_id": "2c111b64-e1b6-46cc-ab75-69b32448e492",
+            "document_type": "incident",
+            "title": "Cross-currency fee rounding drift in settlement batches",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/incidents/billing-reconciler-rounding-drift-2026-11-26.md",
+            "excerpt": "At `16:30+07:00` on 2026-11-26, automated reconciliation checks flagged a 1-to-2 minor-unit variance between `billing-reconciler` settlement totals and `order-api` invoice records on multi-currency transactions after deploying `v5.1.2`.",
+            "scores": {
+              "vector": 0.5527878340735672,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+            "document_version": 2,
+            "chunk_id": "4008ce37-ddd7-428e-a749-0842a3cb2f9d",
+            "document_type": "deployment",
+            "title": "Deploy billing-reconciler v5.0.2 to production",
+            "source_uri": "obsidian://gold-vault/billing-reconciler/deployments/billing-reconciler-v5-0-2-2026-11-01.md",
+            "excerpt": "Production rollout of `billing-reconciler` `v5.0.2` during the low-traffic Sunday maintenance window. The release bundled a schema migration adding a `settlement_batch_ref` column with a default expression on `settlement_entries` and updated batch export queries.",
+            "scores": {
+              "vector": 0.5502507642434762,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 486,
+          "generation": null,
+          "total": 486
+        }
+      }
+    },
+    {
+      "id": "OPT-EVAL-016",
+      "category": "lexical-only",
+      "answerable": true,
+      "expected_document_ids": [
+        "inventory-worker-kafka-lag-alert"
+      ],
+      "retrieved_expected_document_ids": [],
+      "recall_at_k": 0.0,
+      "expected_sections": [
+        "inventory-worker-kafka-lag-alert#Triage and Mitigation"
+      ],
+      "retrieved_sections": [
+        "inventory-worker-rebalance-2026-11-15#Summary",
+        "inventory-worker-rebalance-pm-2026-11-16#Summary",
+        "inventory-worker-v2-1-4-2026-11-15#Rollout Notes",
+        "inventory-worker-rebalance-2026-11-15#Root cause",
+        "inventory-worker-rebalance-pm-2026-11-16#Root cause"
+      ],
+      "retrieved_expected_sections": [],
+      "section_recall_at_k": 0.0,
+      "citation_correct": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "leakage_surfaces": [],
+      "retrieval_abstention_correct": true,
+      "abstention_correct": true,
+      "answerability_abstention_correct": true,
+      "response": {
+        "request_id": "f0557106-7e48-4e27-99f7-06f171bf7e67",
+        "query_id": "9d24409e-0739-4ba8-9a06-96fb89adc270",
+        "status": "evidence_returned",
+        "strategy_used": "vector",
+        "response_mode": "evidence_only",
+        "answer": null,
+        "abstained": false,
+        "abstention_reason": null,
+        "evidence": [
+          {
+            "citation_id": "cit_1",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "2a773166-811b-4f66-80ac-deb1fc8b6bde",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "At 14:25+07:00 on November 15, 2026, the `inventory-worker-prod` Kafka consumer group entered a sustained rebalance storm (`KAFKA_REBALANCE_LAG_SPIKE`), pushing partition lag above 180,000 messages and delaying checkout stock confirmations by up to 4 minutes.",
+            "scores": {
+              "vector": 0.7389268966129822,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_2",
+            "document_id": "inventory-worker-rebalance-pm-2026-11-16",
+            "document_version": 2,
+            "chunk_id": "b7dd899f-80f0-467c-a1cb-933594acc61c",
+            "document_type": "postmortem",
+            "title": "Postmortem: Inventory Worker Kafka Rebalance Storm (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/postmortems/inventory-worker-rebalance-pm-2026-11-16.md",
+            "excerpt": "On November 15, 2026, `inventory-worker` `v2.1.4` suffered a 45-minute Kafka consumer rebalance storm (`KAFKA_REBALANCE_LAG_SPIKE`) during afternoon flash-sale traffic, spiking consumer lag above 180,000 messages.",
+            "scores": {
+              "vector": 0.6855780158196229,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_3",
+            "document_id": "inventory-worker-v2-1-4-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "685f369d-2fae-422f-92b2-414ae6ce5eb2",
+            "document_type": "deployment",
+            "title": "Inventory Worker v2.1.4 Production Deployment",
+            "source_uri": "obsidian://gold-vault/inventory-worker/deployments/inventory-worker-v2-1-4-2026-11-15.md",
+            "excerpt": "- Deployed across all 16 production replicas via rolling update between 14:00+07:00 and 14:15+07:00.\n- Under afternoon flash-sale traffic, synchronous deadlock retries combined with larger batches pushed poll-loop execution past `30000` ms, triggering `KAFKA_REBALANCE_LAG_SPIKE` (`inventory-worker-rebalance-2026-11-15`).",
+            "scores": {
+              "vector": 0.6585686010549945,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_4",
+            "document_id": "inventory-worker-rebalance-2026-11-15",
+            "document_version": 2,
+            "chunk_id": "c1542ca8-9195-4b38-ab96-769193ebb263",
+            "document_type": "incident",
+            "title": "Kafka Consumer Rebalance Storm on Inventory Worker (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/incidents/inventory-worker-rebalance-2026-11-15.md",
+            "excerpt": "Release `v2.1.4` increased `RESERVATION_BATCH_SIZE` to `200` and added synchronous retry backoff on `PG_40P01_DEADLOCK_DETECTED` inside the Kafka poll thread. During a flash-sale burst, several worker pods spent more than `30000` ms processing a single batch, exceeding `max.poll.interval.ms`. The Kafka broker evicted those consumers and initiated group rebalances, which redistributed partitions to remaining pods and caused cascading poll-interval timeouts.",
+            "scores": {
+              "vector": 0.6573103828738696,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          },
+          {
+            "citation_id": "cit_5",
+            "document_id": "inventory-worker-rebalance-pm-2026-11-16",
+            "document_version": 2,
+            "chunk_id": "5cc42574-a423-4a57-9cb4-17e40c10804f",
+            "document_type": "postmortem",
+            "title": "Postmortem: Inventory Worker Kafka Rebalance Storm (2026-11-15)",
+            "source_uri": "obsidian://gold-vault/inventory-worker/postmortems/inventory-worker-rebalance-pm-2026-11-16.md",
+            "excerpt": "Increasing `RESERVATION_BATCH_SIZE` to `200` coupled with synchronous deadlock retry backoff (`500ms` * up to 5 attempts) inside the Kafka poll loop caused batch processing time to exceed `max.poll.interval.ms` (`30000` ms). Once the broker evicted slow consumers, partition reassignment overloaded surviving replicas, triggering a cascading rebalance loop.",
+            "scores": {
+              "vector": 0.6472152945852659,
+              "full_text": null,
+              "rrf": null
+            },
+            "relationship_path": []
+          }
+        ],
+        "configuration": {
+          "retrieval_config_id": "gold-eval-nomic-embed-text-ft-graph-v1",
+          "embedding_model": "nomic-embed-text",
+          "embedding_model_revision": null,
+          "embedding_dimensions": 768,
+          "generator_model": null
+        },
+        "latency_ms": {
+          "retrieval": 492,
+          "generation": null,
+          "total": 492
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 16,
+    "recall_at_5_document_level": 0.6470588235294118,
+    "section_recall_at_5": 0.6086956521739131,
+    "answerable_cases_with_any_expected_evidence": 0.6666666666666666,
+    "citation_accuracy_document_level": 0.29333333333333333,
+    "retrieval_abstention_accuracy": 1.0,
+    "retrieval_abstention_case_count": 15,
+    "retrieval_abstention_negative_case_count": 0,
+    "abstention_accuracy": 0.9375,
+    "answerability_abstention_accuracy": 0.9375,
+    "answerability_abstention_case_count": 16,
+    "acl_leakage_cases": [],
+    "metrics_by_category": {
+      "ACL-sensitive": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.4,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 1,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 0.5,
+        "answerability_abstention_accuracy": 0.5,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      },
+      "exact identifier": {
+        "case_count": 3,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.4666666666666667,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 3,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 3,
+        "acl_leakage_cases": []
+      },
+      "lexical-only": {
+        "case_count": 4,
+        "recall_at_5_document_level": 0.0,
+        "section_recall_at_5": 0.0,
+        "answerable_cases_with_any_expected_evidence": 0.0,
+        "citation_accuracy_document_level": 0.0,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 4,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 4,
+        "acl_leakage_cases": []
+      },
+      "multi-hop": {
+        "case_count": 3,
+        "recall_at_5_document_level": 0.6,
+        "section_recall_at_5": 0.3333333333333333,
+        "answerable_cases_with_any_expected_evidence": 0.6666666666666666,
+        "citation_accuracy_document_level": 0.26666666666666666,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 3,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 3,
+        "acl_leakage_cases": []
+      },
+      "semantic symptom": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 0.6666666666666666,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.3,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 2,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      },
+      "version-sensitive": {
+        "case_count": 2,
+        "recall_at_5_document_level": 1.0,
+        "section_recall_at_5": 1.0,
+        "answerable_cases_with_any_expected_evidence": 1.0,
+        "citation_accuracy_document_level": 0.6,
+        "retrieval_abstention_accuracy": 1.0,
+        "retrieval_abstention_case_count": 2,
+        "retrieval_abstention_negative_case_count": 0,
+        "abstention_accuracy": 1.0,
+        "answerability_abstention_accuracy": 1.0,
+        "answerability_abstention_case_count": 2,
+        "acl_leakage_cases": []
+      }
+    },
+    "retrieval_failed_cases": [
+      "OPT-EVAL-005",
+      "OPT-EVAL-007",
+      "OPT-EVAL-008",
+      "OPT-EVAL-013",
+      "OPT-EVAL-014",
+      "OPT-EVAL-015",
+      "OPT-EVAL-016"
+    ],
+    "failed_cases": [
+      "OPT-EVAL-005",
+      "OPT-EVAL-007",
+      "OPT-EVAL-008",
+      "OPT-EVAL-012",
+      "OPT-EVAL-013",
+      "OPT-EVAL-014",
+      "OPT-EVAL-015",
+      "OPT-EVAL-016"
+    ]
+  }
+}
