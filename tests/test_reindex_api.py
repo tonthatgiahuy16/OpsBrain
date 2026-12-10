@@ -1,5 +1,7 @@
 """HTTP contract tests for ``src/api/reindex.py``."""
 
+import asyncio
+import os
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -8,9 +10,12 @@ from uuid import UUID, uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from starlette.requests import Request
 
 from src.api.queries import AuthenticatedPrincipal, get_authenticated_principal
+from src.api.reindex import ReindexRequest, create_reindex_job
 from src.database import get_db
 from src.ingestion.frontmatter import validate_markdown_document
 from src.ingestion.lifecycle import ingest_validated_document
@@ -346,6 +351,72 @@ async def test_create_and_replay_and_conflict(migration_database_engine):
             app.dependency_overrides.clear()
             await session.close()
             await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_concurrent_reindex_requests_with_same_key_replay_one_job():
+    url = os.environ.get("OPSBRAIN_CONCURRENCY_DATABASE_URL")
+    if not url:
+        pytest.skip("Dedicated concurrency test database is not configured")
+    assert make_url(url).database == "opsbrain_concurrency_test"
+
+    engine = create_async_engine(url)
+    commit_started = asyncio.Event()
+    allow_commit = asyncio.Event()
+
+    class PausedCommitSession(AsyncSession):
+        async def commit(self):
+            commit_started.set()
+            await allow_commit.wait()
+            await super().commit()
+
+    first_task = None
+    second_task = None
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as seed_session:
+            principals, _, _ = await _seed_reindex_context(seed_session)
+            principal = AuthenticatedPrincipal(
+                id=principals["admin"].id,
+                organization_id=principals["admin"].organization_id,
+            )
+            await seed_session.commit()
+
+        request = ReindexRequest(
+            scope={"type": "documents", "document_ids": ["fraud-service"]},
+            targets=["chunks"],
+            reason="concurrent replay",
+        )
+        key = f"race-{uuid4()}"
+
+        async def submit(session_type):
+            async with session_type(engine, expire_on_commit=False) as session:
+                return await create_reindex_job(
+                    request,
+                    Request({"type": "http", "headers": []}),
+                    session=session,
+                    principal=principal,
+                    idempotency_key=key,
+                )
+
+        first_task = asyncio.create_task(submit(PausedCommitSession))
+        await asyncio.wait_for(commit_started.wait(), timeout=10)
+        second_task = asyncio.create_task(submit(AsyncSession))
+        await asyncio.sleep(0.2)
+        assert not second_task.done()
+
+        allow_commit.set()
+        first, second = await asyncio.wait_for(
+            asyncio.gather(first_task, second_task), timeout=10,
+        )
+        assert first["job_id"] == second["job_id"]
+        assert first["idempotency_replayed"] is False
+        assert second["idempotency_replayed"] is True
+    finally:
+        allow_commit.set()
+        pending = [task for task in (first_task, second_task) if task is not None]
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        await engine.dispose()
 
 
 @pytest.mark.asyncio

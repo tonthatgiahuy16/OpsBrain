@@ -1,6 +1,8 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from httpx import AsyncClient, ASGITransport
-from unittest.mock import AsyncMock, patch
 
 from src.main import app
 
@@ -53,7 +55,7 @@ async def test_health_endpoint_db_disconnected():
     mock_db_status = {
         "connected": False,
         "pgvector_ready": False,
-        "error": "Connection refused to database host",
+        "error": "database_unavailable",
     }
     with patch("src.main.check_database_readiness", new=AsyncMock(return_value=mock_db_status)):
         transport = ASGITransport(app=app)
@@ -64,7 +66,29 @@ async def test_health_endpoint_db_disconnected():
             assert data["status"] == "unhealthy"
             assert data["components"]["database"]["connected"] is False
             assert data["components"]["database"]["pgvector_ready"] is False
-            assert "Connection refused" in data["components"]["database"]["error"]
+            assert data["components"]["database"]["error"] == "database_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_health_endpoint_does_not_expose_database_exception():
+    """A failed connection may carry host or credential details."""
+
+    class FailedConnection:
+        async def __aenter__(self):
+            raise RuntimeError("private-db.internal password=synthetic-secret")
+
+        async def __aexit__(self, *_args):
+            return None
+
+    with patch("src.database.engine", SimpleNamespace(connect=FailedConnection)):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json()["components"]["database"]["error"] == "database_unavailable"
+    assert "private-db.internal" not in response.text
+    assert "synthetic-secret" not in response.text
 
 
 @pytest.mark.asyncio

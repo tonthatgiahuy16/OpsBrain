@@ -1,15 +1,14 @@
 # OpsBrain
 
-OpsBrain is an evidence-first knowledge system for IT incident investigation. It stores versioned Markdown documents in PostgreSQL, retrieves only authorized evidence, and returns citations or abstains when evidence is insufficient.
+OpsBrain is an evidence-first knowledge system for IT incident investigation. It stores versioned Markdown documents in PostgreSQL and returns citations for evidence the querying principal can read. The current evidence-only API abstains when retrieval yields no eligible evidence; it does not determine whether retrieved evidence answers every part of a question.
 
 **Stack:** Python 3.11 | FastAPI | PostgreSQL + pgvector (RLS) | SQLAlchemy | Alembic | Ollama | Docker Compose
 
 ## Current status
 
-- **M6 merged baseline:** `2fbe3bd` (README alignment committed 2026-12-03).
-- **M7 local implementation:** provenance-bound, rebuildable document relationships; bounded ACL and lifecycle-aware graph traversal; `hybrid_graph` query evidence and citations; and singleton `["relationships"]` reindex.
-- **Latest Huy-reported verification (2026-12-09):** relationship suite `7 passed`, related suites `26 passed`, full suite `302 passed in 33.54s` across the two test databases; migration `a7e8f9a0b1c2` downgrade/upgrade round-trip and `alembic check` passed on `opsbrain_test`. `git diff --check` reported only an LF/CRLF conversion warning.
-- **Evaluation:** [M7 vector/hybrid/graph comparison](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md) records four `multi-hop` questions, raw runs for all three strategies, and zero ACL leakage cases on its synthetic 12-document corpus. `hybrid_graph` raises `multi-hop` Document Recall@5 from `0.800` to `1.000` in that run.
+- **Merged baseline:** M7 closed in PR #54 at `3db05cb` on 2026-12-09. It includes provenance-bound document relationships, bounded ACL and lifecycle-aware graph traversal, `hybrid_graph` query evidence, and singleton `["relationships"]` reindex. [Recorded M7 verification](docs/project/CURRENT_STATUS.md) includes a Huy-reported full suite of `302 passed` across two test databases and a migration downgrade/upgrade check.
+- **M8 evaluation candidate:** `data/gold-vault/`, `gold_questions_v2.jsonl`, the corpus loader, evaluator changes, and [the current M8 rerun](docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md) extend the evaluation. The report records 65 synthetic questions against a 107-document corpus and compares vector, hybrid, and hybrid plus graph at `top_k=5` with stable graph traversal ordering. Its recorded code reference is `3db05cb+dirty`; the manifest pins the exact source files by hash. Full-suite verification on two isolated test databases was `313 passed, 0 skipped`. M8 closure is tracked in [project status](docs/project/CURRENT_STATUS.md).
+- **Evaluation scope:** [M7 results](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md) show a multi-hop gain on the smaller corpus. The [current M8 rerun](docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md) records lower overall Document Recall@5 for hybrid plus graph than for vector (`0.772` versus `0.823`) and no detected ACL leakage in its measured cases and response surfaces. Earlier M8 captures were archived outside the repository.
 - **Live local E2E (M5):** separate author and reviewer principals completed ingestion, cross-principal job reads, document state, independent approval, vector query, and reindex flows. The reviewer had all seven baseline capabilities.
 
 This is a local prototype, not a production incident-management platform.
@@ -19,11 +18,11 @@ This is a local prototype, not a production incident-management platform.
 - Validated Markdown ingestion with immutable document versions, lifecycle state, audit events, and idempotency.
 - Queued ingestion and reindex jobs with worker attempts, lease fencing, and stale-worker reclaim.
 - Organization isolation, user/team/role ACL resolution, capability enforcement, and PostgreSQL RLS for protected records.
-- ACL-safe vector, PostgreSQL `english` full-text (`tsvector`/GIN), and hybrid RRF (`k=60`) retrieval with evidence citations and abstention.
+- ACL-filtered vector, PostgreSQL `english` full-text (`tsvector`/GIN), and hybrid RRF (`k=60`) retrieval with evidence citations and retrieval-gate abstention.
 - Explicit frontmatter relationship extraction, bounded `hybrid_graph` expansion, per-hop ACL and temporal checks, and reauthorization before graph evidence is returned.
 - Reindex support for singleton `["relationships"]`; derived sets activate only after their configured components are complete.
 - Document state, review, ingestion, query, and reindex HTTP endpoints.
-- Recorded vector-only, ACL-sensitive, `v1.2` vector/hybrid, and `v1.3` vector/hybrid/graph evaluation artifacts.
+- Recorded vector-only, ACL-sensitive, `v1.2` vector/hybrid, `v1.3` vector/hybrid/graph, and `v2` evaluation artifacts.
 
 ## Quick start
 
@@ -129,12 +128,12 @@ The test databases persist in the local Docker volume and can be reused on later
 - API requests use the least-privilege `opsbrain_app` role and transaction-local identity context.
 - Background workers use the separate `opsbrain_worker` role because they process queued work across organizations.
 - Capability grants and revocations use `scripts/manage_capability.py` with the owner connection; every actual transition writes an audit event.
-- Local opaque query tokens belong only in `.env`; do not commit them.
+- Keep local opaque query tokens outside Git. The M8 corpus loader writes its evaluation token files under the system temporary directory by default.
 
 ## Current limitations
 
 - `response_mode: answer` (LLM generation) is not implemented; queries currently return `evidence_only`.
-- The M7 graph evaluation uses 12 synthetic documents and nine questions. In that run, `hybrid_graph` displaced the expected document for `GQ-019`; all three strategies returned evidence for the unanswerable `GQ-018`. See the [failed-case analysis](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md).
+- The current M8 rerun records that all three strategies returned evidence and did not abstain for any of the 19 scored questions that require abstention. Abstention accuracy is `43/62`, with three mixed public/restricted ACL questions excluded from that metric. See the [M8 case analysis](docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md).
 - The sample corpus and evaluation data are synthetic. Results apply only to the recorded corpus, access context, model, and configuration.
 - Production deployment, external-effect recovery, worker heartbeat, backup/restore, and the Obsidian plugin remain future work.
 
@@ -144,7 +143,11 @@ The test databases persist in the local Docker volume and can be reused on later
 - [Minimal API contract](docs/contracts/minimal-api.md)
 - [Document frontmatter contract](docs/contracts/document-frontmatter.md)
 - [Storage schema contract](docs/contracts/storage-schema.md)
-- [Evaluation artifacts](docs/evaluation/runs/)
+- [Current project status](docs/project/CURRENT_STATUS.md)
+- [Execution plan](docs/project/EXECUTION_PLAN.md)
+- [Evaluation datasets and reports](docs/evaluation/README.md)
+- [Script order and purpose](scripts/README.md)
+- [Synthetic vaults](data/README.md)
 - [Audit trail](AUDIT.md)
 
 ## Repository map
@@ -158,6 +161,7 @@ The test databases persist in the local Docker volume and can be reused on later
 | `src/models/` | SQLAlchemy storage models |
 | `alembic/` | Schema migrations and RLS policies |
 | `scripts/` | Operators, sample data, workers, and evaluation runners |
+| `data/gold-vault/` | Synthetic M8 evaluation corpus |
 | `tests/` | Unit, API, database, and concurrency coverage |
 
 ## Repository safety

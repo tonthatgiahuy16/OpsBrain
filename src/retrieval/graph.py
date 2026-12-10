@@ -28,7 +28,15 @@ async def bounded_expand(
     """
     if max_depth < 1 or max_documents < 1 or not relationship_types:
         return []
-    frontier = [(doc, tuple()) for doc in sorted(seed_document_pks & allowed_document_pks, key=str)]
+    seed_rows = await session.scalars(
+        select(Document.id)
+        .where(
+            Document.organization_id == organization_id,
+            Document.id.in_(seed_document_pks & allowed_document_pks),
+        )
+        .order_by(Document.document_id)
+    )
+    frontier = [(doc, tuple()) for doc in seed_rows]
     visited = {doc for doc, _ in frontier}
     reported = set()
     results: list[GraphPath] = []
@@ -58,7 +66,12 @@ async def bounded_expand(
                 (DocumentVersion.effective_until.is_(None) | (DocumentVersion.effective_until > func.now())),
                 Organization.status == "active",
             )
-            .order_by(DocumentRelationship.relationship_type, DocumentRelationship.target_document_pk)
+            .order_by(
+                DocumentRelationship.relationship_type,
+                Document.document_id,
+                DocumentRelationship.source_field,
+                DocumentRelationship.reference_index,
+            )
         )).all()
         for relation, target, _, _ in rows:
             if target.id in reported:

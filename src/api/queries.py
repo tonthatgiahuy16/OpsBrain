@@ -34,7 +34,11 @@ from src.models.storage import (
 )
 from src.retrieval.vector_search import EmbeddingProfile, active_embedding_profiles, vector_top_k
 from src.retrieval.full_text_search import full_text_top_k
-from src.retrieval.hybrid import HybridSearchHit, reciprocal_rank_fusion
+from src.retrieval.hybrid import (
+    HybridSearchHit,
+    reciprocal_rank_fusion,
+    select_graph_expansion_hits,
+)
 from src.retrieval.graph import bounded_expand
 
 
@@ -453,9 +457,12 @@ async def execute_query(
             0,
             request.effective_top_k - ((request.effective_top_k + 1) // 2),
         )
-        graph_limit = min(len(graph_hits), max_graph_slots)
-        seed_limit = request.effective_top_k - graph_limit
-        hits = seed_candidates[:seed_limit] + graph_hits[:graph_limit]
+        hits = select_graph_expansion_hits(
+            seed_candidates=seed_candidates,
+            graph_hits=graph_hits,
+            top_k=request.effective_top_k,
+            max_graph_slots=max_graph_slots,
+        )
     if active_document_pk is not None:
         # Apply a bounded priority boost to the active document only after ACL
         # and minimum-score gates, keeping reported vector scores unmutated.

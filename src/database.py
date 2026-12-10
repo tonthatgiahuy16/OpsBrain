@@ -93,8 +93,7 @@ async def check_database_readiness() -> Dict[str, Any]:
                 logger.warning(readiness["error"])
 
     except Exception as exc:
-        error_msg = f"Database readiness check failed: {exc}"
-        readiness["error"] = str(exc)
-        logger.error(error_msg, exc_info=True)
+        readiness["error"] = "database_unavailable"
+        logger.error("Database readiness check failed (%s)", type(exc).__name__)
 
     return readiness

@@ -353,7 +353,9 @@ async def test_approved_but_pre_acl_ineligible_review_does_not_enqueue(
 ):
     async with migration_database_engine.connect() as connection:
         transaction = await connection.begin()
-        session = AsyncSession(bind=connection, expire_on_commit=False)
+        session = AsyncSession(
+            bind=connection, expire_on_commit=False, autoflush=False,
+        )
         try:
             organization_id, _, reviewer_id, ingested, _ = await _seed(session)
             reviewed = await session.get(DocumentVersion, ingested.document_version_id)

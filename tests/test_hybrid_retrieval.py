@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 
 from src.retrieval.full_text_search import FullTextSearchHit
-from src.retrieval.hybrid import RRF_K, reciprocal_rank_fusion
+from src.retrieval.hybrid import HybridSearchHit, RRF_K, reciprocal_rank_fusion
 from src.retrieval.vector_search import VectorSearchHit
 from src.api.queries import _resolve_strategy
 
@@ -55,3 +55,35 @@ def test_graph_strategy_is_preserved_for_configuration_gate():
         full_text_configuration="english",
         relationship_extractor_version="frontmatter-v1",
     ) == "hybrid_graph"
+
+
+def test_graph_slots_add_only_documents_absent_from_the_original_seed_list():
+    from src.retrieval.hybrid import select_graph_expansion_hits
+
+    documents = [uuid4() for _ in range(6)]
+    version_id, set_id = uuid4(), uuid4()
+    seeds = [
+        HybridSearchHit(uuid4(), document_id, version_id, set_id, 0.8, None, 0.02)
+        for document_id in documents[:5]
+    ]
+    graph_hits = [
+        HybridSearchHit(uuid4(), document_id, version_id, set_id, None, None, 0.0)
+        for document_id in (documents[4], documents[5])
+    ]
+
+    selected = select_graph_expansion_hits(
+        seed_candidates=seeds, graph_hits=graph_hits, top_k=5, max_graph_slots=2,
+    )
+
+    assert [hit.document_pk for hit in selected] == [
+        *documents[:4], documents[5],
+    ]
+    assert [hit.chunk_id for hit in selected[:4]] == [
+        hit.chunk_id for hit in seeds[:4]
+    ]
+    assert select_graph_expansion_hits(
+        seed_candidates=seeds,
+        graph_hits=graph_hits[:1],
+        top_k=5,
+        max_graph_slots=2,
+    ) == seeds
