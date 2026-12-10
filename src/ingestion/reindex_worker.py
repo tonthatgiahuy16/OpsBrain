@@ -1070,9 +1070,20 @@ async def process_next_relationship_reindex_item(
         await session.rollback(); return claim.item_id
     except Exception as error:
         await session.rollback()
-        retryable, code = _classify_reindex_error(error)
-        item_id = await _record_failure(session, claim, retryable=retryable, code=f"{stage}_{code}", now=_now())
-        await session.commit(); return item_id
+        try:
+            retryable, code = _classify_reindex_error(error)
+            item_id = await _record_failure(
+                session,
+                claim,
+                retryable=retryable,
+                code=f"{stage}_{code}",
+                now=_now(),
+            )
+            await session.commit()
+            return item_id
+        except Exception:
+            await session.rollback()
+            raise
 
 
 async def reclaim_expired_chunk_reindex_item(

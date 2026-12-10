@@ -22,6 +22,41 @@ from src.models.storage import (
 from tests.test_document_review_decisions import _seed
 
 
+@pytest.mark.asyncio
+async def test_relationship_reindex_rolls_back_when_record_failure_raises(
+    monkeypatch,
+) -> None:
+    from types import SimpleNamespace
+    from src.ingestion import reindex_worker
+
+    events: list[str] = []
+
+    class FakeSession:
+        async def rollback(self) -> None:
+            events.append("rollback")
+
+        async def commit(self) -> None:
+            events.append("commit")
+
+    async def fake_claim(_session):
+        return SimpleNamespace(item_id=uuid4(), attempt_id=uuid4())
+
+    async def fake_lock(_session, _claim, _now):
+        raise RuntimeError("lock failed")
+
+    async def fake_record_failure(*_args, **_kwargs):
+        raise RuntimeError("record failure crashed")
+
+    monkeypatch.setattr(reindex_worker, "claim_next_relationship_reindex_item", fake_claim)
+    monkeypatch.setattr(reindex_worker, "_lock_claim", fake_lock)
+    monkeypatch.setattr(reindex_worker, "_record_failure", fake_record_failure)
+
+    with pytest.raises(RuntimeError, match="record failure crashed"):
+        await reindex_worker.process_next_relationship_reindex_item(FakeSession())
+
+    assert events == ["rollback", "rollback"]
+
+
 async def _enqueue_approval(session):
     organization_id, _, reviewer_id, ingested, configuration = await _seed(session)
     from src.ingestion.chunking import CHUNKING_VERSION

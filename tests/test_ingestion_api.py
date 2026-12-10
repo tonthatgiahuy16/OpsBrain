@@ -508,3 +508,98 @@ async def test_get_ingestion_enforces_org_scope_capability_and_acl_after_worker(
             app.dependency_overrides.clear()
             await session.close()
             await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_post_ingestion_resolves_required_reference_to_stored_service_via_worker(
+    migration_database_engine,
+):
+    from src.ingestion.frontmatter import validate_markdown_document
+    from src.ingestion.lifecycle import ingest_validated_document
+
+    incident_markdown = """---
+schema_version: 1
+document_id: stored-ref-http-incident
+document_type: incident
+title: Incident Referencing Stored Service
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - payment-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Incident Summary
+"""
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals = await _seed_ingestion_context(session)
+            ingester = principals["ingester"]
+            await ingest_validated_document(
+                session,
+                organization_id=ingester.organization_id,
+                actor_principal_id=ingester.id,
+                document=validate_markdown_document(
+                    PAYMENT_SERVICE_DOCUMENT.read_text(encoding="utf-8"),
+                    source_uri="obsidian://vault/payment-service.md",
+                ),
+            )
+            await session.commit()
+
+            _configure_endpoint(session, principal=ingester)
+            created = await _post_ingestion(
+                payload={
+                    "documents": [
+                        {
+                            "source_uri": "obsidian://vault/stored-ref-http-incident.md",
+                            "markdown_content": incident_markdown,
+                        }
+                    ]
+                },
+                idempotency_key=f"http-stored-ref-{uuid4()}",
+            )
+            assert created.status_code == 202
+            created_body = created.json()
+            assert created_body["status"] == "queued"
+            job_id = created_body["job_id"]
+
+            processed_job_id = await process_next_ingestion_job(
+                _session_factory_on(connection)
+            )
+            assert str(processed_job_id) == job_id
+
+            async with _session_factory_on(connection)() as read_session:
+                _configure_endpoint(read_session, principal=ingester)
+                status_resp = await _get_ingestion(job_id)
+                assert status_resp.status_code == 200
+                status_body = status_resp.json()
+                assert status_body["status"] == "completed"
+                assert status_body["summary"] == {
+                    "submitted": 1,
+                    "succeeded": 1,
+                    "failed": 0,
+                    "warnings": 0,
+                }
+                assert len(status_body["documents"]) == 1
+                doc_entry = status_body["documents"][0]
+                assert doc_entry["document_id"] == "stored-ref-http-incident"
+                assert doc_entry["processing_status"] == "succeeded"
+                assert doc_entry["outcome"] == "created"
+                assert doc_entry["version"] == 1
+                assert doc_entry["errors"] == []
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
