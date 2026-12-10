@@ -1018,6 +1018,7 @@ async def process_next_relationship_reindex_item(
         if configuration is None or configuration.status != "active" or not configuration.relationship_extractor_version:
             await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="configuration_not_applicable", derived_set=None, now=now)
             await session.commit(); return item.id
+        extractor_version = configuration.relationship_extractor_version
         source_set = await session.scalar(select(DerivedSet).where(
             DerivedSet.organization_id == claim.organization_id,
             DerivedSet.document_version_id == claim.source_document_version_id,
@@ -1028,14 +1029,39 @@ async def process_next_relationship_reindex_item(
             await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="relationships_source_not_available", derived_set=None, now=now)
             await session.commit(); return item.id
         stage = "relationships_persist"
+        build_savepoint = await session.begin_nested()
         await persist_document_relationships(session, organization_id=claim.organization_id, derived_set_id=source_set.id)
         final_now = _now()
         item, job, attempt = await _lock_claim(session, claim, final_now)
         document = await session.scalar(select(Document).where(
             Document.organization_id == claim.organization_id, Document.id == claim.document_pk,
-        ).with_for_update())
+        ).with_for_update().execution_options(populate_existing=True))
+        version = await session.scalar(select(DocumentVersion).where(
+            DocumentVersion.organization_id == claim.organization_id,
+            DocumentVersion.document_pk == claim.document_pk,
+            DocumentVersion.id == claim.source_document_version_id,
+        ).execution_options(populate_existing=True))
+        organization = await session.scalar(select(Organization).where(
+            Organization.id == claim.organization_id,
+        ).execution_options(populate_existing=True))
+        current_configuration = await session.scalar(select(DerivedConfiguration).where(
+            DerivedConfiguration.organization_id == claim.organization_id,
+            DerivedConfiguration.id == claim.configuration_id,
+        ).execution_options(populate_existing=True))
         if document is None or document.current_version_id != claim.source_document_version_id:
-            await session.rollback(); return claim.item_id
+            await build_savepoint.rollback()
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="source_version_changed", derived_set=None, now=final_now)
+            await session.commit(); return item.id
+        if not is_pre_acl_retrieval_eligible(organization, document, version, final_now):
+            await build_savepoint.rollback()
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="document_not_eligible", derived_set=None, now=final_now)
+            await session.commit(); return item.id
+        if (current_configuration is None or current_configuration.status != "active"
+                or current_configuration.relationship_extractor_version != extractor_version):
+            await build_savepoint.rollback()
+            await _succeed(session, item=item, job=job, attempt=attempt, outcome="skipped", code="configuration_not_applicable", derived_set=None, now=final_now)
+            await session.commit(); return item.id
+        await build_savepoint.commit()
         if await _all_required_derived_components_present(session, organization_id=claim.organization_id, derived_set_id=source_set.id, configuration=configuration):
             source_set = await activate_derived_set(session, organization_id=claim.organization_id, derived_set_id=source_set.id)
         await _succeed(session, item=item, job=job, attempt=attempt, outcome="rebuilt", code=None, derived_set=source_set, now=final_now)

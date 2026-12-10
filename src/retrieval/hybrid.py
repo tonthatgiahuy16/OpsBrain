@@ -21,6 +21,23 @@ class HybridSearchHit:
     rrf_score: float
 
 
+def select_graph_expansion_hits(
+    *,
+    seed_candidates: list[HybridSearchHit],
+    graph_hits: list[HybridSearchHit],
+    top_k: int,
+    max_graph_slots: int,
+) -> list[HybridSearchHit]:
+    """Reserve graph slots only for documents absent from the original seeds."""
+    seeds = seed_candidates[:top_k]
+    seed_documents = {hit.document_pk for hit in seeds}
+    novel_graph_hits = [
+        hit for hit in graph_hits if hit.document_pk not in seed_documents
+    ]
+    graph_limit = min(len(novel_graph_hits), max_graph_slots, top_k)
+    return seeds[:top_k - graph_limit] + novel_graph_hits[:graph_limit]
+
+
 def reciprocal_rank_fusion(
     *,
     vector_hits: list[VectorSearchHit],

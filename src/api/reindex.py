@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.errors import resolve_request_id
@@ -175,6 +175,13 @@ async def create_reindex_job(
         targets=request.targets,
         reason=request.reason,
         configuration_id=request.configuration_id,
+    )
+
+    # Serialize requests with the same idempotency key before checking for a
+    # committed job; otherwise both callers may observe no existing row.
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"reindex:{principal.organization_id}:{principal.id}:{key_hash}"},
     )
 
     existing = await session.scalar(

@@ -366,6 +366,7 @@ async def submit_review_decision(
             reviewer_principal_id=reviewer_principal_id, decided_at=now,
         )
         session.add(decision_row)
+        await session.flush()
         reindex_job = None
         if decision == "approve" and eligible:
             reindex_job = ReindexJob(

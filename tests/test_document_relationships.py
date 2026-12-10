@@ -394,6 +394,21 @@ async def test_bounded_expand_enforces_acl_temporal_and_budget_isolation(
             )
             assert [p.document_pk for p in depth2] == [payment_doc.id, fraud_doc.id]
 
+            # Seed order must follow stable document IDs, not UUIDs generated
+            # afresh by each corpus load.
+            ordered_seeds = await bounded_expand(
+                session,
+                organization_id=org_id,
+                seed_document_pks={checkout_doc.id, payment_doc.id},
+                allowed_document_pks={checkout_doc.id, payment_doc.id, fraud_doc.id},
+                max_depth=1,
+                max_documents=2,
+                relationship_types={"depends_on"},
+            )
+            assert [p.document_id for p in ordered_seeds] == [
+                payment_doc.document_id, fraud_doc.document_id,
+            ]
+
             # 3. Expired target is excluded even if allowed
             fraud_ver.effective_until = datetime.now(timezone.utc) - timedelta(minutes=1)
             await session.flush()
@@ -646,6 +661,74 @@ async def test_relationship_reindex_worker_and_activation_gate(
                 DocumentRelationship.source_document_pk == payment_doc.id,
             ))).all())
             assert len(active_sets) == 1
+        finally:
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_relationship_reindex_discards_edges_when_source_becomes_ineligible(
+    migration_database_engine, monkeypatch,
+) -> None:
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            org_id, actor_id, _, _, _ = await _seed_approved_doc(
+                session, source_path=FRAUD_SERVICE_DOC,
+            )
+            _, _, payment_doc, payment_ver, _ = await _seed_approved_doc(
+                session,
+                organization_id=org_id,
+                principal_id=actor_id,
+                source_path=PAYMENT_SERVICE_DOC,
+            )
+            config = _make_config(organization_id=org_id, actor_id=actor_id)
+            session.add(config)
+            await session.flush()
+            await build_chunk_derived_set(
+                session,
+                organization_id=org_id,
+                document_pk=payment_doc.id,
+                configuration_id=config.id,
+            )
+            _, item = await _enqueue_reindex_job(
+                session,
+                organization_id=org_id,
+                principal_id=actor_id,
+                document_pk=payment_doc.id,
+                version_id=payment_ver.id,
+                configuration_id=config.id,
+                targets=["relationships"],
+            )
+
+            from src.ingestion import reindex_worker
+
+            original_eligibility = reindex_worker.is_pre_acl_retrieval_eligible
+            checks = 0
+
+            def eligibility_after_build(*args):
+                nonlocal checks
+                checks += 1
+                return checks == 1 and original_eligibility(*args)
+
+            monkeypatch.setattr(
+                reindex_worker, "is_pre_acl_retrieval_eligible", eligibility_after_build,
+            )
+            assert await process_next_relationship_reindex_item(session) == item.id
+            assert checks >= 2
+            refreshed = await session.get(ReindexJobItem, item.id)
+            assert refreshed.processing_status == "succeeded"
+            assert refreshed.outcome == "skipped"
+            edges = (await session.scalars(select(DocumentRelationship).where(
+                DocumentRelationship.organization_id == org_id,
+                DocumentRelationship.source_document_pk == payment_doc.id,
+            ))).all()
+            assert edges == []
         finally:
             await session.close()
             await transaction.rollback()
