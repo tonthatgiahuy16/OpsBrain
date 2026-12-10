@@ -213,3 +213,112 @@ def test_partial_public_acl_case_allows_public_evidence_but_flags_relationship_l
     assert leaked["leakage_surfaces"] == ["evidence.relationship_path.from_document_id"]
     assert _metrics([leaked])["acl_leakage_cases"] == ["GQ-ACL-013"]
     assert _metrics([leaked])["failed_cases"] == ["GQ-ACL-013"]
+    assert _metrics([leaked])["retrieval_failed_cases"] == ["GQ-ACL-013"]
+
+
+def test_metrics_separate_retrieval_abstention_from_answerability_abstention() -> None:
+    answerable_ok = _evaluate_case(
+        {
+            "id": "GQ-ANS-OK",
+            "category": "fact",
+            "answerable": True,
+            "expected_document_ids": ["payment-service"],
+            "expected_sections": [],
+        },
+        {
+            "abstained": False,
+            "evidence": [{"citation_id": "cit_1", "document_id": "payment-service"}],
+        },
+    )
+    answerable_abstained = _evaluate_case(
+        {
+            "id": "GQ-ANS-MISS",
+            "category": "fact",
+            "answerable": True,
+            "expected_document_ids": ["payment-service"],
+            "expected_sections": [],
+        },
+        {"abstained": True, "evidence": []},
+    )
+    public_hits_unanswerable = _evaluate_case(
+        {
+            "id": "GQ-UNANS-PUBLIC",
+            "category": "unanswerable",
+            "answerable": False,
+            "expected_document_ids": [],
+            "forbidden_document_ids": ["restricted-pm"],
+        },
+        {
+            "abstained": False,
+            "evidence": [{"citation_id": "cit_1", "document_id": "payment-service"}],
+        },
+    )
+    retrieval_empty_expected_pass = _evaluate_case(
+        {
+            "id": "GQ-RET-EMPTY-OK",
+            "category": "unanswerable",
+            "answerable": False,
+            "retrieval_abstention_expected": True,
+            "expected_document_ids": [],
+        },
+        {"abstained": True, "evidence": []},
+    )
+    retrieval_empty_expected_fail = _evaluate_case(
+        {
+            "id": "GQ-RET-EMPTY-FAIL",
+            "category": "unanswerable",
+            "answerable": False,
+            "retrieval_abstention_expected": True,
+            "expected_document_ids": [],
+        },
+        {
+            "abstained": False,
+            "evidence": [{"citation_id": "cit_1", "document_id": "unrelated-doc"}],
+        },
+    )
+
+    assert public_hits_unanswerable["retrieval_abstention_correct"] is None
+    assert public_hits_unanswerable["answerability_abstention_correct"] is False
+    assert retrieval_empty_expected_pass["retrieval_abstention_correct"] is True
+    assert retrieval_empty_expected_fail["retrieval_abstention_correct"] is False
+
+    # Public-hit unanswerable case does not fail retrieval_failed_cases when ACL is clean,
+    # while explicit retrieval_abstention_expected failures and missed answerable hits do.
+    summary = _metrics([answerable_ok, public_hits_unanswerable, retrieval_empty_expected_pass])
+    assert summary["retrieval_abstention_case_count"] == 2
+    assert summary["retrieval_abstention_accuracy"] == 1.0
+    assert summary["answerability_abstention_case_count"] == 3
+    assert summary["answerability_abstention_accuracy"] == 2 / 3
+    assert summary["abstention_accuracy"] == 2 / 3
+    assert summary["retrieval_failed_cases"] == []
+    assert summary["failed_cases"] == ["GQ-UNANS-PUBLIC"]
+
+    failed_summary = _metrics([answerable_abstained, retrieval_empty_expected_fail])
+    assert failed_summary["retrieval_abstention_accuracy"] == 0.0
+    assert failed_summary["retrieval_failed_cases"] == ["GQ-ANS-MISS", "GQ-RET-EMPTY-FAIL"]
+
+
+def test_acl_v0_includes_negative_retrieval_abstention_cases() -> None:
+    import json
+
+    cases = _load_cases(Path("docs/evaluation/acl_sensitive_gold_questions_v0.jsonl"))
+    raw = json.loads(
+        Path("docs/evaluation/runs/acl_baseline_2026-11-26.json").read_text(encoding="utf-8")
+    )
+    negative_retrieval = [
+        case for case in cases if case.get("retrieval_abstention_expected") is True
+    ]
+    assert {case["id"] for case in negative_retrieval} == {"GQ-ACL-003", "GQ-ACL-005"}
+
+    results = [
+        _evaluate_case(case, recorded["response"])
+        for case, recorded in zip(cases, raw["cases"], strict=True)
+    ]
+    summary = _metrics(results, top_k=5)
+    assert summary["retrieval_abstention_case_count"] == 4
+    assert summary["retrieval_abstention_negative_case_count"] == 2
+    assert summary["retrieval_abstention_accuracy"] == 1.0
+    assert summary["answerability_abstention_case_count"] == 5
+    assert summary["answerability_abstention_accuracy"] == 0.8
+    assert summary["retrieval_failed_cases"] == []
+    assert summary["failed_cases"] == ["GQ-ACL-002"]

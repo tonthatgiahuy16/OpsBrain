@@ -35,8 +35,8 @@ from src.models.storage import (
 from src.retrieval.vector_search import EmbeddingProfile, active_embedding_profiles, vector_top_k
 from src.retrieval.full_text_search import full_text_top_k
 from src.retrieval.hybrid import (
-    HybridSearchHit,
     reciprocal_rank_fusion,
+    score_graph_expansion_chunks,
     select_graph_expansion_hits,
 )
 from src.retrieval.graph import bounded_expand
@@ -290,8 +290,6 @@ async def execute_query(
             details={"required_capability": QUERY_CAPABILITY},
         )
         raise HTTPException(status.HTTP_403_FORBIDDEN, "query_forbidden")
-    if request.response_mode == "answer":
-        raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "generation_not_implemented")
     started = perf_counter()
     configuration = await _active_configuration(session, principal.organization_id)
     strategy_used = _resolve_strategy(
@@ -371,9 +369,10 @@ async def execute_query(
             request=request, configuration=configuration, started=started,
             strategy_used=strategy_used,
         )
+    min_vector_score = get_settings().QUERY_MIN_VECTOR_SCORE
     hits = [
         hit for hit in hits
-        if hit.score >= get_settings().QUERY_MIN_VECTOR_SCORE
+        if hit.score >= min_vector_score
     ]
     if not hits and strategy_used == "vector":
         return await _abstain(
@@ -409,9 +408,10 @@ async def execute_query(
             request=request, configuration=configuration, started=started,
             strategy_used=strategy_used, reason="insufficient_evidence",
         )
+    vector_hits = hits
     if strategy_used in ("hybrid", "hybrid_graph"):
         hits = reciprocal_rank_fusion(
-            vector_hits=hits,
+            vector_hits=vector_hits,
             full_text_hits=full_text_hits,
             top_k=candidate_k,
         )
@@ -419,10 +419,11 @@ async def execute_query(
     if strategy_used == "hybrid_graph":
         payload = configuration.configuration_payload
         seed_candidates = hits[: request.effective_top_k]
+        seed_document_pks = {hit.document_pk for hit in seed_candidates}
         paths = await bounded_expand(
             session,
             organization_id=principal.organization_id,
-            seed_document_pks={hit.document_pk for hit in seed_candidates},
+            seed_document_pks=seed_document_pks,
             allowed_document_pks=allowed_document_pks,
             max_depth=min(int(payload.get("graph_max_depth", 2)), 3),
             max_documents=min(int(payload.get("graph_max_documents", 5)), 10),
@@ -431,28 +432,21 @@ async def execute_query(
             ])),
         )
         graph_paths = {path.document_pk: path.hops for path in paths}
-        graph_hits: list[HybridSearchHit] = []
-        for path in paths:
-            row = (await session.execute(
-                select(Chunk.id, DerivedSet.document_version_id, DerivedSet.id)
-                .join(DerivedSet, DerivedSet.id == Chunk.derived_set_id)
-                .join(Document, Document.id == Chunk.document_pk)
-                .where(
-                    Chunk.organization_id == principal.organization_id,
-                    Chunk.document_pk == path.document_pk,
-                    DerivedSet.organization_id == principal.organization_id,
-                    DerivedSet.is_active.is_(True),
-                    Document.organization_id == principal.organization_id,
-                    Document.record_state == "active",
-                    Document.current_version_id == DerivedSet.document_version_id,
-                ).order_by(Chunk.chunk_index, Chunk.id).limit(1)
-            )).one_or_none()
-            if row is not None:
-                graph_hits.append(HybridSearchHit(
-                    chunk_id=row[0], document_pk=path.document_pk,
-                    document_version_id=row[1], derived_set_id=row[2],
-                    vector_score=None, full_text_score=None, rrf_score=0.0,
-                ))
+        graph_hits = await score_graph_expansion_chunks(
+            session,
+            organization_id=principal.organization_id,
+            allowed_document_pks=allowed_document_pks,
+            seed_document_pks=seed_document_pks,
+            paths=paths,
+            question=request.question,
+            query_embedding=query_embedding,
+            embedding_model=configuration.embedding_model,
+            embedding_model_revision=configuration.embedding_model_revision,
+            full_text_configuration=configuration.full_text_configuration,
+            min_vector_score=min_vector_score,
+            vector_hits=vector_hits,
+            full_text_hits=full_text_hits,
+        )
         max_graph_slots = max(
             0,
             request.effective_top_k - ((request.effective_top_k + 1) // 2),
@@ -574,6 +568,12 @@ async def execute_query(
             session, principal=principal, request_id=request_id,
             request=request, configuration=configuration, started=started,
             strategy_used=strategy_used,
+        )
+    if request.response_mode == "answer":
+        # Retrieval and ACL gates passed; sufficiency gate and synthesis await generator slice.
+        raise HTTPException(
+            status.HTTP_501_NOT_IMPLEMENTED,
+            "generation_not_implemented",
         )
     latency = _latency_payload(started)
     await _record_query_audit(

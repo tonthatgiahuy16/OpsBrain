@@ -154,6 +154,15 @@ async def test_query_auth_rejects_missing_invalid_and_disabled_local_token(
                 yield session
 
             principal_id = seeded["configuration"].created_by_principal_id
+
+            class FakeEmbeddingClient:
+                async def embed_texts(self, inputs):
+                    return [[1.0] + [0.0] * 383 for _ in inputs]
+
+            async def fake_client(_configuration):
+                return FakeEmbeddingClient()
+
+            monkeypatch.setattr(queries, "get_embedding_client", fake_client)
             monkeypatch.setattr(
                 queries,
                 "get_settings",
@@ -603,6 +612,263 @@ async def test_hybrid_query_fts_fallback_acl_and_vector_only_auto(
             )
             assert len(audits) == 3
             assert all(str(denied["document_pk"]) not in str(a.details) for a in audits)
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_answer_mode_passes_retrieval_gate_before_501(
+    migration_database_engine, monkeypatch,
+):
+    from sqlalchemy import select
+    from src.models.storage import AuditEvent
+
+    class OrthogonalEmbeddingClient:
+        async def embed_texts(self, inputs):
+            return [[0.0, 1.0] + [0.0] * 382 for _ in inputs]
+
+    class MatchingEmbeddingClient:
+        async def embed_texts(self, inputs):
+            return [[1.0] + [0.0] * 383 for _ in inputs]
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            seeded = await _seed_embedded_document(session)
+            org_id = seeded["organization_id"]
+            principal_id = seeded["configuration"].created_by_principal_id
+            await grant_capability(
+                session,
+                organization_id=org_id,
+                principal_id=principal_id,
+                capability="query:execute",
+            )
+
+            async def fake_db():
+                yield session
+
+            async def fake_principal():
+                return AuthenticatedPrincipal(id=principal_id, organization_id=org_id)
+
+            async def fake_ortho_client(_configuration):
+                return OrthogonalEmbeddingClient()
+
+            async def fake_match_client(_configuration):
+                return MatchingEmbeddingClient()
+
+            app.dependency_overrides[get_db] = fake_db
+            app.dependency_overrides[get_authenticated_principal] = fake_principal
+            transport = ASGITransport(app=app)
+
+            # 1. Below minimum vector score -> answer mode abstains before generator boundary.
+            monkeypatch.setattr(queries, "get_embedding_client", fake_ortho_client)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                below_threshold = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "Unrelated question",
+                        "response_mode": "answer",
+                        "strategy": "vector",
+                    },
+                )
+            assert below_threshold.status_code == 200
+            below_body = below_threshold.json()
+            assert below_body["status"] == "abstained"
+            assert below_body["response_mode"] == "answer"
+            assert below_body["abstained"] is True
+            assert below_body["abstention_reason"] == "insufficient_evidence"
+            assert below_body["answer"] is None
+            assert below_body["evidence"] == []
+
+            # 2. Eligible evidence passes retrieval gate (no sufficiency gate yet) -> 501 generation_not_implemented.
+            monkeypatch.setattr(queries, "get_embedding_client", fake_match_client)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                passed_retrieval_gate = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "What does Fraud Service do?",
+                        "response_mode": "answer",
+                        "strategy": "vector",
+                    },
+                )
+            assert passed_retrieval_gate.status_code == 501
+            assert (
+                passed_retrieval_gate.json()["error"]["code"]
+                == "generation_not_implemented"
+            )
+
+            # 3. Zero active profiles/documents -> abstains 200 no_eligible_evidence without calling Ollama.
+            seeded["derived_set"].is_active = False
+            await session.flush()
+
+            async def fail_if_called(_configuration):
+                raise AssertionError("embedding/generator must not be called when no profiles exist")
+
+            monkeypatch.setattr(queries, "get_embedding_client", fail_if_called)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                no_profiles = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "What does Fraud Service do?",
+                        "response_mode": "answer",
+                    },
+                )
+            assert no_profiles.status_code == 200
+            no_profiles_body = no_profiles.json()
+            assert no_profiles_body["status"] == "abstained"
+            assert no_profiles_body["response_mode"] == "answer"
+            assert no_profiles_body["abstained"] is True
+            assert no_profiles_body["abstention_reason"] == "no_eligible_evidence"
+            assert no_profiles_body["evidence"] == []
+
+            audits = list(
+                (
+                    await session.scalars(
+                        select(AuditEvent)
+                        .where(AuditEvent.organization_id == org_id)
+                        .order_by(AuditEvent.occurred_at.asc())
+                    )
+                ).all()
+            )
+            query_events = [a for a in audits if a.event_type.startswith("query.")]
+            assert [a.event_type for a in query_events] == ["query.abstained", "query.abstained"]
+            assert [a.reason_code for a in query_events] == [
+                "insufficient_evidence",
+                "no_eligible_evidence",
+            ]
+            assert all(a.details["response_mode"] == "answer" for a in query_events)
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_hybrid_query_places_fts_only_hit_into_top_5_when_vector_returns_20_candidates(
+    migration_database_engine, monkeypatch, tmp_path,
+):
+    """Option A: an exact lexical FTS-only hit must reach top-5 despite 20 vector hits."""
+    from tests.test_full_text_search import _write_test_doc
+
+    class MatchingEmbeddingClient:
+        async def embed_texts(self, inputs):
+            return [[1.0] + [0.0] * 383 for _ in inputs]
+
+    filler_paths = [
+        _write_test_doc(
+            tmp_path,
+            document_id=f"vector-filler-{idx:02d}",
+            title=f"Vector Filler {idx:02d}",
+            body=f"General checkout telemetry guide #{idx:02d} without target flag.",
+        )
+        for idx in range(20)
+    ]
+    lexical_path = _write_test_doc(
+        tmp_path,
+        document_id="lexical-rescue-target",
+        title="Lexical Rescue Target",
+        body="Worker backoff is controlled by EXACT_LEXICAL_TOKEN_42 during lock waits.",
+    )
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            first_filler = await _seed_embedded_document(
+                session,
+                source_document=filler_paths[0],
+                vector_for_chunk=lambda _c: [1.0] + [0.0] * 383,
+                full_text_configuration="english",
+            )
+            org_id = first_filler["organization_id"]
+            principal_id = first_filler["configuration"].created_by_principal_id
+            for idx, path in enumerate(filler_paths[1:], start=1):
+                await _seed_embedded_document(
+                    session,
+                    organization_id=org_id,
+                    source_document=path,
+                    vector_for_chunk=lambda _c, i=idx: [1.0 - i * 0.005] + [0.0] * 383,
+                    full_text_configuration="english",
+                )
+            await _seed_embedded_document(
+                session,
+                organization_id=org_id,
+                source_document=lexical_path,
+                vector_for_chunk=lambda _c: [0.0, 1.0] + [0.0] * 382,
+                full_text_configuration="english",
+            )
+            await grant_capability(
+                session,
+                organization_id=org_id,
+                principal_id=principal_id,
+                capability="query:execute",
+            )
+
+            async def fake_db():
+                yield session
+
+            async def fake_principal():
+                return AuthenticatedPrincipal(id=principal_id, organization_id=org_id)
+
+            async def fake_embed_client(_configuration):
+                return MatchingEmbeddingClient()
+
+            async def fake_active_cfg(_session, _org_id):
+                return first_filler["configuration"]
+
+            app.dependency_overrides[get_db] = fake_db
+            app.dependency_overrides[get_authenticated_principal] = fake_principal
+            monkeypatch.setattr(queries, "get_embedding_client", fake_embed_client)
+            monkeypatch.setattr(queries, "_active_configuration", fake_active_cfg)
+
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                vector_resp = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "Where is EXACT_LEXICAL_TOKEN_42 documented?",
+                        "strategy": "vector",
+                        "top_k": 5,
+                    },
+                )
+                hybrid_resp = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "Where is EXACT_LEXICAL_TOKEN_42 documented?",
+                        "strategy": "hybrid",
+                        "top_k": 5,
+                    },
+                )
+
+            assert vector_resp.status_code == 200
+            vector_body = vector_resp.json()
+            assert vector_body["abstained"] is False
+            assert len(vector_body["evidence"]) == 5
+            assert all(
+                item["document_id"] != "lexical-rescue-target"
+                for item in vector_body["evidence"]
+            )
+
+            assert hybrid_resp.status_code == 200
+            hybrid_body = hybrid_resp.json()
+            assert hybrid_body["abstained"] is False
+            assert len(hybrid_body["evidence"]) == 5
+            rescued = [
+                item for item in hybrid_body["evidence"]
+                if item["document_id"] == "lexical-rescue-target"
+            ]
+            assert len(rescued) == 1
+            assert rescued[0]["scores"]["vector"] is None
+            assert rescued[0]["scores"]["full_text"] > 0
+            assert rescued[0]["scores"]["rrf"] > 0
         finally:
             app.dependency_overrides.clear()
             await session.close()

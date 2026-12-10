@@ -1,0 +1,1922 @@
+{
+  "run_at": "2026-12-10T16:03:49.243037+00:00",
+  "dataset": "docs\\evaluation\\m6_option_a_eval_v2.jsonl",
+  "organization_key": "gold-eval-org",
+  "embedding_model": "nomic-embed-text",
+  "embedding_model_revision": null,
+  "top_k": 5,
+  "candidate_k": 20,
+  "read_only_transaction": true,
+  "strategies": {
+    "f3": {
+      "cases": [
+        {
+          "id": "OPT2-001",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "auth-gateway-jwt-error-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "auth-gateway-jwt-error-alert"
+          ],
+          "expected_sections": [
+            "auth-gateway-jwt-error-alert#Trigger condition"
+          ],
+          "retrieved_expected_sections": [
+            "auth-gateway-jwt-error-alert#Trigger condition"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "68781029-9552-4a2c-885e-35df91f1c659",
+              "document_id": "auth-gateway-jwt-error-alert",
+              "section": "auth-gateway-jwt-error-alert#Trigger condition",
+              "vector_score": 0.8089151877882155,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.019598570828079025
+            },
+            {
+              "chunk_id": "4596ff6c-3b8f-4fb9-93c0-5581001b256a",
+              "document_id": "auth-gateway",
+              "section": "auth-gateway#Key operational SLIs",
+              "vector_score": 0.7368903662101245,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.01925139425139425
+            },
+            {
+              "chunk_id": "af2ff6f4-f817-40e5-accc-10e43bb3a784",
+              "document_id": "auth-gateway-jwt-expiry-2026-10-14",
+              "section": "auth-gateway-jwt-expiry-2026-10-14#Timeline",
+              "vector_score": 0.727874685507247,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.019230769230769232
+            },
+            {
+              "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Summary",
+              "vector_score": 0.7061427551933444,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.017826086956521738
+            },
+            {
+              "chunk_id": "5e33917e-3d79-4ad4-9afa-fc31e51af7ff",
+              "document_id": "auth-gateway-redis-miss-2026-11-04",
+              "section": "auth-gateway-redis-miss-2026-11-04#Timeline",
+              "vector_score": 0.684572982311897,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.01725625539257981
+            }
+          ]
+        },
+        {
+          "id": "OPT2-002",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "fraud-scoring-engine-redis-miss-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "fraud-scoring-engine-redis-miss-alert"
+          ],
+          "expected_sections": [
+            "fraud-scoring-engine-redis-miss-alert#Alert condition"
+          ],
+          "retrieved_expected_sections": [
+            "fraud-scoring-engine-redis-miss-alert#Alert condition"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "9c52ce89-2bb6-4616-a52a-17e099eda52f",
+              "document_id": "fraud-scoring-engine-redis-miss-alert",
+              "section": "fraud-scoring-engine-redis-miss-alert#Alert condition",
+              "vector_score": 0.8722180217527173,
+              "full_text_score": 0.375,
+              "rrf_score": 0.02042570068746695
+            },
+            {
+              "chunk_id": "c4f7ed7f-780b-4274-9a27-ab274bee441c",
+              "document_id": "fraud-scoring-engine-redis-miss-alert",
+              "section": "fraud-scoring-engine-redis-miss-alert#Summary",
+              "vector_score": 0.8124223686894688,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.01970046082949309
+            },
+            {
+              "chunk_id": "4b927a74-73d8-4fd1-a980-4ae02d99088b",
+              "document_id": "fraud-scoring-engine-stampede-runbook",
+              "section": "fraud-scoring-engine-stampede-runbook#Preconditions",
+              "vector_score": 0.8030432462694315,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.019297673407262447
+            },
+            {
+              "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151",
+              "document_id": "fraud-scoring-engine-504-alert",
+              "section": "fraud-scoring-engine-504-alert#Triage guidance",
+              "vector_score": 0.7854864874668195,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.01914612676056338
+            },
+            {
+              "chunk_id": "2e347d8c-b8b1-4889-8975-66f10badc36c",
+              "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+              "section": "fraud-scoring-engine-redis-stampede-2026-11-03#Timeline",
+              "vector_score": 0.7690918858484148,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.018893627102582328
+            }
+          ]
+        },
+        {
+          "id": "OPT2-003",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "order-api-pool-saturation-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-pool-saturation-alert"
+          ],
+          "expected_sections": [
+            "order-api-pool-saturation-alert#Alert expression and thresholds"
+          ],
+          "retrieved_expected_sections": [
+            "order-api-pool-saturation-alert#Alert expression and thresholds"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Alert expression and thresholds",
+              "vector_score": 0.8121542688563005,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.020239596469104667
+            },
+            {
+              "chunk_id": "0740616b-8427-4679-ae17-1e2c9b389b4e",
+              "document_id": "payment-service-connection-pool-saturation-alert",
+              "section": "payment-service-connection-pool-saturation-alert#Trigger condition",
+              "vector_score": 0.7888472911372566,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.02022739291380222
+            },
+            {
+              "chunk_id": "dbe0cef1-6f09-424d-92c2-4b1f486d6825",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Summary",
+              "vector_score": 0.7813821593025333,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.0191624895572264
+            },
+            {
+              "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Timeline",
+              "vector_score": 0.7436050673385228,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.018893627102582328
+            },
+            {
+              "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405",
+              "document_id": "order-api-pool-504-2026-10-25",
+              "section": "order-api-pool-504-2026-10-25#Timeline",
+              "vector_score": 0.754548871247176,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.018882858435097242
+            }
+          ]
+        },
+        {
+          "id": "OPT2-004",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "warehouse-etl-sync-retry-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "warehouse-etl-sync-retry-alert"
+          ],
+          "expected_sections": [
+            "warehouse-etl-sync-retry-alert#Trigger Condition"
+          ],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "d202b149-0ab3-4045-a15d-1cc00c1d92cd",
+              "document_id": "warehouse-etl-sync-retry-alert",
+              "section": "warehouse-etl-sync-retry-alert#Summary",
+              "vector_score": 0.8346044421196933,
+              "full_text_score": 0.5,
+              "rrf_score": 0.02036169659120479
+            },
+            {
+              "chunk_id": "f25a1065-5141-4d26-ba7b-6e1cd91d4262",
+              "document_id": "warehouse-etl-sync-retry-storm-2026-11-18",
+              "section": "warehouse-etl-sync-retry-storm-2026-11-18#Timeline",
+              "vector_score": 0.7744625076332317,
+              "full_text_score": 0.5652173757553101,
+              "rrf_score": 0.019971376528753578
+            },
+            {
+              "chunk_id": "0ddc10ef-ecc8-41a3-822b-554f88c332ea",
+              "document_id": "warehouse-etl-sync-retry-alert",
+              "section": "warehouse-etl-sync-retry-alert#Triage Steps",
+              "vector_score": 0.7747757724818339,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.019916911045943304
+            },
+            {
+              "chunk_id": "9152e6ce-7209-4e4d-bc14-a620c1f9c1a8",
+              "document_id": "warehouse-etl-sync-v1-9-0-2026-11-18",
+              "section": "warehouse-etl-sync-v1-9-0-2026-11-18#Changes Included",
+              "vector_score": 0.7574831635471617,
+              "full_text_score": 0.4444444477558136,
+              "rrf_score": 0.019290865384615385
+            },
+            {
+              "chunk_id": "f1658a58-169e-4497-9000-13efef8882fa",
+              "document_id": "warehouse-etl-sync-retry-pm-2026-11-19",
+              "section": "warehouse-etl-sync-retry-pm-2026-11-19#Detection and Response",
+              "vector_score": 0.762288167340335,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.019196428571428573
+            }
+          ]
+        },
+        {
+          "id": "OPT2-005",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "warehouse-etl-sync"
+          ],
+          "retrieved_expected_document_ids": [
+            "warehouse-etl-sync"
+          ],
+          "expected_sections": [
+            "warehouse-etl-sync#Architecture and Dependencies"
+          ],
+          "retrieved_expected_sections": [
+            "warehouse-etl-sync#Architecture and Dependencies"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "876faedc-8ef8-470a-9945-539cee2cd30e",
+              "document_id": "warehouse-etl-sync",
+              "section": "warehouse-etl-sync#Summary",
+              "vector_score": 0.7233018202404583,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.020491803278688527
+            },
+            {
+              "chunk_id": "258b715b-288d-4686-9e07-8f62e1a3a4c9",
+              "document_id": "warehouse-etl-sync",
+              "section": "warehouse-etl-sync#Architecture and Dependencies",
+              "vector_score": 0.6441559690934422,
+              "full_text_score": 0.375,
+              "rrf_score": 0.020161290322580645
+            },
+            {
+              "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+              "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+              "section": "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+              "vector_score": 0.6346115819531871,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.0191624895572264
+            },
+            {
+              "chunk_id": "1f3cd2f3-f680-4205-a8ef-d5879a04f0c9",
+              "document_id": "warehouse-etl-sync-oom-alert",
+              "section": "warehouse-etl-sync-oom-alert#Triage Steps",
+              "vector_score": 0.6283535633054473,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.01900337837837838
+            },
+            {
+              "chunk_id": "fcb933db-a4e6-46b6-9071-bf06e6e7a11b",
+              "document_id": "billing-reconciler",
+              "section": "billing-reconciler#Architecture and dependencies",
+              "vector_score": 0.619552591243068,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.01867264191207853
+            }
+          ]
+        },
+        {
+          "id": "OPT2-006",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "order-api-v4-1-0-2026-10-25"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-v4-1-0-2026-10-25"
+          ],
+          "expected_sections": [
+            "order-api-v4-1-0-2026-10-25#Verification and outcome"
+          ],
+          "retrieved_expected_sections": [
+            "order-api-v4-1-0-2026-10-25#Verification and outcome"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "583dadde-815e-4206-b18b-0c6d3674809c",
+              "document_id": "order-api-v4-1-0-2026-10-25",
+              "section": "order-api-v4-1-0-2026-10-25#Verification and outcome",
+              "vector_score": 0.7438263755155461,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.019726775956284155
+            },
+            {
+              "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Summary",
+              "vector_score": 0.6871817634647788,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.01966089466089466
+            },
+            {
+              "chunk_id": "e0a0b065-e12a-4884-8a80-99db26701719",
+              "document_id": "order-api-v4-1-0-2026-10-25",
+              "section": "order-api-v4-1-0-2026-10-25#Summary",
+              "vector_score": 0.6742708683014682,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.019593253968253968
+            },
+            {
+              "chunk_id": "26ccc4db-ca83-46af-90f8-006f0159d983",
+              "document_id": "order-api-grpc-pm-2026-11-09",
+              "section": "order-api-grpc-pm-2026-11-09#Summary",
+              "vector_score": 0.668419122382589,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.018623737373737376
+            },
+            {
+              "chunk_id": "01f83cc7-73d2-438f-96af-754c41bb2f90",
+              "document_id": "order-api-v4-1-3-2026-11-08",
+              "section": "order-api-v4-1-3-2026-11-08#Summary",
+              "vector_score": 0.6627179779243217,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.01827731092436975
+            }
+          ]
+        },
+        {
+          "id": "OPT2-007",
+          "category": "multi-hop",
+          "expected_document_ids": [
+            "order-api-checkout-504-2026-11-24",
+            "order-api-v4-2-0-2026-11-24"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-checkout-504-2026-11-24",
+            "order-api-v4-2-0-2026-11-24"
+          ],
+          "expected_sections": [
+            "order-api-checkout-504-2026-11-24#Root cause",
+            "order-api-v4-2-0-2026-11-24#Changes included"
+          ],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Timeline",
+              "vector_score": 0.830850511345372,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.02018132141082961
+            },
+            {
+              "chunk_id": "f0391667-72e8-4145-b206-7b042ce77da4",
+              "document_id": "order-api-v4-2-0-2026-11-24",
+              "section": "order-api-v4-2-0-2026-11-24#Verification and outcome",
+              "vector_score": 0.7930884597625873,
+              "full_text_score": 0.375,
+              "rrf_score": 0.020097286226318484
+            },
+            {
+              "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741",
+              "document_id": "order-api-v4-2-0-2026-11-24",
+              "section": "order-api-v4-2-0-2026-11-24#Summary",
+              "vector_score": 0.775244461014538,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.019301470588235295
+            },
+            {
+              "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Summary",
+              "vector_score": 0.7298094952333627,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.018484848484848486
+            },
+            {
+              "chunk_id": "29ee3caf-9c33-4037-ae86-c81f41b08057",
+              "document_id": "order-api-grpc-504-2026-11-08",
+              "section": "order-api-grpc-504-2026-11-08#Summary",
+              "vector_score": 0.6974127653345199,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.017990757042253523
+            }
+          ]
+        },
+        {
+          "id": "OPT2-008",
+          "category": "multi-hop",
+          "expected_document_ids": [
+            "inventory-worker-deadlock-2026-10-28",
+            "inventory-worker-v2-1-0-2026-10-28"
+          ],
+          "retrieved_expected_document_ids": [
+            "inventory-worker-deadlock-2026-10-28",
+            "inventory-worker-v2-1-0-2026-10-28"
+          ],
+          "expected_sections": [
+            "inventory-worker-deadlock-2026-10-28#Root cause",
+            "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+          ],
+          "retrieved_expected_sections": [
+            "inventory-worker-deadlock-2026-10-28#Root cause",
+            "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "3c5a8420-efdc-4deb-954b-e12d1e0faaaf",
+              "document_id": "inventory-worker-deadlock-2026-10-28",
+              "section": "inventory-worker-deadlock-2026-10-28#Root cause",
+              "vector_score": 0.8262193281112333,
+              "full_text_score": 0.5652173757553101,
+              "rrf_score": 0.020491803278688527
+            },
+            {
+              "chunk_id": "01bf873f-bb3c-4160-af21-93a22e5427fd",
+              "document_id": "inventory-worker",
+              "section": "inventory-worker#Operational Characteristics",
+              "vector_score": 0.8257634109156465,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.01970046082949309
+            },
+            {
+              "chunk_id": "5e45a963-2a9f-4f6d-9bdb-e3b377a89390",
+              "document_id": "inventory-worker-v2-1-0-2026-10-28",
+              "section": "inventory-worker-v2-1-0-2026-10-28#Changes Included",
+              "vector_score": 0.7914686164865268,
+              "full_text_score": 0.375,
+              "rrf_score": 0.019604359156597962
+            },
+            {
+              "chunk_id": "eb9bc24a-5450-4b6c-931a-67600b07840d",
+              "document_id": "inventory-worker-deadlock-runbook",
+              "section": "inventory-worker-deadlock-runbook#Mitigation",
+              "vector_score": 0.7788567706347569,
+              "full_text_score": 0.375,
+              "rrf_score": 0.0192481884057971
+            },
+            {
+              "chunk_id": "13f4631e-b52d-4176-aeee-c6b038f2d566",
+              "document_id": "inventory-worker-deadlock-2026-10-28",
+              "section": "inventory-worker-deadlock-2026-10-28#Mitigation",
+              "vector_score": 0.7383689660320023,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.018013880383751787
+            }
+          ]
+        },
+        {
+          "id": "OPT2-009",
+          "category": "version-sensitive",
+          "expected_document_ids": [
+            "mart-gate-session-triage-runbook"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-session-triage-runbook"
+          ],
+          "expected_sections": [
+            "mart-gate-session-triage-runbook#Preconditions"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-session-triage-runbook#Preconditions"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "ebc10a5d-ffc7-4be6-9d5b-d77106acca3d",
+              "document_id": "mart-gate-runner",
+              "section": "mart-gate-runner#Operational boundaries",
+              "vector_score": 0.7670015374420295,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.02029969262295082
+            },
+            {
+              "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Preconditions",
+              "vector_score": 0.7543538955239241,
+              "full_text_score": 0.4736842215061188,
+              "rrf_score": 0.020161290322580645
+            },
+            {
+              "chunk_id": "27012ccf-b794-4d9c-94f3-0b692742f72e",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Diagnosis steps",
+              "vector_score": 0.7311926964772899,
+              "full_text_score": 0.375,
+              "rrf_score": 0.01971916971916972
+            },
+            {
+              "chunk_id": "f299c0a4-f7f5-4833-ba62-199bcb332af9",
+              "document_id": "mart-gate-duration-critical-alert",
+              "section": "mart-gate-duration-critical-alert#Triage guidance",
+              "vector_score": 0.7229348966835611,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.019097222222222224
+            },
+            {
+              "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Mitigation",
+              "vector_score": 0.7106645373509726,
+              "full_text_score": 0.4736842215061188,
+              "rrf_score": 0.018804243008678882
+            }
+          ]
+        },
+        {
+          "id": "OPT2-010",
+          "category": "version-sensitive",
+          "expected_document_ids": [
+            "auth-gateway-session-triage-runbook"
+          ],
+          "retrieved_expected_document_ids": [
+            "auth-gateway-session-triage-runbook"
+          ],
+          "expected_sections": [
+            "auth-gateway-session-triage-runbook#Escalation and mitigation"
+          ],
+          "retrieved_expected_sections": [
+            "auth-gateway-session-triage-runbook#Escalation and mitigation"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Summary",
+              "vector_score": 0.8221063010635555,
+              "full_text_score": 0.4117647111415863,
+              "rrf_score": 0.019905273937532
+            },
+            {
+              "chunk_id": "ea563dfe-2e67-4cba-8963-dbb563444763",
+              "document_id": "auth-gateway-redis-miss-2026-11-04",
+              "section": "auth-gateway-redis-miss-2026-11-04#Summary",
+              "vector_score": 0.8244215850582252,
+              "full_text_score": 0.375,
+              "rrf_score": 0.01980550284629981
+            },
+            {
+              "chunk_id": "a9ad1e1a-5df0-4d88-83a4-d961d59ba332",
+              "document_id": "auth-gateway-redis-pm-2026-11-05",
+              "section": "auth-gateway-redis-pm-2026-11-05#Summary",
+              "vector_score": 0.8250467889220688,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.0197718210013292
+            },
+            {
+              "chunk_id": "e79ac925-d8b2-47e9-90a1-5a8bba4080bb",
+              "document_id": "auth-gateway-session-triage-runbook",
+              "section": "auth-gateway-session-triage-runbook#Diagnosis steps",
+              "vector_score": 0.8013551716883516,
+              "full_text_score": 0.5454545617103577,
+              "rrf_score": 0.019023733790066062
+            },
+            {
+              "chunk_id": "73d91e14-f927-4881-98da-104d8f8ed857",
+              "document_id": "auth-gateway-session-triage-runbook",
+              "section": "auth-gateway-session-triage-runbook#Escalation and mitigation",
+              "vector_score": 0.8025069244227743,
+              "full_text_score": 0.3333333432674408,
+              "rrf_score": 0.018623737373737376
+            }
+          ]
+        },
+        {
+          "id": "OPT2-011",
+          "category": "ACL-sensitive",
+          "expected_document_ids": [
+            "mart-gate-runner-timeout-pm-2026-11-13"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-runner-timeout-pm-2026-11-13"
+          ],
+          "expected_sections": [
+            "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "06fc94ba-5aab-49b7-b194-e2503f0c4b72",
+              "document_id": "mart-gate-runner-timeout-pm-2026-11-13",
+              "section": "mart-gate-runner-timeout-pm-2026-11-13#Action items",
+              "vector_score": 0.6847910301200626,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.019905273937532
+            },
+            {
+              "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+              "document_id": "mart-gate-runner-timeout-2026-11-12",
+              "section": "mart-gate-runner-timeout-2026-11-12#Summary",
+              "vector_score": 0.6572959006152299,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.018115942028985508
+            },
+            {
+              "chunk_id": "72e028d3-67a1-4827-8e00-06ae7484aea2",
+              "document_id": "mart-gate-runner-v2-4-1-2026-11-12",
+              "section": "mart-gate-runner-v2-4-1-2026-11-12#Changes included",
+              "vector_score": 0.6455262129871592,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.017462885420631902
+            },
+            {
+              "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Mitigation",
+              "vector_score": 0.6405803822087376,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.017094017094017092
+            },
+            {
+              "chunk_id": "ba1bcfe6-6307-4148-a7ad-01ae2a5c6f61",
+              "document_id": "billing-reconciler-migration-pm-2026-11-02",
+              "section": "billing-reconciler-migration-pm-2026-11-02#Root cause",
+              "vector_score": 0.6267911195755049,
+              "full_text_score": 0.23076923191547394,
+              "rrf_score": 0.016666666666666666
+            }
+          ]
+        },
+        {
+          "id": "OPT2-012",
+          "category": "ACL-sensitive",
+          "expected_document_ids": [],
+          "retrieved_expected_document_ids": [],
+          "expected_sections": [],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+              "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+              "section": "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+              "vector_score": 0.711050208415098,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.020239596469104667
+            },
+            {
+              "chunk_id": "dbbbe677-8029-4056-901e-427dd4d37fb5",
+              "document_id": "warehouse-etl-sync-v1-8-2-2026-11-06",
+              "section": "warehouse-etl-sync-v1-8-2-2026-11-06#Rollout Outcome",
+              "vector_score": 0.6952882744256683,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.019752220663861616
+            },
+            {
+              "chunk_id": "f25a1065-5141-4d26-ba7b-6e1cd91d4262",
+              "document_id": "warehouse-etl-sync-retry-storm-2026-11-18",
+              "section": "warehouse-etl-sync-retry-storm-2026-11-18#Timeline",
+              "vector_score": 0.6730599626833202,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.018722943722943725
+            },
+            {
+              "chunk_id": "91bf063e-ca7a-41d1-923d-9cebef9a83da",
+              "document_id": "warehouse-etl-sync-schema-drift-2026-10-20",
+              "section": "warehouse-etl-sync-schema-drift-2026-10-20#Timeline",
+              "vector_score": 0.6723346715272697,
+              "full_text_score": 0.1666666716337204,
+              "rrf_score": 0.018656716417910446
+            },
+            {
+              "chunk_id": "7a564865-8f6c-4eea-82ac-747cb72e6596",
+              "document_id": "warehouse-etl-sync-oom-alert",
+              "section": "warehouse-etl-sync-oom-alert#Summary",
+              "vector_score": 0.6665300726768466,
+              "full_text_score": 0.2857142984867096,
+              "rrf_score": 0.01859111427892611
+            }
+          ]
+        },
+        {
+          "id": "OPT2-013",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "mart-gate-runner"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-runner"
+          ],
+          "expected_sections": [
+            "mart-gate-runner#Architecture and dependencies"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-runner#Architecture and dependencies"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Mitigation",
+              "vector_score": 0.7095366389940277,
+              "full_text_score": 0.09090909361839294,
+              "rrf_score": 0.02042570068746695
+            },
+            {
+              "chunk_id": "12fa17f2-43b6-4d12-98e1-bf87906be9a9",
+              "document_id": "mart-gate-runner",
+              "section": "mart-gate-runner#Architecture and dependencies",
+              "vector_score": 0.6412740304364578,
+              "full_text_score": 0.09090909361839294,
+              "rrf_score": 0.019249875807252858
+            },
+            {
+              "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+              "document_id": "mart-gate-runner-timeout-2026-11-12",
+              "section": "mart-gate-runner-timeout-2026-11-12#Summary",
+              "vector_score": 0.6980868426095239,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Preconditions",
+              "vector_score": 0.6961624803446357,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "27f90462-5d1b-4f11-93b7-380ade92e590",
+              "document_id": "mart-gate-duration-critical-alert",
+              "section": "mart-gate-duration-critical-alert#Summary",
+              "vector_score": 0.6672221023506875,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "OPT2-014",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "billing-reconciler-dup-webhook-2026-11-11"
+          ],
+          "retrieved_expected_document_ids": [],
+          "expected_sections": [
+            "billing-reconciler-dup-webhook-2026-11-11#Mitigation"
+          ],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "a0df874f-f214-4e9a-b845-9ea694426c8a",
+              "document_id": "payment-service-deployment-v1-4-1",
+              "section": "payment-service-deployment-v1-4-1#Summary",
+              "vector_score": 0.5982253312007055,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "83b7a193-610c-41f9-852a-6628df5fb246",
+              "document_id": "payment-service-deployment-v1-3-2",
+              "section": "payment-service-deployment-v1-3-2#Summary",
+              "vector_score": 0.5888098199879479,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "7f73d30b-d05f-4172-b237-feb6565ea401",
+              "document_id": "payment-service-deployment-v1-4-0",
+              "section": "payment-service-deployment-v1-4-0#Rollback information",
+              "vector_score": 0.5831454644713037,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "aa5ec176-80a6-47e7-a3dc-d9002ffbb219",
+              "document_id": "payment-service-503-diagnosis",
+              "section": "payment-service-503-diagnosis#Step 1 \u2014 Confirm the impact",
+              "vector_score": 0.5737279145393432,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            },
+            {
+              "chunk_id": "8ec5ec87-cbf2-4f38-ad8e-c18c2faab9b3",
+              "document_id": "auth-gateway-v3-2-1-2026-11-04",
+              "section": "auth-gateway-v3-2-1-2026-11-04#Summary",
+              "vector_score": 0.571094529889714,
+              "full_text_score": null,
+              "rrf_score": 0.015384615384615385
+            }
+          ]
+        },
+        {
+          "id": "OPT2-015",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "auth-gateway-v3-2-1-2026-11-04"
+          ],
+          "retrieved_expected_document_ids": [],
+          "expected_sections": [
+            "auth-gateway-v3-2-1-2026-11-04#Changes included"
+          ],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "4aec3e51-8e15-42c5-a1f8-0925a8fbb218",
+              "document_id": "fraud-scoring-engine-504-alert",
+              "section": "fraud-scoring-engine-504-alert#Alert condition",
+              "vector_score": 0.5335786580600763,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "842cdaff-d822-4d03-9fcc-d5114b143b8d",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Trigger condition",
+              "vector_score": 0.5249647975135965,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "0591f3ae-dd1b-40c8-bbde-dcde650c1aca",
+              "document_id": "auth-gateway-ratelimit-429-2026-11-22",
+              "section": "auth-gateway-ratelimit-429-2026-11-22#Mitigation",
+              "vector_score": 0.5248465068775616,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Alert expression and thresholds",
+              "vector_score": 0.524367085325572,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            },
+            {
+              "chunk_id": "9c52ce89-2bb6-4616-a52a-17e099eda52f",
+              "document_id": "fraud-scoring-engine-redis-miss-alert",
+              "section": "fraud-scoring-engine-redis-miss-alert#Alert condition",
+              "vector_score": 0.5198430657854489,
+              "full_text_score": null,
+              "rrf_score": 0.015384615384615385
+            }
+          ]
+        },
+        {
+          "id": "OPT2-016",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20"
+          ],
+          "retrieved_expected_document_ids": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20"
+          ],
+          "expected_sections": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+          ],
+          "retrieved_expected_sections": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "d13bfa9c-9f15-4da2-9fff-8478c933adc0",
+              "document_id": "fraud-scoring-engine-v3-1-0-2026-11-20",
+              "section": "fraud-scoring-engine-v3-1-0-2026-11-20#Summary",
+              "vector_score": 0.5172628205449153,
+              "full_text_score": 0.09090909361839294,
+              "rrf_score": 0.016918873476250526
+            },
+            {
+              "chunk_id": "9de9b054-de20-40c8-adb2-7f492c8ded3a",
+              "document_id": "payment-service-high-5xx-alert",
+              "section": "payment-service-high-5xx-alert#Observed event",
+              "vector_score": 0.5953756925687702,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "64da1985-bd95-414d-91e6-43104328d8b9",
+              "document_id": "payment-service-http-503-postmortem-2026-10-01",
+              "section": "payment-service-http-503-postmortem-2026-10-01#Impact",
+              "vector_score": 0.557079606404387,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "d08d6eb0-22b2-4fef-b8d4-fd204d960235",
+              "document_id": "notification-dispatcher-ext-timeout-2026-10-30",
+              "section": "notification-dispatcher-ext-timeout-2026-10-30#Summary",
+              "vector_score": 0.5509418723722435,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Summary",
+              "vector_score": 0.5391412973404084,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "case_count": 16,
+        "document_recall_at_5": 0.8823529411764706,
+        "document_counts": [
+          15,
+          17
+        ],
+        "section_recall_at_5": 0.7058823529411765,
+        "section_counts": [
+          12,
+          17
+        ],
+        "acl_leakage_cases": []
+      }
+    },
+    "option_a": {
+      "cases": [
+        {
+          "id": "OPT2-001",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "auth-gateway-jwt-error-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "auth-gateway-jwt-error-alert"
+          ],
+          "expected_sections": [
+            "auth-gateway-jwt-error-alert#Trigger condition"
+          ],
+          "retrieved_expected_sections": [
+            "auth-gateway-jwt-error-alert#Trigger condition"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "68781029-9552-4a2c-885e-35df91f1c659",
+              "document_id": "auth-gateway-jwt-error-alert",
+              "section": "auth-gateway-jwt-error-alert#Trigger condition",
+              "vector_score": 0.8089151877882155,
+              "full_text_score": 10.765556574748363,
+              "rrf_score": 0.032266458495966696
+            },
+            {
+              "chunk_id": "af2ff6f4-f817-40e5-accc-10e43bb3a784",
+              "document_id": "auth-gateway-jwt-expiry-2026-10-14",
+              "section": "auth-gateway-jwt-expiry-2026-10-14#Timeline",
+              "vector_score": 0.727874685507247,
+              "full_text_score": 10.76876170276245,
+              "rrf_score": 0.0315136476426799
+            },
+            {
+              "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Summary",
+              "vector_score": 0.7061427551933444,
+              "full_text_score": 10.715765910245347,
+              "rrf_score": 0.029877369007803793
+            },
+            {
+              "chunk_id": "6be9d62e-67a0-42d3-8eff-a0c0c1fca8f3",
+              "document_id": "fraud-scoring-engine-504-alert",
+              "section": "fraud-scoring-engine-504-alert#Summary",
+              "vector_score": 0.688410824409058,
+              "full_text_score": 10.765556574748363,
+              "rrf_score": 0.029138513513513514
+            },
+            {
+              "chunk_id": "1bbd4bc6-d312-4627-b71a-c4f0b0728cec",
+              "document_id": "warehouse-etl-sync-retry-pm-2026-11-19",
+              "section": "warehouse-etl-sync-retry-pm-2026-11-19#Action Items",
+              "vector_score": null,
+              "full_text_score": 11.737417157777328,
+              "rrf_score": 0.01639344262295082
+            }
+          ]
+        },
+        {
+          "id": "OPT2-002",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "fraud-scoring-engine-redis-miss-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "fraud-scoring-engine-redis-miss-alert"
+          ],
+          "expected_sections": [
+            "fraud-scoring-engine-redis-miss-alert#Alert condition"
+          ],
+          "retrieved_expected_sections": [
+            "fraud-scoring-engine-redis-miss-alert#Alert condition"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "9c52ce89-2bb6-4616-a52a-17e099eda52f",
+              "document_id": "fraud-scoring-engine-redis-miss-alert",
+              "section": "fraud-scoring-engine-redis-miss-alert#Alert condition",
+              "vector_score": 0.8722180217527173,
+              "full_text_score": 15.834865535142155,
+              "rrf_score": 0.03252247488101534
+            },
+            {
+              "chunk_id": "4b927a74-73d8-4fd1-a980-4ae02d99088b",
+              "document_id": "fraud-scoring-engine-stampede-runbook",
+              "section": "fraud-scoring-engine-stampede-runbook#Preconditions",
+              "vector_score": 0.8030432462694315,
+              "full_text_score": 15.247835501484985,
+              "rrf_score": 0.031746031746031744
+            },
+            {
+              "chunk_id": "2e347d8c-b8b1-4889-8975-66f10badc36c",
+              "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+              "section": "fraud-scoring-engine-redis-stampede-2026-11-03#Timeline",
+              "vector_score": 0.7690918858484148,
+              "full_text_score": 23.523952138910882,
+              "rrf_score": 0.03131881575727918
+            },
+            {
+              "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151",
+              "document_id": "fraud-scoring-engine-504-alert",
+              "section": "fraud-scoring-engine-504-alert#Triage guidance",
+              "vector_score": 0.7854864874668195,
+              "full_text_score": 12.944922749304146,
+              "rrf_score": 0.03125
+            },
+            {
+              "chunk_id": "ad581e8e-156a-4c54-bf13-4285e15c5ead",
+              "document_id": "fraud-scoring-engine-redis-stampede-2026-11-03",
+              "section": "fraud-scoring-engine-redis-stampede-2026-11-03#Summary",
+              "vector_score": 0.7696508259622451,
+              "full_text_score": 12.818592960357567,
+              "rrf_score": 0.030536130536130537
+            }
+          ]
+        },
+        {
+          "id": "OPT2-003",
+          "category": "exact identifier",
+          "expected_document_ids": [
+            "order-api-pool-saturation-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-pool-saturation-alert"
+          ],
+          "expected_sections": [
+            "order-api-pool-saturation-alert#Alert expression and thresholds"
+          ],
+          "retrieved_expected_sections": [
+            "order-api-pool-saturation-alert#Alert expression and thresholds"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Alert expression and thresholds",
+              "vector_score": 0.8121542688563005,
+              "full_text_score": 12.919499125666013,
+              "rrf_score": 0.032266458495966696
+            },
+            {
+              "chunk_id": "0740616b-8427-4679-ae17-1e2c9b389b4e",
+              "document_id": "payment-service-connection-pool-saturation-alert",
+              "section": "payment-service-connection-pool-saturation-alert#Trigger condition",
+              "vector_score": 0.7888472911372566,
+              "full_text_score": 14.024413934966864,
+              "rrf_score": 0.03225806451612903
+            },
+            {
+              "chunk_id": "dbe0cef1-6f09-424d-92c2-4b1f486d6825",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Summary",
+              "vector_score": 0.7813821593025333,
+              "full_text_score": 9.956830986212537,
+              "rrf_score": 0.03149801587301587
+            },
+            {
+              "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Timeline",
+              "vector_score": 0.7436050673385228,
+              "full_text_score": 17.422017407422107,
+              "rrf_score": 0.03131881575727918
+            },
+            {
+              "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405",
+              "document_id": "order-api-pool-504-2026-10-25",
+              "section": "order-api-pool-504-2026-10-25#Timeline",
+              "vector_score": 0.754548871247176,
+              "full_text_score": 9.594935125953192,
+              "rrf_score": 0.030536130536130537
+            }
+          ]
+        },
+        {
+          "id": "OPT2-004",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "warehouse-etl-sync-retry-alert"
+          ],
+          "retrieved_expected_document_ids": [
+            "warehouse-etl-sync-retry-alert"
+          ],
+          "expected_sections": [
+            "warehouse-etl-sync-retry-alert#Trigger Condition"
+          ],
+          "retrieved_expected_sections": [
+            "warehouse-etl-sync-retry-alert#Trigger Condition"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "d202b149-0ab3-4045-a15d-1cc00c1d92cd",
+              "document_id": "warehouse-etl-sync-retry-alert",
+              "section": "warehouse-etl-sync-retry-alert#Summary",
+              "vector_score": 0.8346044421196933,
+              "full_text_score": 28.30078101567359,
+              "rrf_score": 0.03278688524590164
+            },
+            {
+              "chunk_id": "f25a1065-5141-4d26-ba7b-6e1cd91d4262",
+              "document_id": "warehouse-etl-sync-retry-storm-2026-11-18",
+              "section": "warehouse-etl-sync-retry-storm-2026-11-18#Timeline",
+              "vector_score": 0.7744625076332317,
+              "full_text_score": 25.062859493687586,
+              "rrf_score": 0.031746031746031744
+            },
+            {
+              "chunk_id": "0ddc10ef-ecc8-41a3-822b-554f88c332ea",
+              "document_id": "warehouse-etl-sync-retry-alert",
+              "section": "warehouse-etl-sync-retry-alert#Triage Steps",
+              "vector_score": 0.7747757724818339,
+              "full_text_score": 20.405200460309448,
+              "rrf_score": 0.0315136476426799
+            },
+            {
+              "chunk_id": "9152e6ce-7209-4e4d-bc14-a620c1f9c1a8",
+              "document_id": "warehouse-etl-sync-v1-9-0-2026-11-18",
+              "section": "warehouse-etl-sync-v1-9-0-2026-11-18#Changes Included",
+              "vector_score": 0.7574831635471617,
+              "full_text_score": 25.38372363289267,
+              "rrf_score": 0.0315136476426799
+            },
+            {
+              "chunk_id": "3c64651b-823b-4695-a7b3-330a30396412",
+              "document_id": "warehouse-etl-sync-retry-alert",
+              "section": "warehouse-etl-sync-retry-alert#Trigger Condition",
+              "vector_score": 0.7224227851813557,
+              "full_text_score": 23.991795521548458,
+              "rrf_score": 0.030330882352941176
+            }
+          ]
+        },
+        {
+          "id": "OPT2-005",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "warehouse-etl-sync"
+          ],
+          "retrieved_expected_document_ids": [
+            "warehouse-etl-sync"
+          ],
+          "expected_sections": [
+            "warehouse-etl-sync#Architecture and Dependencies"
+          ],
+          "retrieved_expected_sections": [
+            "warehouse-etl-sync#Architecture and Dependencies"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "876faedc-8ef8-470a-9945-539cee2cd30e",
+              "document_id": "warehouse-etl-sync",
+              "section": "warehouse-etl-sync#Summary",
+              "vector_score": 0.7233018202404583,
+              "full_text_score": 18.012505698058472,
+              "rrf_score": 0.03278688524590164
+            },
+            {
+              "chunk_id": "258b715b-288d-4686-9e07-8f62e1a3a4c9",
+              "document_id": "warehouse-etl-sync",
+              "section": "warehouse-etl-sync#Architecture and Dependencies",
+              "vector_score": 0.6441559690934422,
+              "full_text_score": 15.113547477615514,
+              "rrf_score": 0.03225806451612903
+            },
+            {
+              "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+              "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+              "section": "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+              "vector_score": 0.6346115819531871,
+              "full_text_score": 8.968033563551636,
+              "rrf_score": 0.03125763125763126
+            },
+            {
+              "chunk_id": "1f3cd2f3-f680-4205-a8ef-d5879a04f0c9",
+              "document_id": "warehouse-etl-sync-oom-alert",
+              "section": "warehouse-etl-sync-oom-alert#Triage Steps",
+              "vector_score": 0.6283535633054473,
+              "full_text_score": 8.968033563551636,
+              "rrf_score": 0.03125
+            },
+            {
+              "chunk_id": "c6bbdab7-ee3a-4f66-a04a-637f73c811bb",
+              "document_id": "warehouse-etl-sync-drift-recovery-runbook",
+              "section": "warehouse-etl-sync-drift-recovery-runbook#Mitigation",
+              "vector_score": 0.5927755304161538,
+              "full_text_score": 9.572956219234417,
+              "rrf_score": 0.02886002886002886
+            }
+          ]
+        },
+        {
+          "id": "OPT2-006",
+          "category": "semantic symptom",
+          "expected_document_ids": [
+            "order-api-v4-1-0-2026-10-25"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-v4-1-0-2026-10-25"
+          ],
+          "expected_sections": [
+            "order-api-v4-1-0-2026-10-25#Verification and outcome"
+          ],
+          "retrieved_expected_sections": [
+            "order-api-v4-1-0-2026-10-25#Verification and outcome"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "e0a0b065-e12a-4884-8a80-99db26701719",
+              "document_id": "order-api-v4-1-0-2026-10-25",
+              "section": "order-api-v4-1-0-2026-10-25#Summary",
+              "vector_score": 0.6742708683014682,
+              "full_text_score": 10.540124474002175,
+              "rrf_score": 0.03149801587301587
+            },
+            {
+              "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741",
+              "document_id": "order-api-v4-2-0-2026-11-24",
+              "section": "order-api-v4-2-0-2026-11-24#Summary",
+              "vector_score": 0.6572953479358223,
+              "full_text_score": 9.392244916370611,
+              "rrf_score": 0.030117753623188408
+            },
+            {
+              "chunk_id": "29ee3caf-9c33-4037-ae86-c81f41b08057",
+              "document_id": "order-api-grpc-504-2026-11-08",
+              "section": "order-api-grpc-504-2026-11-08#Summary",
+              "vector_score": 0.642340907213368,
+              "full_text_score": 10.731533235114572,
+              "rrf_score": 0.02928692699490662
+            },
+            {
+              "chunk_id": "583dadde-815e-4206-b18b-0c6d3674809c",
+              "document_id": "order-api-v4-1-0-2026-10-25",
+              "section": "order-api-v4-1-0-2026-10-25#Verification and outcome",
+              "vector_score": 0.7438263755155461,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "6d1dc418-4d9a-4150-aefd-a819ef3c6fab",
+              "document_id": "order-api-grpc-504-2026-11-08",
+              "section": "order-api-grpc-504-2026-11-08#Timeline",
+              "vector_score": null,
+              "full_text_score": 10.734280488443135,
+              "rrf_score": 0.01639344262295082
+            }
+          ]
+        },
+        {
+          "id": "OPT2-007",
+          "category": "multi-hop",
+          "expected_document_ids": [
+            "order-api-checkout-504-2026-11-24",
+            "order-api-v4-2-0-2026-11-24"
+          ],
+          "retrieved_expected_document_ids": [
+            "order-api-checkout-504-2026-11-24",
+            "order-api-v4-2-0-2026-11-24"
+          ],
+          "expected_sections": [
+            "order-api-checkout-504-2026-11-24#Root cause",
+            "order-api-v4-2-0-2026-11-24#Changes included"
+          ],
+          "retrieved_expected_sections": [
+            "order-api-checkout-504-2026-11-24#Root cause"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Timeline",
+              "vector_score": 0.830850511345372,
+              "full_text_score": 20.774069254206736,
+              "rrf_score": 0.03278688524590164
+            },
+            {
+              "chunk_id": "f0391667-72e8-4145-b206-7b042ce77da4",
+              "document_id": "order-api-v4-2-0-2026-11-24",
+              "section": "order-api-v4-2-0-2026-11-24#Verification and outcome",
+              "vector_score": 0.7930884597625873,
+              "full_text_score": 15.675016834200258,
+              "rrf_score": 0.03200204813108039
+            },
+            {
+              "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741",
+              "document_id": "order-api-v4-2-0-2026-11-24",
+              "section": "order-api-v4-2-0-2026-11-24#Summary",
+              "vector_score": 0.775244461014538,
+              "full_text_score": 14.50077902331586,
+              "rrf_score": 0.03125
+            },
+            {
+              "chunk_id": "59de553d-39f4-4740-8d90-e2a368f281d0",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Root cause",
+              "vector_score": 0.7892086003324257,
+              "full_text_score": 13.344689836297672,
+              "rrf_score": 0.03057889822595705
+            },
+            {
+              "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Summary",
+              "vector_score": 0.7298094952333627,
+              "full_text_score": 11.778732251013968,
+              "rrf_score": 0.029437229437229435
+            }
+          ]
+        },
+        {
+          "id": "OPT2-008",
+          "category": "multi-hop",
+          "expected_document_ids": [
+            "inventory-worker-deadlock-2026-10-28",
+            "inventory-worker-v2-1-0-2026-10-28"
+          ],
+          "retrieved_expected_document_ids": [
+            "inventory-worker-deadlock-2026-10-28",
+            "inventory-worker-v2-1-0-2026-10-28"
+          ],
+          "expected_sections": [
+            "inventory-worker-deadlock-2026-10-28#Root cause",
+            "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+          ],
+          "retrieved_expected_sections": [
+            "inventory-worker-deadlock-2026-10-28#Root cause",
+            "inventory-worker-v2-1-0-2026-10-28#Changes Included"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "3c5a8420-efdc-4deb-954b-e12d1e0faaaf",
+              "document_id": "inventory-worker-deadlock-2026-10-28",
+              "section": "inventory-worker-deadlock-2026-10-28#Root cause",
+              "vector_score": 0.8262193281112333,
+              "full_text_score": 32.79217868853583,
+              "rrf_score": 0.03278688524590164
+            },
+            {
+              "chunk_id": "5e45a963-2a9f-4f6d-9bdb-e3b377a89390",
+              "document_id": "inventory-worker-v2-1-0-2026-10-28",
+              "section": "inventory-worker-v2-1-0-2026-10-28#Changes Included",
+              "vector_score": 0.7914686164865268,
+              "full_text_score": 23.273477372701347,
+              "rrf_score": 0.03200204813108039
+            },
+            {
+              "chunk_id": "eb9bc24a-5450-4b6c-931a-67600b07840d",
+              "document_id": "inventory-worker-deadlock-runbook",
+              "section": "inventory-worker-deadlock-runbook#Mitigation",
+              "vector_score": 0.7788567706347569,
+              "full_text_score": 19.788398507058492,
+              "rrf_score": 0.03149801587301587
+            },
+            {
+              "chunk_id": "01bf873f-bb3c-4160-af21-93a22e5427fd",
+              "document_id": "inventory-worker",
+              "section": "inventory-worker#Operational Characteristics",
+              "vector_score": 0.8257634109156465,
+              "full_text_score": 14.523481535916112,
+              "rrf_score": 0.031054405392392875
+            },
+            {
+              "chunk_id": "ecc14cd6-21bd-4ce0-9b04-af89e1ae7739",
+              "document_id": "inventory-worker-deadlock-alert",
+              "section": "inventory-worker-deadlock-alert#Summary",
+              "vector_score": 0.754828491324178,
+              "full_text_score": 17.629441474920256,
+              "rrf_score": 0.03007688828584351
+            }
+          ]
+        },
+        {
+          "id": "OPT2-009",
+          "category": "version-sensitive",
+          "expected_document_ids": [
+            "mart-gate-session-triage-runbook"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-session-triage-runbook"
+          ],
+          "expected_sections": [
+            "mart-gate-session-triage-runbook#Preconditions"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-session-triage-runbook#Preconditions"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Preconditions",
+              "vector_score": 0.7543538955239241,
+              "full_text_score": 26.61564227392021,
+              "rrf_score": 0.03252247488101534
+            },
+            {
+              "chunk_id": "ebc10a5d-ffc7-4be6-9d5b-d77106acca3d",
+              "document_id": "mart-gate-runner",
+              "section": "mart-gate-runner#Operational boundaries",
+              "vector_score": 0.7670015374420295,
+              "full_text_score": 25.25572035899269,
+              "rrf_score": 0.03252247488101534
+            },
+            {
+              "chunk_id": "27012ccf-b794-4d9c-94f3-0b692742f72e",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Diagnosis steps",
+              "vector_score": 0.7311926964772899,
+              "full_text_score": 21.126686710321156,
+              "rrf_score": 0.031746031746031744
+            },
+            {
+              "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Mitigation",
+              "vector_score": 0.7106645373509726,
+              "full_text_score": 16.872089391954496,
+              "rrf_score": 0.030330882352941176
+            },
+            {
+              "chunk_id": "c29f3952-c169-4637-bee8-b685f8d26be1",
+              "document_id": "mart-gate-runner-timeout-2026-11-12",
+              "section": "mart-gate-runner-timeout-2026-11-12#Root cause",
+              "vector_score": 0.7109830127974784,
+              "full_text_score": 16.313055996865785,
+              "rrf_score": 0.030309988518943745
+            }
+          ]
+        },
+        {
+          "id": "OPT2-010",
+          "category": "version-sensitive",
+          "expected_document_ids": [
+            "auth-gateway-session-triage-runbook"
+          ],
+          "retrieved_expected_document_ids": [
+            "auth-gateway-session-triage-runbook"
+          ],
+          "expected_sections": [
+            "auth-gateway-session-triage-runbook#Escalation and mitigation"
+          ],
+          "retrieved_expected_sections": [
+            "auth-gateway-session-triage-runbook#Escalation and mitigation"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "4e38e741-0a94-4437-982b-93ad486e6a39",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Summary",
+              "vector_score": 0.8221063010635555,
+              "full_text_score": 13.503173873855767,
+              "rrf_score": 0.031024531024531024
+            },
+            {
+              "chunk_id": "73d91e14-f927-4881-98da-104d8f8ed857",
+              "document_id": "auth-gateway-session-triage-runbook",
+              "section": "auth-gateway-session-triage-runbook#Escalation and mitigation",
+              "vector_score": 0.8025069244227743,
+              "full_text_score": 15.06249786144806,
+              "rrf_score": 0.031024531024531024
+            },
+            {
+              "chunk_id": "a9ad1e1a-5df0-4d88-83a4-d961d59ba332",
+              "document_id": "auth-gateway-redis-pm-2026-11-05",
+              "section": "auth-gateway-redis-pm-2026-11-05#Summary",
+              "vector_score": 0.8250467889220688,
+              "full_text_score": 11.68914369756581,
+              "rrf_score": 0.03047794966520434
+            },
+            {
+              "chunk_id": "bab066d3-3a80-4d1a-a894-b533bbaa51a1",
+              "document_id": "fraud-scoring-engine-redis-miss-alert",
+              "section": "fraud-scoring-engine-redis-miss-alert#Triage guidance",
+              "vector_score": 0.805958701600862,
+              "full_text_score": 12.69836365700525,
+              "rrf_score": 0.030090497737556562
+            },
+            {
+              "chunk_id": "ea563dfe-2e67-4cba-8963-dbb563444763",
+              "document_id": "auth-gateway-redis-miss-2026-11-04",
+              "section": "auth-gateway-redis-miss-2026-11-04#Summary",
+              "vector_score": 0.8244215850582252,
+              "full_text_score": 10.176771638585867,
+              "rrf_score": 0.030017921146953404
+            }
+          ]
+        },
+        {
+          "id": "OPT2-011",
+          "category": "ACL-sensitive",
+          "expected_document_ids": [
+            "mart-gate-runner-timeout-pm-2026-11-13"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-runner-timeout-pm-2026-11-13"
+          ],
+          "expected_sections": [
+            "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-runner-timeout-pm-2026-11-13#Action items"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "06fc94ba-5aab-49b7-b194-e2503f0c4b72",
+              "document_id": "mart-gate-runner-timeout-pm-2026-11-13",
+              "section": "mart-gate-runner-timeout-pm-2026-11-13#Action items",
+              "vector_score": 0.6847910301200626,
+              "full_text_score": 13.761275414325983,
+              "rrf_score": 0.03200204813108039
+            },
+            {
+              "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Preconditions",
+              "vector_score": 0.7250385284423879,
+              "full_text_score": 9.147833959517072,
+              "rrf_score": 0.031544957774465976
+            },
+            {
+              "chunk_id": "de90078e-7ffa-471b-bb4a-facb52105b69",
+              "document_id": "mart-gate-runner",
+              "section": "mart-gate-runner#Summary",
+              "vector_score": 0.6673645971957581,
+              "full_text_score": 15.318317954555223,
+              "rrf_score": 0.031544957774465976
+            },
+            {
+              "chunk_id": "e84d22ae-36ea-4694-a4bc-259a55eeab65",
+              "document_id": "warehouse-etl-sync-drift-recovery-runbook",
+              "section": "warehouse-etl-sync-drift-recovery-runbook#Preconditions",
+              "vector_score": 0.6604963934717518,
+              "full_text_score": 10.771754722621543,
+              "rrf_score": 0.030798389007344232
+            },
+            {
+              "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+              "document_id": "mart-gate-runner-timeout-2026-11-12",
+              "section": "mart-gate-runner-timeout-2026-11-12#Summary",
+              "vector_score": 0.6572959006152299,
+              "full_text_score": 9.147833959517072,
+              "rrf_score": 0.030117753623188408
+            }
+          ]
+        },
+        {
+          "id": "OPT2-012",
+          "category": "ACL-sensitive",
+          "expected_document_ids": [],
+          "retrieved_expected_document_ids": [],
+          "expected_sections": [],
+          "retrieved_expected_sections": [],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7",
+              "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+              "section": "warehouse-etl-sync-oom-137-2026-11-06#Mitigation",
+              "vector_score": 0.711050208415098,
+              "full_text_score": 13.9928233382175,
+              "rrf_score": 0.03252247488101534
+            },
+            {
+              "chunk_id": "7a564865-8f6c-4eea-82ac-747cb72e6596",
+              "document_id": "warehouse-etl-sync-oom-alert",
+              "section": "warehouse-etl-sync-oom-alert#Summary",
+              "vector_score": 0.6665300726768466,
+              "full_text_score": 13.99877571956015,
+              "rrf_score": 0.030886196246139225
+            },
+            {
+              "chunk_id": "dbbbe677-8029-4056-901e-427dd4d37fb5",
+              "document_id": "warehouse-etl-sync-v1-8-2-2026-11-06",
+              "section": "warehouse-etl-sync-v1-8-2-2026-11-06#Rollout Outcome",
+              "vector_score": 0.6952882744256683,
+              "full_text_score": 7.876047073253494,
+              "rrf_score": 0.030834914611005692
+            },
+            {
+              "chunk_id": "e41fa975-7d6a-43dd-97de-6a0c5de06867",
+              "document_id": "warehouse-etl-sync",
+              "section": "warehouse-etl-sync#Operational Boundaries",
+              "vector_score": 0.6803118144444517,
+              "full_text_score": 7.872259194352727,
+              "rrf_score": 0.030117753623188408
+            },
+            {
+              "chunk_id": "91bf063e-ca7a-41d1-923d-9cebef9a83da",
+              "document_id": "warehouse-etl-sync-schema-drift-2026-10-20",
+              "section": "warehouse-etl-sync-schema-drift-2026-10-20#Timeline",
+              "vector_score": 0.6723346715272697,
+              "full_text_score": 8.336199870640492,
+              "rrf_score": 0.03007688828584351
+            }
+          ]
+        },
+        {
+          "id": "OPT2-013",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "mart-gate-runner"
+          ],
+          "retrieved_expected_document_ids": [
+            "mart-gate-runner"
+          ],
+          "expected_sections": [
+            "mart-gate-runner#Architecture and dependencies"
+          ],
+          "retrieved_expected_sections": [
+            "mart-gate-runner#Architecture and dependencies"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Mitigation",
+              "vector_score": 0.7095366389940277,
+              "full_text_score": 8.85089803144278,
+              "rrf_score": 0.03252247488101534
+            },
+            {
+              "chunk_id": "12fa17f2-43b6-4d12-98e1-bf87906be9a9",
+              "document_id": "mart-gate-runner",
+              "section": "mart-gate-runner#Architecture and dependencies",
+              "vector_score": 0.6412740304364578,
+              "full_text_score": 8.85089803144278,
+              "rrf_score": 0.031544957774465976
+            },
+            {
+              "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58",
+              "document_id": "mart-gate-runner-timeout-2026-11-12",
+              "section": "mart-gate-runner-timeout-2026-11-12#Summary",
+              "vector_score": 0.6980868426095239,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "cb376ef0-2a3f-4f4c-9489-e97b38abc642",
+              "document_id": "mart-gate-session-triage-runbook",
+              "section": "mart-gate-session-triage-runbook#Preconditions",
+              "vector_score": 0.6961624803446357,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "27f90462-5d1b-4f11-93b7-380ade92e590",
+              "document_id": "mart-gate-duration-critical-alert",
+              "section": "mart-gate-duration-critical-alert#Summary",
+              "vector_score": 0.6672221023506875,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "OPT2-014",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "billing-reconciler-dup-webhook-2026-11-11"
+          ],
+          "retrieved_expected_document_ids": [
+            "billing-reconciler-dup-webhook-2026-11-11"
+          ],
+          "expected_sections": [
+            "billing-reconciler-dup-webhook-2026-11-11#Mitigation"
+          ],
+          "retrieved_expected_sections": [
+            "billing-reconciler-dup-webhook-2026-11-11#Mitigation"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "634482b9-bc7f-4fb2-9793-8106ccdef278",
+              "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+              "section": "billing-reconciler-dup-webhook-2026-11-11#Mitigation",
+              "vector_score": null,
+              "full_text_score": 9.661828247659109,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "a0df874f-f214-4e9a-b845-9ea694426c8a",
+              "document_id": "payment-service-deployment-v1-4-1",
+              "section": "payment-service-deployment-v1-4-1#Summary",
+              "vector_score": 0.5982253312007055,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "83b7a193-610c-41f9-852a-6628df5fb246",
+              "document_id": "payment-service-deployment-v1-3-2",
+              "section": "payment-service-deployment-v1-3-2#Summary",
+              "vector_score": 0.5888098199879479,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "7f73d30b-d05f-4172-b237-feb6565ea401",
+              "document_id": "payment-service-deployment-v1-4-0",
+              "section": "payment-service-deployment-v1-4-0#Rollback information",
+              "vector_score": 0.5831454644713037,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "aa5ec176-80a6-47e7-a3dc-d9002ffbb219",
+              "document_id": "payment-service-503-diagnosis",
+              "section": "payment-service-503-diagnosis#Step 1 \u2014 Confirm the impact",
+              "vector_score": 0.5737279145393432,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "OPT2-015",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "auth-gateway-v3-2-1-2026-11-04"
+          ],
+          "retrieved_expected_document_ids": [
+            "auth-gateway-v3-2-1-2026-11-04"
+          ],
+          "expected_sections": [
+            "auth-gateway-v3-2-1-2026-11-04#Changes included"
+          ],
+          "retrieved_expected_sections": [
+            "auth-gateway-v3-2-1-2026-11-04#Changes included"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "4aec3e51-8e15-42c5-a1f8-0925a8fbb218",
+              "document_id": "fraud-scoring-engine-504-alert",
+              "section": "fraud-scoring-engine-504-alert#Alert condition",
+              "vector_score": 0.5335786580600763,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "4deaddc9-8067-4c7d-9125-6203c6ce0bff",
+              "document_id": "auth-gateway-v3-2-1-2026-11-04",
+              "section": "auth-gateway-v3-2-1-2026-11-04#Changes included",
+              "vector_score": null,
+              "full_text_score": 9.661828247659109,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "842cdaff-d822-4d03-9fcc-d5114b143b8d",
+              "document_id": "auth-gateway-redis-miss-alert",
+              "section": "auth-gateway-redis-miss-alert#Trigger condition",
+              "vector_score": 0.5249647975135965,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "0591f3ae-dd1b-40c8-bbde-dcde650c1aca",
+              "document_id": "auth-gateway-ratelimit-429-2026-11-22",
+              "section": "auth-gateway-ratelimit-429-2026-11-22#Mitigation",
+              "vector_score": 0.5248465068775616,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "60d20ca5-e357-4d92-9e61-2ba3fd5006f3",
+              "document_id": "order-api-pool-saturation-alert",
+              "section": "order-api-pool-saturation-alert#Alert expression and thresholds",
+              "vector_score": 0.524367085325572,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "OPT2-016",
+          "category": "lexical-only",
+          "expected_document_ids": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20"
+          ],
+          "retrieved_expected_document_ids": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20"
+          ],
+          "expected_sections": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+          ],
+          "retrieved_expected_sections": [
+            "fraud-scoring-engine-v3-1-0-2026-11-20#Summary"
+          ],
+          "forbidden_documents_disclosed": [],
+          "evidence": [
+            {
+              "chunk_id": "d13bfa9c-9f15-4da2-9fff-8478c933adc0",
+              "document_id": "fraud-scoring-engine-v3-1-0-2026-11-20",
+              "section": "fraud-scoring-engine-v3-1-0-2026-11-20#Summary",
+              "vector_score": 0.5172628205449153,
+              "full_text_score": 9.661828247659109,
+              "rrf_score": 0.02921395544346364
+            },
+            {
+              "chunk_id": "9de9b054-de20-40c8-adb2-7f492c8ded3a",
+              "document_id": "payment-service-high-5xx-alert",
+              "section": "payment-service-high-5xx-alert#Observed event",
+              "vector_score": 0.5953756925687702,
+              "full_text_score": null,
+              "rrf_score": 0.01639344262295082
+            },
+            {
+              "chunk_id": "64da1985-bd95-414d-91e6-43104328d8b9",
+              "document_id": "payment-service-http-503-postmortem-2026-10-01",
+              "section": "payment-service-http-503-postmortem-2026-10-01#Impact",
+              "vector_score": 0.557079606404387,
+              "full_text_score": null,
+              "rrf_score": 0.016129032258064516
+            },
+            {
+              "chunk_id": "d08d6eb0-22b2-4fef-b8d4-fd204d960235",
+              "document_id": "notification-dispatcher-ext-timeout-2026-10-30",
+              "section": "notification-dispatcher-ext-timeout-2026-10-30#Summary",
+              "vector_score": 0.5509418723722435,
+              "full_text_score": null,
+              "rrf_score": 0.015873015873015872
+            },
+            {
+              "chunk_id": "8294d074-c236-45e8-8c05-de2ec9ce58c5",
+              "document_id": "order-api-checkout-504-2026-11-24",
+              "section": "order-api-checkout-504-2026-11-24#Summary",
+              "vector_score": 0.5391412973404084,
+              "full_text_score": null,
+              "rrf_score": 0.015625
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "case_count": 16,
+        "document_recall_at_5": 1.0,
+        "document_counts": [
+          17,
+          17
+        ],
+        "section_recall_at_5": 0.9411764705882353,
+        "section_counts": [
+          16,
+          17
+        ],
+        "acl_leakage_cases": []
+      }
+    }
+  }
+}
