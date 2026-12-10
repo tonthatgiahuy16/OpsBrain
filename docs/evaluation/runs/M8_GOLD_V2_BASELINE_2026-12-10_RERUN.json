@@ -2,7 +2,7 @@
   "dataset_version": "gold-questions-v2",
   "git_head": "3db05cb1a72f04895a9602ef6313ddd5806a9bd4",
   "code_ref": "3db05cb1a72f04895a9602ef6313ddd5806a9bd4+dirty",
-  "code_ref_limit": "Captured source is identified by the per-file hashes below; no commit contains this snapshot yet.",
+  "code_ref_limit": "The API capture used uncommitted working-tree bytes at 3db05cb+dirty. The selected source, corpus, dataset, and raw files in commit 3ac4f1c are byte-identical after Git CRLF-to-LF normalization; original capture hashes remain below.",
   "snapshot_hash_method": "SHA-256 of compact UTF-8 JSON array of [relative POSIX path, SHA-256 file bytes], sorted by path",
   "code_file_count": 135,
   "code_snapshot_sha256": "5051693618244347848a31b0740773829f1f936e2c04ac09e83caafe7280c38e",
@@ -705,6 +705,23 @@
           "GQ-075"
         ]
       }
+    }
+  },
+  "git_blob_snapshot": {
+    "source_commit": "3ac4f1c087342c4cdbab6ed7c3b78a7edd2a7cc6",
+    "hash_method": "SHA-256 of Git blob bytes; code/corpus snapshots use compact UTF-8 JSON array of [relative POSIX path, blob SHA-256], sorted by path",
+    "code_snapshot_sha256": "3f4677a7212e2bc434977c3a30a03516535c5ccf3e4beba32da6fb66a3ecb1c9",
+    "corpus_snapshot_sha256": "859554f0463a8edec8d71d5681600d823977983fcf1ad421db474061d6f21660",
+    "dataset_sha256": "c058d0a1c53b8297d5bacd08449cb3e8c27aceb31aae351dfe67df0b3cf98652",
+    "run_sha256": {
+      "vector": "dfcb27728c2f31d5f8e10bec70ad165319b44e5a82c1aa1451f67f093ac023c1",
+      "hybrid": "d442e1431fd1b586eb260584d596e8156809520fbdffddd52a7ae3be4869eae7",
+      "hybrid_graph": "d15adcdf5eecbe56ac5ef90af81093acfeddd1a6631ef71692a5803a176be34f"
+    },
+    "line_ending_equivalence": {
+      "identical_files": 110,
+      "crlf_to_lf_only_files": 136,
+      "other_differences": 0
     }
   }
 }
