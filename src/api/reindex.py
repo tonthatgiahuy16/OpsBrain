@@ -23,6 +23,7 @@ from src.models.storage import (
     DocumentVersion,
     ReindexJob,
     ReindexJobItem,
+    ReindexJobItemAttempt,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["ReindexJobs"])
@@ -82,6 +83,80 @@ def _payload_hash(
     return _sha256(serialized.encode("utf-8"))
 
 
+def _safe_failure_message(code: str) -> str:
+    return f"{code.replace('_', ' ').capitalize()}."
+
+
+def _visible_job_status(visible_items: list[ReindexJobItem]) -> str:
+    """Derive reindex job status strictly from ACL-visible items."""
+    if not visible_items:
+        return "completed"
+    queued = sum(1 for item in visible_items if item.processing_status == "queued")
+    running = sum(1 for item in visible_items if item.processing_status == "running")
+    rebuilt = sum(
+        1
+        for item in visible_items
+        if item.processing_status == "succeeded" and item.outcome == "rebuilt"
+    )
+    skipped = sum(
+        1
+        for item in visible_items
+        if item.processing_status == "succeeded" and item.outcome == "skipped"
+    )
+    failed = sum(1 for item in visible_items if item.processing_status == "failed")
+    if running or (queued and (rebuilt or skipped or failed)):
+        return "running"
+    if queued:
+        return "queued"
+    if failed and not (rebuilt or skipped):
+        return "failed"
+    if failed:
+        return "completed_with_errors"
+    return "completed"
+
+
+async def _visible_timestamps(
+    session: AsyncSession,
+    *,
+    organization_id: UUID,
+    visible_items: list[ReindexJobItem],
+    visible_status: str,
+) -> tuple[datetime | None, datetime | None]:
+    """Derive started_at and completed_at strictly from ACL-visible items."""
+    if not visible_items:
+        return None, None
+    item_ids = [item.id for item in visible_items]
+    started_at = await session.scalar(
+        select(ReindexJobItemAttempt.started_at)
+        .where(
+            ReindexJobItemAttempt.organization_id == organization_id,
+            ReindexJobItemAttempt.reindex_job_item_id.in_(item_ids),
+        )
+        .order_by(ReindexJobItemAttempt.started_at.asc())
+        .limit(1)
+    )
+    if started_at is None and visible_status != "queued":
+        non_queued_times = [
+            item.completed_at or item.updated_at
+            for item in visible_items
+            if item.processing_status != "queued"
+            and (item.completed_at is not None or item.updated_at is not None)
+        ]
+        if non_queued_times:
+            started_at = min(non_queued_times)
+
+    completed_at = None
+    if visible_status in ("completed", "completed_with_errors", "failed"):
+        completed_times = [
+            item.completed_at
+            for item in visible_items
+            if item.completed_at is not None
+        ]
+        if completed_times:
+            completed_at = max(completed_times)
+    return started_at, completed_at
+
+
 async def _visible_job_items(
     session: AsyncSession,
     *,
@@ -97,10 +172,12 @@ async def _visible_job_items(
     )
     items = (
         await session.scalars(
-            select(ReindexJobItem).where(
+            select(ReindexJobItem)
+            .where(
                 ReindexJobItem.organization_id == organization_id,
                 ReindexJobItem.reindex_job_id == job_id,
             )
+            .order_by(ReindexJobItem.created_at.asc(), ReindexJobItem.id.asc())
         )
     ).all()
     return [item for item in items if item.document_pk in readable_pks]
@@ -221,15 +298,24 @@ async def create_reindex_job(
                 DerivedConfiguration.status == "active",
             )
         )
+        if configuration is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "configuration_not_found")
     else:
-        configuration = await session.scalar(
-            select(DerivedConfiguration).where(
-                DerivedConfiguration.organization_id == principal.organization_id,
-                DerivedConfiguration.status == "active",
-            ).order_by(DerivedConfiguration.created_at.desc()).limit(1)
+        configurations = list(
+            (
+                await session.scalars(
+                    select(DerivedConfiguration).where(
+                        DerivedConfiguration.organization_id == principal.organization_id,
+                        DerivedConfiguration.status == "active",
+                    )
+                )
+            ).all()
         )
-    if configuration is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "configuration_not_found")
+        if len(configurations) != 1:
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+            )
+        configuration = configurations[0]
 
     allowed_pks = await resolve_readable_document_pks(
         session,
@@ -251,7 +337,9 @@ async def create_reindex_job(
             if document.id in allowed_pks:
                 document_pk_by_id[document.document_id] = document.id
         if len(document_pk_by_id) != len(set(requested_ids)):
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "document_not_found")
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, "reindex_scope_not_found"
+            )
     else:
         rows = await session.execute(
             select(Document).where(
@@ -375,22 +463,84 @@ async def get_reindex_job(
         principal_id=principal.id,
         job_id=job.id,
     )
+    configuration = await session.scalar(
+        select(DerivedConfiguration).where(
+            DerivedConfiguration.organization_id == principal.organization_id,
+            DerivedConfiguration.id == job.configuration_id,
+        )
+    )
+    rebuilt = sum(
+        1
+        for item in visible_items
+        if item.processing_status == "succeeded" and item.outcome == "rebuilt"
+    )
+    skipped = sum(
+        1
+        for item in visible_items
+        if item.processing_status == "succeeded" and item.outcome == "skipped"
+    )
+    failed_items = [
+        item for item in visible_items if item.processing_status == "failed"
+    ]
+    failed = len(failed_items)
+
+    doc_id_by_pk: dict[UUID, str] = {}
+    if failed_items:
+        rows = (
+            await session.execute(
+                select(Document.id, Document.document_id).where(
+                    Document.organization_id == principal.organization_id,
+                    Document.id.in_([item.document_pk for item in failed_items]),
+                )
+            )
+        ).all()
+        doc_id_by_pk = {row[0]: row[1] for row in rows}
+
+    failures = []
+    for item in failed_items:
+        code = item.error_code or "reindex_failed"
+        failures.append(
+            {
+                "document_id": doc_id_by_pk.get(item.document_pk),
+                "code": code,
+                "message": _safe_failure_message(code),
+            }
+        )
+
+    visible_status = _visible_job_status(visible_items)
+    visible_started_at, visible_completed_at = await _visible_timestamps(
+        session,
+        organization_id=principal.organization_id,
+        visible_items=visible_items,
+        visible_status=visible_status,
+    )
+
     return {
         "request_id": resolve_request_id(http_request),
         "job_id": str(job.id),
-        "status": job.status,
+        "status": visible_status,
         "scope_type": job.scope_type,
         "targets": job.targets,
-        "requested_document_count": len(visible_items),
-        "submitted_by_principal_id": str(job.submitted_by_principal_id),
-        "items": [
+        "configuration": (
             {
-                "document_pk": str(item.document_pk),
-                "processing_status": item.processing_status,
-                "outcome": item.outcome,
-                "skip_code": item.skip_code,
-                "error_code": item.error_code,
+                "chunking_version": configuration.chunking_version,
+                "embedding_model": configuration.embedding_model,
+                "embedding_model_revision": configuration.embedding_model_revision,
+                "embedding_dimensions": configuration.embedding_dimensions,
             }
-            for item in visible_items
-        ],
+            if configuration is not None
+            else None
+        ),
+        "summary": {
+            "requested": len(visible_items),
+            "rebuilt": rebuilt,
+            "skipped": skipped,
+            "failed": failed,
+        },
+        "failures": failures,
+        "submitted_at": job.submitted_at.isoformat() if job.submitted_at else None,
+        "started_at": visible_started_at.isoformat() if visible_started_at else None,
+        "completed_at": (
+            visible_completed_at.isoformat() if visible_completed_at else None
+        ),
     }

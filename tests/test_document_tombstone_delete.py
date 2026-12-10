@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,6 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from sqlalchemy.exc import DBAPIError
 
 from src.authorization.rls import set_rls_context
+from src.ingestion.chunking import CHUNKING_VERSION
+from src.ingestion.derived_activation import activate_derived_set
+from src.ingestion.derived_build import build_chunk_derived_set
 from src.ingestion.frontmatter import validate_markdown_document
 from src.ingestion.lifecycle import (
     delete_document,
@@ -14,6 +18,8 @@ from src.ingestion.lifecycle import (
 )
 from src.models.storage import (
     AuditEvent,
+    DerivedConfiguration,
+    DerivedSet,
     Document,
     DocumentVersion,
     DocumentVersionAclEntry,
@@ -618,6 +624,104 @@ async def test_ingest_deleted_document_creates_restore_version(
 
             assert len(restore_events) == 1
             assert restore_events[0].document_version_id == restored.id
+        finally:
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_delete_deactivates_active_derived_sets(
+    migration_database_engine: AsyncEngine,
+):
+    document = validate_markdown_document(
+        SAMPLE_DOCUMENT.read_text(encoding="utf-8"),
+        source_uri=SAMPLE_DOCUMENT.as_uri(),
+    )
+    organization_id = uuid4()
+    principal_id = uuid4()
+    reviewer_id = uuid4()
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            session.add(
+                Organization(
+                    id=organization_id,
+                    organization_key=f"test-{organization_id}",
+                    display_name="Delete Deactivation Org",
+                    status="active",
+                )
+            )
+            session.add_all(
+                [
+                    Principal(
+                        id=principal_id,
+                        organization_id=organization_id,
+                        principal_key=f"author-{principal_id}",
+                        principal_kind="user",
+                        display_name="Author",
+                        status="active",
+                    ),
+                    Principal(
+                        id=reviewer_id,
+                        organization_id=organization_id,
+                        principal_key=f"reviewer-{reviewer_id}",
+                        principal_kind="user",
+                        display_name="Reviewer",
+                        status="active",
+                    ),
+                ]
+            )
+            await session.flush()
+
+            created = await ingest_validated_document(
+                session,
+                organization_id=organization_id,
+                actor_principal_id=principal_id,
+                document=document,
+            )
+            version = await session.get(DocumentVersion, created.document_version_id)
+            version.review_state = "approved"
+            payload = {"max_characters": 1200}
+            config = DerivedConfiguration(
+                id=uuid4(),
+                organization_id=organization_id,
+                configuration_key=f"cfg-{uuid4()}",
+                chunking_version=CHUNKING_VERSION,
+                configuration_payload=payload,
+                configuration_hash=sha256(
+                    repr(sorted(payload.items())).encode()
+                ).hexdigest(),
+                status="active",
+                created_by_principal_id=principal_id,
+            )
+            session.add(config)
+            await session.flush()
+
+            derived_set = await build_chunk_derived_set(
+                session,
+                organization_id=organization_id,
+                document_pk=created.document_pk,
+                document_version_id=created.document_version_id,
+                configuration_id=config.id,
+            )
+            await activate_derived_set(
+                session,
+                organization_id=organization_id,
+                derived_set_id=derived_set.id,
+            )
+            assert derived_set.is_active is True
+
+            await delete_document(
+                session,
+                organization_id=organization_id,
+                actor_principal_id=reviewer_id,
+                document_id="fraud-service",
+            )
+            await session.flush()
+            await session.refresh(derived_set)
+            assert derived_set.is_active is False
         finally:
             await session.close()
             await transaction.rollback()

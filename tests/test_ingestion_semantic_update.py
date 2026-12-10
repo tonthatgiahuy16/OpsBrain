@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,14 +8,18 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from src.authorization.rls import set_rls_context
+from src.ingestion.chunking import CHUNKING_VERSION
+from src.ingestion.derived_activation import activate_derived_set
+from src.ingestion.derived_build import build_chunk_derived_set
 from src.ingestion.frontmatter import validate_markdown_document
 from src.ingestion.lifecycle import ingest_validated_document
 from src.models.storage import (
+    AuditEvent,
+    DerivedConfiguration,
     Document,
     DocumentVersion,
     Organization,
     Principal,
-    AuditEvent,
 )
 
 
@@ -426,6 +431,102 @@ async def test_failed_update_preserves_current_version_and_history(
             assert versions[0].id == created.document_version_id
             assert versions[0].version_number == 1
             assert versions[0].markdown_body == original_document.body
+        finally:
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_semantic_update_deactivates_previous_active_derived_sets(
+    migration_database_engine: AsyncEngine,
+):
+    markdown = SAMPLE_DOCUMENT.read_text(encoding="utf-8")
+    changed_markdown = markdown.replace(
+        "returns a risk decision",
+        "returns an updated risk decision",
+        1,
+    )
+    original_document = validate_markdown_document(
+        markdown, source_uri=SAMPLE_DOCUMENT.as_uri(),
+    )
+    changed_document = validate_markdown_document(
+        changed_markdown, source_uri=SAMPLE_DOCUMENT.as_uri(),
+    )
+
+    organization_id = uuid4()
+    principal_id = uuid4()
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            session.add(
+                Organization(
+                    id=organization_id,
+                    organization_key=f"test-{organization_id}",
+                    display_name="Update Deactivation Org",
+                    status="active",
+                )
+            )
+            session.add(
+                Principal(
+                    id=principal_id,
+                    organization_id=organization_id,
+                    principal_key=f"test-user-{principal_id}",
+                    principal_kind="user",
+                    display_name="User",
+                    status="active",
+                )
+            )
+            await session.flush()
+
+            created = await ingest_validated_document(
+                session,
+                organization_id=organization_id,
+                actor_principal_id=principal_id,
+                document=original_document,
+            )
+            version = await session.get(DocumentVersion, created.document_version_id)
+            version.review_state = "approved"
+            payload = {"max_characters": 1200}
+            config = DerivedConfiguration(
+                id=uuid4(),
+                organization_id=organization_id,
+                configuration_key=f"cfg-{uuid4()}",
+                chunking_version=CHUNKING_VERSION,
+                configuration_payload=payload,
+                configuration_hash=sha256(
+                    repr(sorted(payload.items())).encode()
+                ).hexdigest(),
+                status="active",
+                created_by_principal_id=principal_id,
+            )
+            session.add(config)
+            await session.flush()
+
+            derived_set = await build_chunk_derived_set(
+                session,
+                organization_id=organization_id,
+                document_pk=created.document_pk,
+                document_version_id=created.document_version_id,
+                configuration_id=config.id,
+            )
+            await activate_derived_set(
+                session,
+                organization_id=organization_id,
+                derived_set_id=derived_set.id,
+            )
+            assert derived_set.is_active is True
+
+            await ingest_validated_document(
+                session,
+                organization_id=organization_id,
+                actor_principal_id=principal_id,
+                document=changed_document,
+            )
+            await session.flush()
+            await session.refresh(derived_set)
+            assert derived_set.is_active is False
         finally:
             await session.close()
             await transaction.rollback()

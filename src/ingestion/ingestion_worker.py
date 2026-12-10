@@ -5,7 +5,7 @@ and persisting each item run in separate database transactions so partial
 successes remain durable even when another item in the batch fails.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -18,12 +18,15 @@ from src.ingestion.frontmatter import (
     OPTIONAL_REFERENCE_TYPES,
     REQUIRED_REFERENCE_TYPES,
     ValidatedMarkdownDocument,
-    ValidationWarning,
-    validate_document_batch,
     validate_markdown_document,
 )
 from src.ingestion.lifecycle import ingest_validated_document
-from src.models.storage import IngestionJob, IngestionJobAttempt, IngestionJobItem
+from src.models.storage import (
+    Document,
+    IngestionJob,
+    IngestionJobAttempt,
+    IngestionJobItem,
+)
 
 SessionFactory = Callable[[], AbstractAsyncContextManager[AsyncSession]]
 
@@ -52,26 +55,18 @@ class _PreparedItem:
     document: ValidatedMarkdownDocument | None
     warnings: list[dict[str, object]]
     errors: list[dict[str, object]]
+    external_required_refs: tuple[tuple[str, str], ...] = ()
 
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _format_warning(warning: ValidationWarning) -> dict[str, object]:
-    return {
-        "code": warning.code,
-        "field_name": warning.field_name,
-        "reference_id": warning.reference_id,
-        "message": warning.message,
-    }
-
-
 def _check_single_document_relationships(
     document: ValidatedMarkdownDocument,
-    documents_by_id: dict[str, ValidatedMarkdownDocument],
+    document_types_by_id: Mapping[str, str],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    """Validate one document's relationships against the batch identity map."""
+    """Validate one document's relationships against batch and stored types."""
     doc_id = document.frontmatter.document_id
     doc_type = document.frontmatter.document_type
     required_fields = REQUIRED_REFERENCE_TYPES.get(doc_type, {})
@@ -90,15 +85,15 @@ def _check_single_document_relationships(
 
     for field_name, expected_type in required_fields.items():
         for reference_id in getattr(document.frontmatter, field_name):
-            referenced = documents_by_id.get(reference_id)
-            if referenced is None:
+            referenced_type = document_types_by_id.get(reference_id)
+            if referenced_type is None:
                 return [], [
                     {
                         "code": "required_reference_error",
-                        "message": "required reference target is missing from batch",
+                        "message": "required reference target is missing from batch and database",
                     }
                 ]
-            if referenced.frontmatter.document_type != expected_type:
+            if referenced_type != expected_type:
                 return [], [
                     {
                         "code": "required_reference_error",
@@ -109,8 +104,8 @@ def _check_single_document_relationships(
     warnings: list[dict[str, object]] = []
     for field_name, expected_type in optional_fields.items():
         for reference_id in getattr(document.frontmatter, field_name):
-            referenced = documents_by_id.get(reference_id)
-            if referenced is None:
+            referenced_type = document_types_by_id.get(reference_id)
+            if referenced_type is None:
                 warnings.append(
                     {
                         "code": "broken_optional_reference",
@@ -120,7 +115,7 @@ def _check_single_document_relationships(
                     }
                 )
                 continue
-            if referenced.frontmatter.document_type != expected_type:
+            if referenced_type != expected_type:
                 return [], [
                     {
                         "code": "relationship_validation_error",
@@ -131,10 +126,15 @@ def _check_single_document_relationships(
     return warnings, []
 
 
-def _prepare_batch(
+def _parse_batch_items(
     raw_items: tuple[tuple[UUID, int, str, str], ...],
-) -> list[_PreparedItem]:
-    """Parse and validate batch items using ``validate_document_batch``."""
+) -> tuple[
+    dict[UUID, ValidatedMarkdownDocument],
+    dict[UUID, list[dict[str, object]]],
+    dict[str, ValidatedMarkdownDocument],
+    set[UUID],
+    list[tuple[UUID, ValidatedMarkdownDocument]],
+]:
     parsed_by_item_id: dict[UUID, ValidatedMarkdownDocument] = {}
     parse_errors_by_item_id: dict[UUID, list[dict[str, object]]] = {}
 
@@ -163,42 +163,85 @@ def _prepare_batch(
         documents_by_id[doc_id] = doc
         unique_valid_items.append((item_id, doc))
 
+    return (
+        parsed_by_item_id,
+        parse_errors_by_item_id,
+        documents_by_id,
+        duplicate_item_ids,
+        unique_valid_items,
+    )
+
+
+def _missing_reference_ids(
+    unique_valid_items: list[tuple[UUID, ValidatedMarkdownDocument]],
+    documents_by_id: Mapping[str, ValidatedMarkdownDocument],
+) -> set[str]:
+    missing: set[str] = set()
+    for _, doc in unique_valid_items:
+        doc_type = doc.frontmatter.document_type
+        fields = (
+            *REQUIRED_REFERENCE_TYPES.get(doc_type, {}),
+            *OPTIONAL_REFERENCE_TYPES.get(doc_type, {}),
+        )
+        for field_name in fields:
+            for ref_id in getattr(doc.frontmatter, field_name):
+                if ref_id not in documents_by_id and ref_id != doc.frontmatter.document_id:
+                    missing.add(ref_id)
+    return missing
+
+
+async def _load_existing_document_types(
+    session_factory: SessionFactory,
+    *,
+    organization_id: UUID,
+    document_ids: set[str],
+) -> dict[str, str]:
+    """Resolve active stored document types in the same organization."""
+    if not document_ids:
+        return {}
+    async with session_factory() as session:
+        rows = (
+            await session.execute(
+                select(Document.document_id, Document.document_type).where(
+                    Document.organization_id == organization_id,
+                    Document.document_id.in_(document_ids),
+                    Document.record_state == "active",
+                    Document.current_version_id.is_not(None),
+                )
+            )
+        ).all()
+        return {doc_id: doc_type for doc_id, doc_type in rows}
+
+
+def _prepare_batch(
+    raw_items: tuple[tuple[UUID, int, str, str], ...],
+    *,
+    existing_document_types: Mapping[str, str] | None = None,
+) -> list[_PreparedItem]:
+    """Parse and validate batch items against batch and active stored targets."""
+    (
+        parsed_by_item_id,
+        parse_errors_by_item_id,
+        documents_by_id,
+        duplicate_item_ids,
+        unique_valid_items,
+    ) = _parse_batch_items(raw_items)
+
+    known_types: dict[str, str] = dict(existing_document_types or {})
+    for doc_id, doc in documents_by_id.items():
+        known_types[doc_id] = doc.frontmatter.document_type
+
     warnings_by_doc_id: dict[str, list[dict[str, object]]] = {}
     rel_errors_by_item_id: dict[UUID, list[dict[str, object]]] = {}
 
-    if unique_valid_items:
-        candidate_docs = [doc for _, doc in unique_valid_items]
-        try:
-            batch_result = validate_document_batch(candidate_docs)
-            for warning in batch_result.warnings:
-                warnings_by_doc_id.setdefault(warning.document_id, []).append(
-                    _format_warning(warning)
-                )
-        except ValueError:
-            # At least one item has a relationship failure; isolate per item so
-            # valid documents in the same batch still proceed independently.
-            surviving_docs: list[ValidatedMarkdownDocument] = []
-            for item_id, doc in unique_valid_items:
-                item_warnings, item_errors = _check_single_document_relationships(
-                    doc, documents_by_id
-                )
-                if item_errors:
-                    rel_errors_by_item_id[item_id] = item_errors
-                else:
-                    surviving_docs.append(doc)
-                    if item_warnings:
-                        warnings_by_doc_id[doc.frontmatter.document_id] = item_warnings
-
-            if surviving_docs:
-                try:
-                    batch_result = validate_document_batch(surviving_docs)
-                    warnings_by_doc_id = {}
-                    for warning in batch_result.warnings:
-                        warnings_by_doc_id.setdefault(warning.document_id, []).append(
-                            _format_warning(warning)
-                        )
-                except ValueError:
-                    pass
+    for item_id, doc in unique_valid_items:
+        item_warnings, item_errors = _check_single_document_relationships(
+            doc, known_types
+        )
+        if item_errors:
+            rel_errors_by_item_id[item_id] = item_errors
+        elif item_warnings:
+            warnings_by_doc_id[doc.frontmatter.document_id] = item_warnings
 
     prepared: list[_PreparedItem] = []
     for item_id, item_index, source_uri, _ in raw_items:
@@ -244,6 +287,14 @@ def _prepare_batch(
             )
             continue
         doc = parsed_by_item_id[item_id]
+        external_required_refs = tuple(
+            (ref_id, expected_type)
+            for field_name, expected_type in REQUIRED_REFERENCE_TYPES.get(
+                doc.frontmatter.document_type, {}
+            ).items()
+            for ref_id in getattr(doc.frontmatter, field_name)
+            if ref_id not in documents_by_id
+        )
         prepared.append(
             _PreparedItem(
                 item_id=item_id,
@@ -252,6 +303,7 @@ def _prepare_batch(
                 document=doc,
                 warnings=warnings_by_doc_id.get(doc.frontmatter.document_id, []),
                 errors=[],
+                external_required_refs=external_required_refs,
             )
         )
     return prepared
@@ -405,6 +457,48 @@ async def _record_item_failure(
         await session.commit()
 
 
+async def _check_stored_required_references(
+    session: AsyncSession,
+    *,
+    organization_id: UUID,
+    external_required_refs: tuple[tuple[str, str], ...],
+) -> list[dict[str, object]]:
+    """Re-verify external required targets under FOR SHARE in the write tx."""
+    if not external_required_refs:
+        return []
+    ref_ids = list(dict.fromkeys(ref_id for ref_id, _ in external_required_refs))
+    rows = (
+        await session.execute(
+            select(Document.document_id, Document.document_type)
+            .where(
+                Document.organization_id == organization_id,
+                Document.document_id.in_(ref_ids),
+                Document.record_state == "active",
+                Document.current_version_id.is_not(None),
+            )
+            .with_for_update(read=True)
+        )
+    ).all()
+    active_types = {doc_id: doc_type for doc_id, doc_type in rows}
+    for ref_id, expected_type in external_required_refs:
+        referenced_type = active_types.get(ref_id)
+        if referenced_type is None:
+            return [
+                {
+                    "code": "required_reference_error",
+                    "message": "required reference target is missing from batch and database",
+                }
+            ]
+        if referenced_type != expected_type:
+            return [
+                {
+                    "code": "required_reference_error",
+                    "message": "required reference target has invalid document_type",
+                }
+            ]
+    return []
+
+
 async def _process_prepared_item(
     session_factory: SessionFactory,
     *,
@@ -427,30 +521,39 @@ async def _process_prepared_item(
         )
         return
 
+    ref_errors: list[dict[str, object]] = []
     try:
         async with session_factory() as session:
             await _lock_active_job(session, claimed=claimed)
-            result = await ingest_validated_document(
+            ref_errors = await _check_stored_required_references(
                 session,
                 organization_id=claimed.organization_id,
-                actor_principal_id=claimed.submitted_by_principal_id,
-                document=prepared.document,
+                external_required_refs=prepared.external_required_refs,
             )
-            item = await session.scalar(
-                select(IngestionJobItem).where(
-                    IngestionJobItem.organization_id == claimed.organization_id,
-                    IngestionJobItem.id == prepared.item_id,
+            if ref_errors:
+                await session.rollback()
+            else:
+                result = await ingest_validated_document(
+                    session,
+                    organization_id=claimed.organization_id,
+                    actor_principal_id=claimed.submitted_by_principal_id,
+                    document=prepared.document,
                 )
-            )
-            if item is not None:
-                item.document_id = doc_id
-                item.document_pk = result.document_pk
-                item.document_version_id = result.document_version_id
-                item.processing_status = "succeeded"
-                item.outcome = result.outcome
-                item.warnings = prepared.warnings
-                item.completed_at = _utcnow()
-            await session.commit()
+                item = await session.scalar(
+                    select(IngestionJobItem).where(
+                        IngestionJobItem.organization_id == claimed.organization_id,
+                        IngestionJobItem.id == prepared.item_id,
+                    )
+                )
+                if item is not None:
+                    item.document_id = doc_id
+                    item.document_pk = result.document_pk
+                    item.document_version_id = result.document_version_id
+                    item.processing_status = "succeeded"
+                    item.outcome = result.outcome
+                    item.warnings = prepared.warnings
+                    item.completed_at = _utcnow()
+                await session.commit()
     except _FencedAttempt:
         raise
     except Exception:
@@ -460,6 +563,16 @@ async def _process_prepared_item(
             item_id=prepared.item_id,
             document_id=doc_id,
             errors=[{"code": "ingestion_error", "message": "document ingestion failed"}],
+        )
+        return
+
+    if ref_errors:
+        await _record_item_failure(
+            session_factory,
+            claimed=claimed,
+            item_id=prepared.item_id,
+            document_id=doc_id,
+            errors=ref_errors,
         )
 
 
@@ -517,6 +630,40 @@ async def _finalize_job(
         await session.commit()
 
 
+async def _release_failed_prepare_attempt(
+    session_factory: SessionFactory,
+    *,
+    claimed: _ClaimedJob,
+    error_code: str = "batch_prepare_failed",
+) -> None:
+    """Record a retryable attempt failure and re-queue the job if still fenced."""
+    async with session_factory() as session:
+        try:
+            job = await _lock_active_job(session, claimed=claimed)
+        except _FencedAttempt:
+            await session.rollback()
+            raise
+        now = _utcnow()
+        attempt = await session.scalar(
+            select(IngestionJobAttempt)
+            .where(
+                IngestionJobAttempt.organization_id == claimed.organization_id,
+                IngestionJobAttempt.id == claimed.attempt_id,
+            )
+            .with_for_update()
+        )
+        if attempt is not None:
+            attempt.status = "failed"
+            attempt.retryable = True
+            attempt.error_code = error_code
+            attempt.error_message = "batch preparation failed"
+            attempt.completed_at = now
+        job.status = "queued"
+        job.started_at = None
+        job.active_attempt_id = None
+        await session.commit()
+
+
 async def process_next_ingestion_job(
     session_factory: SessionFactory,
     *,
@@ -530,8 +677,29 @@ async def process_next_ingestion_job(
     if claimed is None:
         return None
 
-    prepared_items = _prepare_batch(claimed.all_items)
     try:
+        try:
+            _, _, documents_by_id, _, unique_valid_items = _parse_batch_items(
+                claimed.all_items
+            )
+            existing_document_types = await _load_existing_document_types(
+                session_factory,
+                organization_id=claimed.organization_id,
+                document_ids=_missing_reference_ids(unique_valid_items, documents_by_id),
+            )
+            prepared_items = _prepare_batch(
+                claimed.all_items,
+                existing_document_types=existing_document_types,
+            )
+        except _FencedAttempt:
+            raise
+        except Exception:
+            await _release_failed_prepare_attempt(
+                session_factory,
+                claimed=claimed,
+            )
+            raise
+
         for prepared in prepared_items:
             if prepared.item_id not in claimed.queued_item_ids:
                 continue

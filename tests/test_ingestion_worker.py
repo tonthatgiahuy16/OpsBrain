@@ -591,3 +591,470 @@ async def test_fenced_worker_cannot_process_or_finalize_after_reclaim():
     finally:
         await engine_a.dispose()
         await engine_b.dispose()
+
+
+@pytest.mark.asyncio
+async def test_worker_resolves_required_reference_from_active_stored_documents_only(
+    migration_database_engine,
+):
+    from src.ingestion.frontmatter import validate_markdown_document
+    from src.ingestion.lifecycle import delete_document, ingest_validated_document
+
+    incident_markdown = """---
+schema_version: 1
+document_id: payment-service-db-timeout-2026-12-10
+document_type: incident
+title: Payment Service DB Timeout
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - payment-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+    wrong_type_postmortem = """---
+schema_version: 1
+document_id: wrong-type-postmortem
+document_type: postmortem
+title: Postmortem Referencing Service As Incident
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+incident_refs:
+  - payment-service
+---
+
+# Summary
+"""
+    deleted_target_incident = """---
+schema_version: 1
+document_id: deleted-target-incident
+document_type: incident
+title: Incident Referencing Deleted Service
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - fraud-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+    cross_org_incident = """---
+schema_version: 1
+document_id: cross-org-incident
+document_type: incident
+title: Incident Referencing Service In Another Org
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - checkout-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            org, principal, job = await _seed_queued_job(
+                session,
+                documents=[
+                    ("obsidian://vault/incident.md", incident_markdown),
+                    ("obsidian://vault/wrong-type-pm.md", wrong_type_postmortem),
+                    ("obsidian://vault/deleted-target.md", deleted_target_incident),
+                    ("obsidian://vault/cross-org.md", cross_org_incident),
+                ],
+            )
+            # Active target in same org -> payment-service
+            await ingest_validated_document(
+                session,
+                organization_id=org.id,
+                actor_principal_id=principal.id,
+                document=validate_markdown_document(
+                    PAYMENT_SERVICE_DOC.read_text(encoding="utf-8"),
+                    source_uri="obsidian://vault/payment-service.md",
+                ),
+            )
+            # Deleted target in same org -> fraud-service
+            await ingest_validated_document(
+                session,
+                organization_id=org.id,
+                actor_principal_id=principal.id,
+                document=validate_markdown_document(
+                    SERVICE_DOC.read_text(encoding="utf-8"),
+                    source_uri="obsidian://vault/fraud-service.md",
+                ),
+            )
+            await delete_document(
+                session,
+                organization_id=org.id,
+                actor_principal_id=principal.id,
+                document_id="fraud-service",
+            )
+            # Active target in a DIFFERENT org -> checkout-service
+            other_org = Organization(
+                id=uuid4(),
+                organization_key=f"other-{uuid4()}",
+                display_name="Other Org",
+                status="active",
+            )
+            other_principal = Principal(
+                id=uuid4(),
+                organization_id=other_org.id,
+                principal_key=f"other-user-{uuid4()}",
+                principal_kind="user",
+                display_name="Other",
+                status="active",
+            )
+            session.add_all([other_org, other_principal])
+            await session.flush()
+            await ingest_validated_document(
+                session,
+                organization_id=other_org.id,
+                actor_principal_id=other_principal.id,
+                document=validate_markdown_document(
+                    CHECKOUT_SERVICE_DOC.read_text(encoding="utf-8"),
+                    source_uri="obsidian://other/checkout-service.md",
+                ),
+            )
+            job_id = job.id
+            org_id = org.id
+            await session.commit()
+
+            assert await process_next_ingestion_job(_session_factory_on(connection)) == job_id
+            session.expire_all()
+
+            refreshed_job = await session.get(IngestionJob, job_id)
+            assert refreshed_job.status == "completed_with_errors"
+            items = (
+                await session.scalars(
+                    select(IngestionJobItem)
+                    .where(
+                        IngestionJobItem.organization_id == org_id,
+                        IngestionJobItem.ingestion_job_id == job_id,
+                    )
+                    .order_by(IngestionJobItem.item_index.asc())
+                )
+            ).all()
+            assert items[0].processing_status == "succeeded"
+            assert items[0].outcome == "created"
+            assert all(item.processing_status == "failed" for item in items[1:])
+            assert all(
+                item.errors[0]["code"] == "required_reference_error"
+                for item in items[1:]
+            )
+        finally:
+            await session.close()
+            await transaction.rollback()
+
+
+def test_prepare_batch_uses_existing_document_types_without_overriding_batch():
+    incident_markdown = """---
+schema_version: 1
+document_id: single-incident
+document_type: incident
+title: Single Incident
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - payment-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+    prepared = _prepare_batch(
+        ((uuid4(), 0, "obsidian://vault/single-incident.md", incident_markdown),),
+        existing_document_types={"payment-service": "service"},
+    )
+    assert len(prepared) == 1
+    assert prepared[0].errors == []
+    assert prepared[0].warnings == []
+    assert prepared[0].external_required_refs == (("payment-service", "service"),)
+
+    same_batch = _prepare_batch(
+        (
+            (uuid4(), 0, "obsidian://vault/single-incident.md", incident_markdown),
+            (
+                uuid4(),
+                1,
+                "obsidian://vault/payment-service.md",
+                PAYMENT_SERVICE_DOC.read_text(encoding="utf-8"),
+            ),
+        ),
+        existing_document_types={},
+    )
+    assert same_batch[0].external_required_refs == ()
+
+
+@pytest.mark.asyncio
+async def test_worker_releases_claimed_job_when_db_reference_lookup_fails(
+    migration_database_engine,
+    monkeypatch,
+):
+    from src.ingestion.frontmatter import validate_markdown_document
+    from src.ingestion.lifecycle import ingest_validated_document
+
+    incident_markdown = """---
+schema_version: 1
+document_id: prepare-retry-incident
+document_type: incident
+title: Prepare Retry Incident
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - payment-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            org, principal, job = await _seed_queued_job(
+                session,
+                documents=[("obsidian://vault/incident.md", incident_markdown)],
+            )
+            await ingest_validated_document(
+                session,
+                organization_id=org.id,
+                actor_principal_id=principal.id,
+                document=validate_markdown_document(
+                    PAYMENT_SERVICE_DOC.read_text(encoding="utf-8"),
+                    source_uri="obsidian://vault/payment-service.md",
+                ),
+            )
+            job_id = job.id
+            org_id = org.id
+            await session.commit()
+
+            real_loader = ingestion_worker._load_existing_document_types
+            calls = 0
+
+            async def fail_once(*args, **kwargs):
+                nonlocal calls
+                calls += 1
+                if calls == 1:
+                    raise RuntimeError("transient reference lookup failure")
+                return await real_loader(*args, **kwargs)
+
+            monkeypatch.setattr(
+                ingestion_worker, "_load_existing_document_types", fail_once
+            )
+
+            with pytest.raises(RuntimeError, match="transient reference lookup failure"):
+                await process_next_ingestion_job(
+                    _session_factory_on(connection), stale_after_seconds=300
+                )
+
+            session.expire_all()
+            released_job = await session.get(IngestionJob, job_id)
+            assert released_job.status == "queued"
+            assert released_job.started_at is None
+            assert released_job.active_attempt_id is None
+            first_attempt = await session.scalar(
+                select(IngestionJobAttempt).where(
+                    IngestionJobAttempt.organization_id == org_id,
+                    IngestionJobAttempt.ingestion_job_id == job_id,
+                    IngestionJobAttempt.attempt_number == 1,
+                )
+            )
+            assert first_attempt is not None
+            assert first_attempt.status == "failed"
+            assert first_attempt.retryable is True
+            assert first_attempt.error_code == "batch_prepare_failed"
+
+            # Next worker picks up the released job immediately without waiting for stale expiry.
+            assert (
+                await process_next_ingestion_job(
+                    _session_factory_on(connection), stale_after_seconds=300
+                )
+                == job_id
+            )
+            session.expire_all()
+            completed_job = await session.get(IngestionJob, job_id)
+            assert completed_job.status == "completed"
+        finally:
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_worker_fences_prepare_failure_after_reclaim(monkeypatch):
+    from types import SimpleNamespace
+
+    claimed = SimpleNamespace(
+        job_id=uuid4(),
+        organization_id=uuid4(),
+        submitted_by_principal_id=uuid4(),
+        attempt_id=uuid4(),
+        all_items=((uuid4(), 0, "obsidian://vault/doc.md", "---\n"),),
+        queued_item_ids=frozenset(),
+    )
+
+    async def fake_claim(*_args, **_kwargs):
+        return claimed
+
+    async def fake_load(*_args, **_kwargs):
+        raise RuntimeError("lookup failed after reclaim")
+
+    async def fake_release(*_args, **_kwargs):
+        raise _FencedAttempt("fenced")
+
+    monkeypatch.setattr(ingestion_worker, "_claim_next_job", fake_claim)
+    monkeypatch.setattr(ingestion_worker, "_load_existing_document_types", fake_load)
+    monkeypatch.setattr(
+        ingestion_worker, "_release_failed_prepare_attempt", fake_release
+    )
+
+    assert await process_next_ingestion_job(lambda: None) is None
+
+
+@pytest.mark.asyncio
+async def test_worker_rejects_item_when_stored_required_target_is_deleted_before_item_write(
+    migration_database_engine,
+    monkeypatch,
+):
+    from src.ingestion.frontmatter import validate_markdown_document
+    from src.ingestion.lifecycle import delete_document, ingest_validated_document
+
+    incident_markdown = """---
+schema_version: 1
+document_id: toctou-deleted-target-incident
+document_type: incident
+title: Incident Referencing Service Deleted Mid-Worker
+document_status: active
+review_state: in_review
+owner_team: payments-platform
+provenance_type: synthetic
+access_scope: organization
+severity: sev2
+incident_status: mitigated
+affected_service_refs:
+  - payment-service
+started_at: 2026-12-10T01:00:00Z
+---
+
+# Summary
+"""
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            org, principal, job = await _seed_queued_job(
+                session,
+                documents=[("obsidian://vault/incident.md", incident_markdown)],
+            )
+            await ingest_validated_document(
+                session,
+                organization_id=org.id,
+                actor_principal_id=principal.id,
+                document=validate_markdown_document(
+                    PAYMENT_SERVICE_DOC.read_text(encoding="utf-8"),
+                    source_uri="obsidian://vault/payment-service.md",
+                ),
+            )
+            job_id = job.id
+            org_id = org.id
+            principal_id = principal.id
+            await session.commit()
+
+            real_loader = ingestion_worker._load_existing_document_types
+            factory = _session_factory_on(connection)
+
+            async def load_then_delete_target(*args, **kwargs):
+                loaded = await real_loader(*args, **kwargs)
+                async with factory() as del_session:
+                    await delete_document(
+                        del_session,
+                        organization_id=org_id,
+                        actor_principal_id=principal_id,
+                        document_id="payment-service",
+                    )
+                    await del_session.commit()
+                return loaded
+
+            monkeypatch.setattr(
+                ingestion_worker, "_load_existing_document_types", load_then_delete_target
+            )
+
+            assert await process_next_ingestion_job(factory) == job_id
+            session.expire_all()
+
+            refreshed_job = await session.get(IngestionJob, job_id)
+            assert refreshed_job.status == "failed"
+
+            item = await session.scalar(
+                select(IngestionJobItem).where(
+                    IngestionJobItem.organization_id == org_id,
+                    IngestionJobItem.ingestion_job_id == job_id,
+                )
+            )
+            assert item is not None
+            assert item.processing_status == "failed"
+            assert item.outcome == "failed"
+            assert item.document_pk is None
+            assert item.errors == [
+                {
+                    "code": "required_reference_error",
+                    "message": "required reference target is missing from batch and database",
+                }
+            ]
+            stored_incident = await session.scalar(
+                select(Document).where(
+                    Document.organization_id == org_id,
+                    Document.document_id == "toctou-deleted-target-incident",
+                )
+            )
+            assert stored_incident is None
+        finally:
+            await session.close()
+            await transaction.rollback()

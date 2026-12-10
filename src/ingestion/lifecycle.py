@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.ingestion.acl import copy_version_acl, materialize_version_acl
@@ -12,7 +12,7 @@ from src.ingestion.canonicalization import (
     canonical_content_hash,
 )
 from src.ingestion.frontmatter import ValidatedMarkdownDocument
-from src.models.storage import AuditEvent, Document, DocumentVersion
+from src.models.storage import AuditEvent, DerivedSet, Document, DocumentVersion
 
 from datetime import datetime, timezone
 
@@ -24,6 +24,24 @@ class IngestionResult:
     document_version_id: UUID
     version_number: int
     content_hash: str
+
+
+async def _deactivate_active_derived_sets(
+    session: AsyncSession,
+    *,
+    organization_id: UUID,
+    document_pk: UUID,
+) -> None:
+    """Deactivate active derived sets for a document when its current version changes."""
+    await session.execute(
+        update(DerivedSet)
+        .where(
+            DerivedSet.organization_id == organization_id,
+            DerivedSet.document_pk == document_pk,
+            DerivedSet.is_active.is_(True),
+        )
+        .values(is_active=False)
+    )
 
 
 async def _append_ingestion_audit_event(
@@ -135,6 +153,12 @@ async def delete_document(
     stored_document.deleted_at = datetime.now(timezone.utc)
     stored_document.deleted_by_principal_id = actor_principal_id
     stored_document.current_version_id = tombstone_id
+
+    await _deactivate_active_derived_sets(
+        session,
+        organization_id=organization_id,
+        document_pk=stored_document.id,
+    )
 
     await _append_ingestion_audit_event(
         session,
@@ -313,6 +337,11 @@ async def ingest_validated_document(
             accepted_document.source_uri
         )
         stored_document.current_version_id = version_id
+        await _deactivate_active_derived_sets(
+            session,
+            organization_id=organization_id,
+            document_pk=stored_document.id,
+        )
         await session.flush()
         await _append_ingestion_audit_event(
             session,

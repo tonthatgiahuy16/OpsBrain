@@ -23,6 +23,7 @@ _ERROR_MESSAGES: dict[str, str] = {
     "ingestion_forbidden": "Principal lacks document:ingest capability.",
     "reindex_forbidden": "Principal lacks index:rebuild capability.",
     "document_not_found": "Document was not found.",
+    "reindex_scope_not_found": "Requested reindex document scope was not found.",
     "ingestion_job_not_found": "Ingestion job was not found.",
     "reindex_job_not_found": "Reindex job was not found.",
     "idempotency_key_required": "Idempotency-Key header is required.",

@@ -27,6 +27,9 @@ from src.models.storage import (
     Organization,
     Principal,
     PrincipalRoleMembership,
+    ReindexJob,
+    ReindexJobItem,
+    ReindexJobItemAttempt,
     Role,
     RoleCapability,
 )
@@ -451,7 +454,7 @@ async def test_restricted_document_returns_404(migration_database_engine):
             )
 
             assert response.status_code == 404
-            assert response.json()["error"]["code"] == "document_not_found"
+            assert response.json()["error"]["code"] == "reindex_scope_not_found"
         finally:
             app.dependency_overrides.clear()
             await session.close()
@@ -492,11 +495,28 @@ async def test_get_job_filters_items_by_acl_and_enforces_index_read(
             _configure_endpoint(session, principal=principals["reader"])
             reader_view = await _get_reindex(job_id)
             assert reader_view.status_code == 200
-            assert reader_view.json()["request_id"] == reader_view.headers["X-Request-Id"]
-            assert reader_view.json()["requested_document_count"] == 1
-            visible_pks = {item["document_pk"] for item in reader_view.json()["items"]}
-            assert visible_pks == {str(org_ingested.document_pk)}
-            assert str(restricted_ingested.document_pk) not in visible_pks
+            reader_body = reader_view.json()
+            assert reader_body["request_id"] == reader_view.headers["X-Request-Id"]
+            assert reader_body["scope_type"] == "documents"
+            assert reader_body["targets"] == ["chunks"]
+            assert reader_body["configuration"] == {
+                "chunking_version": "v1",
+                "embedding_model": "nomic-embed-text",
+                "embedding_model_revision": None,
+                "embedding_dimensions": 768,
+            }
+            assert reader_body["summary"] == {
+                "requested": 1,
+                "rebuilt": 0,
+                "skipped": 0,
+                "failed": 0,
+            }
+            assert reader_body["status"] == "queued"
+            assert reader_body["failures"] == []
+            assert reader_body["submitted_at"] is not None
+            assert reader_body["started_at"] is None
+            assert reader_body["completed_at"] is None
+            assert str(restricted_ingested.document_pk) not in reader_view.text
 
             # Outsider without index:read receives 404 without disclosing job existence.
             _configure_endpoint(session, principal=principals["outsider"])
@@ -680,6 +700,418 @@ async def test_reindex_scope_validation_rules(migration_database_engine):
             assert org_with_ids.json()["error"]["code"] == "validation_failed"
             assert blank_reason.status_code == 422
             assert blank_reason.json()["error"]["code"] == "validation_failed"
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_reindex_requires_exactly_one_active_configuration_when_omitted(
+    migration_database_engine,
+):
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals, _, _ = await _seed_reindex_context(session)
+            admin = principals["admin"]
+            _configure_endpoint(session, principal=admin)
+
+            payload_two = {"max_characters": 600}
+            second_cfg = DerivedConfiguration(
+                id=uuid4(),
+                organization_id=admin.organization_id,
+                configuration_key=f"reindex-cfg-2-{uuid4()}",
+                chunking_version="v1",
+                embedding_model="nomic-embed-text",
+                embedding_dimensions=768,
+                configuration_payload=payload_two,
+                configuration_hash=sha256(
+                    repr(sorted(payload_two.items())).encode()
+                ).hexdigest(),
+                status="active",
+                created_by_principal_id=admin.id,
+            )
+            session.add(second_cfg)
+            await session.flush()
+
+            ambiguous = await _post_reindex(
+                payload={
+                    "scope": {"type": "organization"},
+                    "targets": ["chunks"],
+                    "reason": "ambiguous active configs",
+                },
+                idempotency_key=f"amb-{uuid4()}",
+            )
+            assert ambiguous.status_code == 503
+            assert ambiguous.json()["error"]["code"] == "retrieval_unavailable"
+
+            # Zero active configurations -> 503 retrieval_unavailable.
+            first_cfg = await session.scalar(
+                select(DerivedConfiguration).where(
+                    DerivedConfiguration.organization_id == admin.organization_id,
+                    DerivedConfiguration.id != second_cfg.id,
+                )
+            )
+            first_cfg.status = "retired"
+            second_cfg.status = "retired"
+            await session.flush()
+
+            missing = await _post_reindex(
+                payload={
+                    "scope": {"type": "organization"},
+                    "targets": ["chunks"],
+                    "reason": "no active configs",
+                },
+                idempotency_key=f"missing-{uuid4()}",
+            )
+            assert missing.status_code == 503
+            assert missing.json()["error"]["code"] == "retrieval_unavailable"
+
+            # Explicit retired/unknown configuration_id -> 409 configuration_not_found.
+            explicit_missing = await _post_reindex(
+                payload={
+                    "scope": {"type": "organization"},
+                    "targets": ["chunks"],
+                    "reason": "retired explicit config",
+                    "configuration_id": str(second_cfg.id),
+                },
+                idempotency_key=f"exp-missing-{uuid4()}",
+            )
+            assert explicit_missing.status_code == 409
+            assert explicit_missing.json()["error"]["code"] == "configuration_not_found"
+
+            # Selecting an explicit active configuration_id still succeeds.
+            second_cfg.status = "active"
+            await session.flush()
+            explicit = await _post_reindex(
+                payload={
+                    "scope": {"type": "organization"},
+                    "targets": ["chunks"],
+                    "reason": "explicit config",
+                    "configuration_id": str(second_cfg.id),
+                },
+                idempotency_key=f"exp-{uuid4()}",
+            )
+            assert explicit.status_code == 202
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_get_reindex_job_derives_status_and_timestamps_from_visible_items_only(
+    migration_database_engine,
+):
+    from hashlib import sha256 as _sha256
+    from src.models.storage import DerivedSet
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals, org_ingested, restricted_ingested = await _seed_reindex_context(
+                session
+            )
+            admin = principals["admin"]
+            _configure_endpoint(session, principal=admin)
+
+            created = await _post_reindex(
+                payload={
+                    "scope": {
+                        "type": "documents",
+                        "document_ids": ["fraud-service", "restricted-allowed"],
+                    },
+                    "targets": ["chunks"],
+                    "reason": "partial visibility lifecycle",
+                },
+                idempotency_key=f"partial-vis-{uuid4()}",
+            )
+            assert created.status_code == 202
+            job_id = UUID(created.json()["job_id"])
+
+            job = await session.get(ReindexJob, job_id)
+            items = (
+                await session.scalars(
+                    select(ReindexJobItem).where(
+                        ReindexJobItem.organization_id == admin.organization_id,
+                        ReindexJobItem.reindex_job_id == job_id,
+                    )
+                )
+            ).all()
+            item_by_doc = {item.document_pk: item for item in items}
+            public_item = item_by_doc[org_ingested.document_pk]
+            hidden_item = item_by_doc[restricted_ingested.document_pk]
+
+            # Case 1: visible item is still queued while hidden item is running.
+            t_hidden_start = datetime(2026, 12, 10, 1, 0, 0, tzinfo=timezone.utc)
+            hidden_attempt = ReindexJobItemAttempt(
+                organization_id=admin.organization_id,
+                reindex_job_item_id=hidden_item.id,
+                attempt_number=1,
+                status="running",
+                retryable=False,
+                started_at=t_hidden_start,
+                lease_expires_at=datetime(2026, 12, 10, 1, 1, 0, tzinfo=timezone.utc),
+            )
+            session.add(hidden_attempt)
+            await session.flush()
+            hidden_item.processing_status = "running"
+            hidden_item.active_attempt_id = hidden_attempt.id
+            job.status = "running"
+            job.started_at = t_hidden_start
+            await session.flush()
+
+            _configure_endpoint(session, principal=principals["reader"])
+            queued_view = await _get_reindex(str(job_id))
+            assert queued_view.status_code == 200
+            queued_body = queued_view.json()
+            assert queued_body["status"] == "queued"
+            assert queued_body["started_at"] is None
+            assert queued_body["completed_at"] is None
+
+            # Case 2: visible item finishes (rebuilt) while hidden item is still running.
+            t_public_start = datetime(2026, 12, 10, 1, 2, 0, tzinfo=timezone.utc)
+            t_public_done = datetime(2026, 12, 10, 1, 2, 30, tzinfo=timezone.utc)
+            output_set = DerivedSet(
+                organization_id=admin.organization_id,
+                document_pk=org_ingested.document_pk,
+                document_version_id=org_ingested.document_version_id,
+                configuration_id=job.configuration_id,
+                build_number=1,
+                status="ready",
+                is_active=True,
+                started_at=t_public_start,
+                completed_at=t_public_done,
+                activated_at=t_public_done,
+            )
+            session.add(output_set)
+            await session.flush()
+            public_attempt = ReindexJobItemAttempt(
+                organization_id=admin.organization_id,
+                reindex_job_item_id=public_item.id,
+                attempt_number=1,
+                status="succeeded",
+                retryable=False,
+                started_at=t_public_start,
+                lease_expires_at=datetime(2026, 12, 10, 1, 3, 0, tzinfo=timezone.utc),
+                completed_at=t_public_done,
+            )
+            session.add(public_attempt)
+            public_item.processing_status = "succeeded"
+            public_item.outcome = "rebuilt"
+            public_item.output_derived_set_id = output_set.id
+            public_item.completed_at = t_public_done
+            await session.flush()
+
+            done_view = await _get_reindex(str(job_id))
+            assert done_view.status_code == 200
+            done_body = done_view.json()
+            assert done_body["status"] == "completed"
+            assert done_body["summary"] == {
+                "requested": 1,
+                "rebuilt": 1,
+                "skipped": 0,
+                "failed": 0,
+            }
+            assert done_body["started_at"] == t_public_start.isoformat()
+            assert done_body["completed_at"] == t_public_done.isoformat()
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_get_reindex_job_filters_summary_and_failures_by_acl(
+    migration_database_engine,
+):
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals, org_ingested, restricted_ingested = await _seed_reindex_context(
+                session
+            )
+            _configure_endpoint(session, principal=principals["admin"])
+
+            created = await _post_reindex(
+                payload={
+                    "scope": {
+                        "type": "documents",
+                        "document_ids": ["fraud-service", "restricted-allowed"],
+                    },
+                    "targets": ["chunks"],
+                    "reason": "manual",
+                },
+                idempotency_key=f"fail-acl-{uuid4()}",
+            )
+            assert created.status_code == 202
+            job_id = UUID(created.json()["job_id"])
+
+            now = datetime.now(timezone.utc)
+            job = await session.get(ReindexJob, job_id)
+            job.status = "failed"
+            job.started_at = now
+            job.completed_at = now
+            items = (
+                await session.scalars(
+                    select(ReindexJobItem).where(
+                        ReindexJobItem.organization_id == principals["admin"].organization_id,
+                        ReindexJobItem.reindex_job_id == job_id,
+                    )
+                )
+            ).all()
+            for item in items:
+                item.processing_status = "failed"
+                item.outcome = "failed"
+                item.error_code = (
+                    "chunk_build_failed"
+                    if item.document_pk == org_ingested.document_pk
+                    else "transient_database_error"
+                )
+                item.completed_at = now
+            await session.flush()
+
+            # Reader sees only the public failure, not the restricted one.
+            _configure_endpoint(session, principal=principals["reader"])
+            reader_view = await _get_reindex(str(job_id))
+            assert reader_view.status_code == 200
+            reader_body = reader_view.json()
+            assert reader_body["status"] == "failed"
+            assert reader_body["summary"] == {
+                "requested": 1,
+                "rebuilt": 0,
+                "skipped": 0,
+                "failed": 1,
+            }
+            assert reader_body["failures"] == [
+                {
+                    "document_id": "fraud-service",
+                    "code": "chunk_build_failed",
+                    "message": "Chunk build failed.",
+                }
+            ]
+            assert "restricted-allowed" not in reader_view.text
+            assert "transient_database_error" not in reader_view.text
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_get_reindex_job_returns_completed_empty_view_when_all_visible_items_revoked(
+    migration_database_engine,
+):
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals, _, restricted_ingested = await _seed_reindex_context(session)
+            admin = principals["admin"]
+            reader = principals["reader"]
+
+            incident_role = await session.scalar(
+                select(Role).where(
+                    Role.organization_id == admin.organization_id,
+                    Role.role_key == "incident-reader",
+                )
+            )
+            reader_restricted_membership = PrincipalRoleMembership(
+                organization_id=admin.organization_id,
+                principal_id=reader.id,
+                role_id=incident_role.id,
+                status="active",
+            )
+            session.add(reader_restricted_membership)
+            await session.flush()
+
+            _configure_endpoint(session, principal=admin)
+            created = await _post_reindex(
+                payload={
+                    "scope": {
+                        "type": "documents",
+                        "document_ids": ["restricted-allowed"],
+                    },
+                    "targets": ["chunks"],
+                    "reason": "all-items ACL revocation",
+                },
+                idempotency_key=f"all-revoked-{uuid4()}",
+            )
+            assert created.status_code == 202
+            job_id = UUID(created.json()["job_id"])
+
+            job = await session.get(ReindexJob, job_id)
+            item = await session.scalar(
+                select(ReindexJobItem).where(
+                    ReindexJobItem.organization_id == admin.organization_id,
+                    ReindexJobItem.reindex_job_id == job_id,
+                    ReindexJobItem.document_pk == restricted_ingested.document_pk,
+                )
+            )
+            t_start = datetime(2026, 12, 10, 2, 0, 0, tzinfo=timezone.utc)
+            running_attempt = ReindexJobItemAttempt(
+                organization_id=admin.organization_id,
+                reindex_job_item_id=item.id,
+                attempt_number=1,
+                status="running",
+                retryable=False,
+                started_at=t_start,
+                lease_expires_at=datetime(2026, 12, 10, 2, 1, 0, tzinfo=timezone.utc),
+            )
+            session.add(running_attempt)
+            await session.flush()
+            item.processing_status = "running"
+            item.active_attempt_id = running_attempt.id
+            job.status = "running"
+            job.started_at = t_start
+            await session.flush()
+
+            # While granted access, reader sees the running item and timestamp.
+            _configure_endpoint(session, principal=reader)
+            before_revoke = await _get_reindex(str(job_id))
+            assert before_revoke.status_code == 200
+            assert before_revoke.json()["status"] == "running"
+            assert before_revoke.json()["summary"]["requested"] == 1
+            assert before_revoke.json()["started_at"] == t_start.isoformat()
+
+            # Revoke reader access on all items while the underlying job is still running.
+            reader_restricted_membership.status = "revoked"
+            await session.flush()
+
+            after_revoke = await _get_reindex(str(job_id))
+            assert after_revoke.status_code == 200
+            body = after_revoke.json()
+            assert body["status"] == "completed"
+            assert body["summary"] == {
+                "requested": 0,
+                "rebuilt": 0,
+                "skipped": 0,
+                "failed": 0,
+            }
+            assert body["failures"] == []
+            assert body["started_at"] is None
+            assert body["completed_at"] is None
+            assert "restricted-allowed" not in after_revoke.text
         finally:
             app.dependency_overrides.clear()
             await session.close()
