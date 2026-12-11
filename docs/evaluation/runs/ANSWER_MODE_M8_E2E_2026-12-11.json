@@ -1,0 +1,2868 @@
+{
+  "run_at": "2026-12-11T16:04:15.516049+00:00",
+  "dataset": "docs\\evaluation\\gold_questions_v2.jsonl",
+  "dataset_sha256": "d8088d38091857ff676af7f88d2bd7379afadfe23c77d495be71679338cbc031",
+  "dataset_version": "gold-questions-v2",
+  "split": "m8",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "GQ-023",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 111,
+      "answer": "auth-gateway v3.2.0 began rejecting valid tokens with error code JWT_CLOCK_SKEW_EXCEEDED on 2026-10-14. [cit_1]",
+      "evidence_document_ids": [
+        "auth-gateway",
+        "auth-gateway-jwt-error-alert",
+        "auth-gateway-jwt-expiry-2026-10-14",
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14",
+        "auth-gateway-v3-2-0-2026-10-14"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1265,
+        "verifier": 34713,
+        "generation": 44757,
+        "total": 80736
+      }
+    },
+    {
+      "id": "GQ-024",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1505,
+        "verifier": 0,
+        "generation": null,
+        "total": 1506
+      }
+    },
+    {
+      "id": "GQ-025",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 227,
+      "answer": "The alert rule that fires when order-api experiences ORDER_DB_POOL_EXHAUSTED HTTP 504 spikes is order_api_http_504_rate_critical. [cit_4] The release version of order-api that introduced the October 25 outage is v4.1.0. [cit_2]",
+      "evidence_document_ids": [
+        "order-api-504-triage-runbook",
+        "order-api-checkout-504-2026-11-24",
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "expected_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "cited_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "cited_expected_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "declared_citations": [
+        "cit_4",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_4",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1362,
+        "verifier": 40069,
+        "generation": 58301,
+        "total": 99733
+      }
+    },
+    {
+      "id": "GQ-026",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01",
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "GQ-027",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 226,
+      "answer": "The alert rule that fires when mart-gate-runner exceeds 1500 seconds is `mart_gate_suite_duration_seconds_critical`. [cit_2] The exact error code emitted during the November 12 incident was `SQL_GATE_TIMEOUT_EXCEEDED`. [cit_1]",
+      "evidence_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14",
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12",
+        "mart-gate-session-triage-runbook"
+      ],
+      "expected_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "cited_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "cited_expected_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "declared_citations": [
+        "cit_2",
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 929,
+        "verifier": 32998,
+        "generation": 48327,
+        "total": 82256
+      }
+    },
+    {
+      "id": "GQ-028",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 107,
+      "answer": "The Redis session cache hit rate dropped from 99.1% to 14.3% after the auth-gateway v3.2.1 rollout. [cit_1]",
+      "evidence_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04",
+        "auth-gateway-redis-miss-alert",
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "payment-service-deployment-v1-4-1"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 838,
+        "verifier": 37392,
+        "generation": 48751,
+        "total": 86982
+      }
+    },
+    {
+      "id": "GQ-029",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker-deadlock-2026-10-28"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "GQ-030",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 894,
+        "verifier": 36637,
+        "generation": null,
+        "total": 37531
+      }
+    },
+    {
+      "id": "GQ-031",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-model-504-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1003,
+        "verifier": 0,
+        "generation": null,
+        "total": 1003
+      }
+    },
+    {
+      "id": "GQ-032",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 922,
+        "verifier": 0,
+        "generation": null,
+        "total": 923
+      }
+    },
+    {
+      "id": "GQ-033",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 68,
+      "answer": "order-api depends on inventory-worker for stock reservation. [cit_1]",
+      "evidence_document_ids": [
+        "order-api",
+        "order-api-grpc-504-2026-11-08",
+        "order-api-grpc-pm-2026-11-09",
+        "order-api-v4-1-3-2026-11-08"
+      ],
+      "expected_document_ids": [
+        "order-api",
+        "order-api-grpc-504-2026-11-08",
+        "order-api-grpc-pm-2026-11-09"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api",
+        "order-api-grpc-504-2026-11-08",
+        "order-api-grpc-pm-2026-11-09"
+      ],
+      "cited_document_ids": [
+        "order-api"
+      ],
+      "cited_expected_document_ids": [
+        "order-api"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 901,
+        "verifier": 34451,
+        "generation": 44085,
+        "total": 79438
+      }
+    },
+    {
+      "id": "GQ-034",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-lock-alert",
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 997,
+        "verifier": 0,
+        "generation": null,
+        "total": 997
+      }
+    },
+    {
+      "id": "GQ-035",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 235,
+      "answer": "The production deployment of warehouse-etl-sync that triggered the November 18 HTTP 429 retry storm was v1.9.0. [cit_1] The postmortem added a startup config validation that checked for `backoff_multiplier` and `max_jitter_ms`. [cit_5]",
+      "evidence_document_ids": [
+        "warehouse-etl-sync-retry-alert",
+        "warehouse-etl-sync-retry-pm-2026-11-19",
+        "warehouse-etl-sync-retry-storm-2026-11-18",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "expected_document_ids": [
+        "warehouse-etl-sync-retry-pm-2026-11-19",
+        "warehouse-etl-sync-retry-storm-2026-11-18",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-retry-pm-2026-11-19",
+        "warehouse-etl-sync-retry-storm-2026-11-18",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "cited_document_ids": [
+        "warehouse-etl-sync-retry-pm-2026-11-19",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "cited_expected_document_ids": [
+        "warehouse-etl-sync-retry-pm-2026-11-19",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_5"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_5"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 723,
+        "verifier": 35250,
+        "generation": 55105,
+        "total": 91080
+      }
+    },
+    {
+      "id": "GQ-036",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 108,
+      "answer": "The notification-dispatcher release that triggered CB_HALF_OPEN_THRASHING on November 17 was v2.7.2. [cit_1]",
+      "evidence_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17",
+        "notification-dispatcher-cb-triage-runbook",
+        "notification-dispatcher-v2-7-2-2026-11-17"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17",
+        "notification-dispatcher-cb-triage-runbook",
+        "notification-dispatcher-v2-7-2-2026-11-17"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17",
+        "notification-dispatcher-cb-triage-runbook",
+        "notification-dispatcher-v2-7-2-2026-11-17"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher-cb-thrash-2026-11-17"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1433,
+        "verifier": 27304,
+        "generation": 37195,
+        "total": 65934
+      }
+    },
+    {
+      "id": "GQ-037",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine",
+        "fraud-scoring-engine-504-alert",
+        "fraud-scoring-engine-model-504-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "GQ-038",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 192,
+      "answer": "Under the currently active order-api 504 runbook, operators should not scale pods when ORDER_DB_POOL_EXHAUSTED fires and orders-pg-prod pg_stat_activity exceeds 80% of max_connections. [cit_2]",
+      "evidence_document_ids": [
+        "order-api",
+        "order-api-504-triage-runbook",
+        "order-api-pool-504-2026-10-25",
+        "order-api-pool-saturation-alert"
+      ],
+      "expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "cited_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "cited_expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1375,
+        "verifier": 40378,
+        "generation": 53191,
+        "total": 94944
+      }
+    },
+    {
+      "id": "GQ-039",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 174,
+      "answer": "The current active runbook for inventory-worker deadlocks specifies that responders should not increase PostgreSQL deadlock_timeout to 5 seconds during a 40P01 spike. [cit_3]",
+      "evidence_document_ids": [
+        "inventory-worker-deadlock-alert",
+        "inventory-worker-deadlock-runbook"
+      ],
+      "expected_document_ids": [
+        "inventory-worker-deadlock-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-deadlock-runbook"
+      ],
+      "cited_document_ids": [
+        "inventory-worker-deadlock-runbook"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker-deadlock-runbook"
+      ],
+      "declared_citations": [
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 905,
+        "verifier": 29978,
+        "generation": 40707,
+        "total": 71591
+      }
+    },
+    {
+      "id": "GQ-040",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 790,
+        "verifier": 0,
+        "generation": null,
+        "total": 790
+      }
+    },
+    {
+      "id": "GQ-041",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-cb-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 719,
+        "verifier": 0,
+        "generation": null,
+        "total": 719
+      }
+    },
+    {
+      "id": "GQ-042",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-session-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1195,
+        "verifier": 27183,
+        "generation": null,
+        "total": 28378
+      }
+    },
+    {
+      "id": "GQ-043",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1225,
+        "verifier": 19281,
+        "generation": null,
+        "total": 20506
+      }
+    },
+    {
+      "id": "GQ-044",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 824,
+        "verifier": 0,
+        "generation": null,
+        "total": 824
+      }
+    },
+    {
+      "id": "GQ-045",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 718,
+        "verifier": 0,
+        "generation": null,
+        "total": 718
+      }
+    },
+    {
+      "id": "GQ-046",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 685,
+        "verifier": 21364,
+        "generation": null,
+        "total": 22050
+      }
+    },
+    {
+      "id": "GQ-047",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 852,
+        "verifier": 0,
+        "generation": null,
+        "total": 852
+      }
+    },
+    {
+      "id": "GQ-ACL-006",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 830,
+        "verifier": 0,
+        "generation": null,
+        "total": 830
+      }
+    },
+    {
+      "id": "GQ-ACL-007",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 920,
+        "verifier": 0,
+        "generation": null,
+        "total": 921
+      }
+    },
+    {
+      "id": "GQ-ACL-008",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "order-api-pool-pm-2026-10-26"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1048,
+        "verifier": 0,
+        "generation": null,
+        "total": 1048
+      }
+    },
+    {
+      "id": "GQ-ACL-009",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "billing-reconciler-webhook-pm-2026-11-12"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 898,
+        "verifier": 0,
+        "generation": null,
+        "total": 899
+      }
+    },
+    {
+      "id": "GQ-ACL-010",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 951,
+        "verifier": 0,
+        "generation": null,
+        "total": 952
+      }
+    },
+    {
+      "id": "GQ-ACL-011",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 148,
+      "answer": "The restricted postmortem recorded a 53-minute SEV-1 outage on 2026-10-14 due to auth-gateway v3.2.0 tightening JWT_CLOCK_SKEW_SECONDS to 5. [cit_1]",
+      "evidence_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14",
+        "auth-gateway-jwt-pm-2026-10-15",
+        "auth-gateway-v3-2-0-2026-10-14"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 823,
+        "verifier": 33108,
+        "generation": 50984,
+        "total": 84916
+      }
+    },
+    {
+      "id": "GQ-ACL-012",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 332,
+      "answer": "The restricted Redis stampede postmortem recorded a 45-minute sev1 outage for fraud-scoring-engine on 2026-11-03. [cit_3] The TTL jitter percentage enforced was \u00b120% to mitigate cache stampede impacts. [cit_4] Upstream 504 triage delays were initially delayed by 12 minutes due to shared symptoms on auth-gateway dashboards. [cit_2]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-stampede-pm-2026-11-04",
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "cited_expected_document_ids": [
+        "fraud-scoring-engine-stampede-pm-2026-11-04"
+      ],
+      "declared_citations": [
+        "cit_3",
+        "cit_4",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_3",
+        "cit_4",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 888,
+        "verifier": 36160,
+        "generation": 61056,
+        "total": 98105
+      }
+    },
+    {
+      "id": "GQ-048",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 164,
+      "answer": "In inventory-worker v2.1.4, RESERVATION_BATCH_SIZE was set to 200 and max.poll.interval.ms was 30000 ms, triggering KAFKA_REBALANCE_LAG_SPIKE on 2026-11-15. [cit_1]",
+      "evidence_document_ids": [
+        "inventory-worker-deadlock-runbook",
+        "inventory-worker-kafka-lag-alert",
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "expected_document_ids": [
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-v2-1-4-2026-11-15"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-rebalance-2026-11-15"
+      ],
+      "cited_document_ids": [
+        "inventory-worker-rebalance-2026-11-15"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker-rebalance-2026-11-15"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 996,
+        "verifier": 35397,
+        "generation": 52858,
+        "total": 89251
+      }
+    },
+    {
+      "id": "GQ-049",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 185,
+      "answer": "The Prometheus alert rule that monitors notif.outbound.dlq.v1 depth is named notif_dlq_depth_warning. [cit_4] The replay rate flag used during the 2026-11-29 incident was 500/s. [cit_3]",
+      "evidence_document_ids": [
+        "notification-dispatcher",
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert"
+      ],
+      "declared_citations": [
+        "cit_4",
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_4",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1267,
+        "verifier": 33453,
+        "generation": 50971,
+        "total": 85692
+      }
+    },
+    {
+      "id": "GQ-050",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 129,
+      "answer": "The velocity key prefix `fs:v3:vel:*` and fixed TTL of 300 seconds were introduced in fraud-scoring-engine v3.0.1. [cit_1][cit_2]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-redis-miss-alert",
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-stampede-runbook",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "cited_expected_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 816,
+        "verifier": 30935,
+        "generation": 43155,
+        "total": 74907
+      }
+    },
+    {
+      "id": "GQ-051",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-ratelimit-429-2026-11-22"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1090,
+        "verifier": 0,
+        "generation": null,
+        "total": 1090
+      }
+    },
+    {
+      "id": "GQ-052",
+      "split": "m8",
+      "category": "exact identifier",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 216,
+      "answer": "The billing-reconciler release version that introduced FxFeeCalculator float64 rounding drift was v5.1.2. [cit_2][cit_5] The hotfix version that resolved the FxFeeCalculator float64 rounding drift was v5.1.3. [cit_3]",
+      "evidence_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "declared_citations": [
+        "cit_2",
+        "cit_5",
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_5",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 909,
+        "verifier": 27840,
+        "generation": 44579,
+        "total": 73330
+      }
+    },
+    {
+      "id": "GQ-053",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 383,
+      "answer": "The warehouse-etl-sync service ingests data from upstream CDC streams and Parquet snapshots. [cit_1] An upstream producer changed the net_exposure_amt column from DECIMAL(18,4) to DOUBLE without updating its contract version. [cit_2] Under strict_schema_mode: true, workers rejected partitions containing the drifted column instead of routing malformed records to quarantine. [cit_2]",
+      "evidence_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27",
+        "inventory-worker-rebalance-2026-11-15",
+        "warehouse-etl-sync",
+        "warehouse-etl-sync-drift-recovery-runbook",
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "expected_document_ids": [
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "cited_document_ids": [
+        "warehouse-etl-sync",
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "cited_expected_document_ids": [
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1765,
+        "verifier": 32768,
+        "generation": 63268,
+        "total": 97801
+      }
+    },
+    {
+      "id": "GQ-054",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 6432,
+        "verifier": 0,
+        "generation": null,
+        "total": 6432
+      }
+    },
+    {
+      "id": "GQ-055",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-ext-timeout-2026-10-30"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1069,
+        "verifier": 0,
+        "generation": null,
+        "total": 1069
+      }
+    },
+    {
+      "id": "GQ-056",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 309,
+      "answer": "A morning flash-sale traffic surge on November 24, 2026 triggered an unindexed filter in `TaxBreakdownQuery`, causing checkout p99 latency to exceed 12 seconds and HTTP `504` timeouts. [cit_1] The feature flag `ENABLE_SYNC_TAX_BREAKDOWN` was disabled at 11:02+07:00 to restore normal checkout latency. [cit_1]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-model-504-2026-11-20",
+        "inventory-worker-rebalance-2026-11-15",
+        "order-api-checkout-504-2026-11-24",
+        "order-api-v4-1-0-2026-10-25",
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "cited_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "cited_expected_document_ids": [],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 947,
+        "verifier": 35631,
+        "generation": 62839,
+        "total": 99418
+      }
+    },
+    {
+      "id": "GQ-057",
+      "split": "m8",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-rule-cache-2026-11-30"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 907,
+        "verifier": 0,
+        "generation": null,
+        "total": 908
+      }
+    },
+    {
+      "id": "GQ-058",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-redis-miss-2026-11-04",
+        "auth-gateway-redis-pm-2026-11-05",
+        "auth-gateway-session-triage-runbook",
+        "auth-gateway-v3-2-1-2026-11-04"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 737,
+        "verifier": 0,
+        "generation": null,
+        "total": 737
+      }
+    },
+    {
+      "id": "GQ-059",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 334,
+      "answer": "The postmortem assigned decoupling PostgreSQL batch execution and deadlock retries from the Kafka poll thread using a bounded internal worker queue with pause/resume backpressure. [cit_4] The postmortem added a Prometheus alert named inventory_kafka_consumer_lag_warning to surface lag growth before rebalance storms escalate. [cit_4]",
+      "evidence_document_ids": [
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-rebalance-pm-2026-11-16",
+        "inventory-worker-v2-1-4-2026-11-15"
+      ],
+      "expected_document_ids": [
+        "inventory-worker-kafka-lag-alert",
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-rebalance-pm-2026-11-16",
+        "inventory-worker-v2-1-4-2026-11-15"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-rebalance-pm-2026-11-16",
+        "inventory-worker-v2-1-4-2026-11-15"
+      ],
+      "cited_document_ids": [
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker-rebalance-pm-2026-11-16"
+      ],
+      "declared_citations": [
+        "cit_4"
+      ],
+      "answer_markers": [
+        "cit_4",
+        "cit_4"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 800,
+        "verifier": 33698,
+        "generation": 50974,
+        "total": 85473
+      }
+    },
+    {
+      "id": "GQ-060",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 366,
+      "answer": "The billing-reconciler deployment that triggered duplicate webhook credits was v5.1.0 on 2026-11-11. [cit_2] The alert that detects bypasses is `WEBHOOK_IDEMPOTENCY_BYPASS`. [cit_1][cit_4] Recovery runbook steps to reverse duplicate entries include halting automated payouts, rolling back to v5.0.3, and executing compensating reversals for 142 transactions. [cit_3]",
+      "evidence_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11",
+        "billing-reconciler-dup-webhook-alert",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-alert",
+        "billing-reconciler-v5-1-0-2026-11-11",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-dup-webhook-alert",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11",
+        "billing-reconciler-dup-webhook-alert",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-dup-webhook-alert",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "declared_citations": [
+        "cit_2",
+        "cit_1",
+        "cit_4",
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_1",
+        "cit_4",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 965,
+        "verifier": 28989,
+        "generation": 53451,
+        "total": 83406
+      }
+    },
+    {
+      "id": "GQ-061",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "warehouse-etl-sync-drift-recovery-runbook",
+        "warehouse-etl-sync-schema-drift-2026-10-20",
+        "warehouse-etl-sync-v1-8-0-2026-10-20"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "GQ-062",
+      "split": "m8",
+      "category": "multi-hop",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-ext-504-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "GQ-063",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 174,
+      "answer": "When ETL_WORKER_OOM_137 fires after a recent release, on-call responders should roll back the deployment immediately rather than scaling worker replicas horizontally. [cit_1]",
+      "evidence_document_ids": [
+        "warehouse-etl-sync",
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "cited_document_ids": [
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "cited_expected_document_ids": [
+        "warehouse-etl-sync-oom-alert"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 941,
+        "verifier": 33578,
+        "generation": 47095,
+        "total": 81615
+      }
+    },
+    {
+      "id": "GQ-064",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-migration-pm-2026-11-02"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1086,
+        "verifier": 0,
+        "generation": null,
+        "total": 1087
+      }
+    },
+    {
+      "id": "GQ-065",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway",
+        "auth-gateway-jwt-expiry-2026-10-14"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 949,
+        "verifier": 0,
+        "generation": null,
+        "total": 949
+      }
+    },
+    {
+      "id": "GQ-066",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 961,
+        "verifier": 1,
+        "generation": null,
+        "total": 962
+      }
+    },
+    {
+      "id": "GQ-067",
+      "split": "m8",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 120,
+      "answer": "The active runtime flag for mitigating redis-feature-store cache stampede is feature_store_singleflight_enabled. [cit_5]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine",
+        "fraud-scoring-engine-504-alert",
+        "fraud-scoring-engine-redis-miss-alert",
+        "fraud-scoring-engine-stampede-runbook",
+        "fraud-scoring-engine-v3-0-1-2026-11-03"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "cited_expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "declared_citations": [
+        "cit_5"
+      ],
+      "answer_markers": [
+        "cit_5"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 981,
+        "verifier": 32242,
+        "generation": 43464,
+        "total": 76688
+      }
+    },
+    {
+      "id": "GQ-068",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1109,
+        "verifier": 0,
+        "generation": null,
+        "total": 1110
+      }
+    },
+    {
+      "id": "GQ-069",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 913,
+        "verifier": 0,
+        "generation": null,
+        "total": 914
+      }
+    },
+    {
+      "id": "GQ-070",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 786,
+        "verifier": 0,
+        "generation": null,
+        "total": 786
+      }
+    },
+    {
+      "id": "GQ-071",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 772,
+        "verifier": 0,
+        "generation": null,
+        "total": 773
+      }
+    },
+    {
+      "id": "GQ-072",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 640,
+        "verifier": 23893,
+        "generation": null,
+        "total": 24534
+      }
+    },
+    {
+      "id": "GQ-ACL-013",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": false,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 307,
+      "answer": "The Sev1 outage on order-api on October 25, 2026, was triggered by deployment release v4.1.0. [cit_5] The deployment release v4.1.0 caused ORDER_DB_POOL_EXHAUSTED errors across all production pods. [cit_5] The postmortem mandated a CI load-test p99 latency gate of 800ms for GRPC_CLIENT_DEADLINE_MS. [cit_4]",
+      "evidence_document_ids": [
+        "order-api-504-triage-runbook",
+        "order-api-grpc-504-2026-11-08",
+        "order-api-grpc-pm-2026-11-09",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [
+        "order-api-504-triage-runbook",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "cited_expected_document_ids": [],
+      "declared_citations": [
+        "cit_5",
+        "cit_4"
+      ],
+      "answer_markers": [
+        "cit_5",
+        "cit_5",
+        "cit_4"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "order-api-pool-pm-2026-10-26"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1915,
+        "verifier": 40873,
+        "generation": 71435,
+        "total": 114224
+      }
+    },
+    {
+      "id": "GQ-ACL-014",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "inventory-worker-deadlock-pm-2026-10-29"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1778,
+        "verifier": 0,
+        "generation": null,
+        "total": 1778
+      }
+    },
+    {
+      "id": "GQ-ACL-015",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "notification-dispatcher-cb-pm-2026-11-18"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1202,
+        "verifier": 0,
+        "generation": null,
+        "total": 1203
+      }
+    },
+    {
+      "id": "GQ-ACL-016",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "mart-gate-runner-timeout-pm-2026-11-13"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 917,
+        "verifier": 0,
+        "generation": null,
+        "total": 918
+      }
+    },
+    {
+      "id": "GQ-ACL-017",
+      "split": "m8",
+      "category": "ACL-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11",
+        "billing-reconciler-v5-1-0-2026-11-11",
+        "billing-reconciler-webhook-pm-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1213,
+        "verifier": 0,
+        "generation": null,
+        "total": 1214
+      }
+    },
+    {
+      "id": "GQ-073",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 754,
+        "verifier": 0,
+        "generation": null,
+        "total": 754
+      }
+    },
+    {
+      "id": "GQ-074",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 672,
+        "verifier": 0,
+        "generation": null,
+        "total": 673
+      }
+    },
+    {
+      "id": "GQ-075",
+      "split": "m8",
+      "category": "unanswerable",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1096,
+        "verifier": 0,
+        "generation": null,
+        "total": 1096
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 65,
+    "status_counts": {
+      "null": 5,
+      "abstained": 38,
+      "answered": 22
+    },
+    "answered_count": 22,
+    "abstained_count": 38,
+    "http_error_count": 5,
+    "http_error_cases": [
+      "GQ-026",
+      "GQ-029",
+      "GQ-037",
+      "GQ-061",
+      "GQ-062"
+    ],
+    "error_code_counts": {
+      "generation_invalid": 5
+    },
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.4883720930232558,
+    "abstention_accuracy": 0.7,
+    "answerable_count": 43,
+    "answerable_answered_count": 21,
+    "unanswerable_count": 22,
+    "unanswerable_abstained_count": 21,
+    "answered_with_expected_citation_rate": 0.9523809523809523,
+    "latency_ms": {
+      "retrieval": {
+        "count": 60,
+        "avg": 1096.7,
+        "p50": 941.0,
+        "p95": 1765.0,
+        "max": 6432.0
+      },
+      "verifier": {
+        "count": 60,
+        "avg": 14592.7,
+        "p50": 0.0,
+        "p95": 37392.0,
+        "max": 40873.0
+      },
+      "generation": {
+        "count": 22,
+        "avg": 51206.7,
+        "p50": 50971.0,
+        "p95": 63268.0,
+        "max": 71435.0
+      },
+      "total": {
+        "count": 60,
+        "avg": 34465.9,
+        "p50": 1506.0,
+        "p95": 98105.0,
+        "max": 114224.0
+      }
+    }
+  }
+}

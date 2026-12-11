@@ -76,7 +76,10 @@ async def test_evidence_returned_writes_one_audit_event_without_content(
             assert [item["vector_score"] for item in details["evidence"]] == [
                 round(item["scores"]["vector"], 6) for item in body["evidence"]
             ]
-            assert set(details["latency_ms"]) == {"retrieval", "generation", "total"}
+            assert set(details["latency_ms"]) == {
+                "retrieval", "verifier", "generation", "total",
+            }
+            assert details["latency_ms"]["verifier"] is None
             assert details["latency_ms"]["generation"] is None
 
             serialized = json.dumps(details)

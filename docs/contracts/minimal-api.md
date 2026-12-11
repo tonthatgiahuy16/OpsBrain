@@ -598,6 +598,7 @@ Request body:
   "response_mode": "evidence_only",
   "strategy_used": "vector",
   "answer": null,
+  "citations": [],
   "abstained": false,
   "abstention_reason": null,
   "evidence": [
@@ -627,6 +628,7 @@ Request body:
   },
   "latency_ms": {
     "retrieval": 42,
+    "verifier": null,
     "generation": null,
     "total": 45
   }
@@ -638,15 +640,68 @@ Request body:
 Khi `response_mode` là `answer`:
 
 - Retrieval và ACL filtering phải hoàn thành trước khi gọi generator.
-- Answerability / sufficiency gate (kiểm tra authorized evidence có đủ cơ sở hỗ trợ câu trả lời hay không) được thực hiện ở `response_mode: answer` trước khi gọi generator; nếu chưa implemented thì từ chối rõ ở endpoint boundary thay vì giả định `evidence_only` đã kiểm tra thay.
-- Gate hiện kiểm tra sự xuất hiện của mọi định danh kỹ thuật chứa `.` hoặc `_` và tối thiểu 50% từ nội dung câu hỏi trong `title`/`excerpt` được phép đọc. Từ ghép có `-` tham gia coverage nhưng không bắt buộc khớp nguyên chuỗi. Nếu qua bước này, Ollama cục bộ dùng model `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize. Verifier trả boolean `sufficient`; `false` dẫn đến `200 abstained` với `insufficient_evidence`, còn lỗi gọi model hoặc output không hợp lệ dẫn đến `503 generation_unavailable`. `true` hiện dẫn đến `501 generation_not_implemented` vì chưa có synthesis. Guard và quyết định model là heuristic cần đo bằng gold cases, không phải bằng chứng hình thức rằng mọi mệnh đề đều đã được hỗ trợ.
-- `scripts/evaluate_answer_sufficiency.py` đo riêng verifier trên raw `evidence_only` run và gold JSONL, ghi model, prompt version, hash input, quyết định theo question ID và bốn ô answerability. Raw run này không thay thế evaluation qua API `answer` hoặc kiểm tra chất lượng câu trả lời cuối cùng.
+- Answerability / sufficiency gate (kiểm tra authorized evidence có đủ cơ sở hỗ trợ câu trả lời hay không) được thực hiện ở `response_mode: answer` trước khi gọi generator.
+- Gate kiểm tra sự xuất hiện của mọi định danh kỹ thuật chứa `.` hoặc `_` và tối thiểu 50% từ nội dung câu hỏi trong `title`/`excerpt` được phép đọc. Từ ghép có `-` tham gia coverage nhưng không bắt buộc khớp nguyên chuỗi. Nếu qua bước này, Ollama cục bộ dùng model `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize. Verifier trả boolean `sufficient`; `false` dẫn đến `200 abstained` với `insufficient_evidence`, còn lỗi gọi model dẫn đến `503 generation_unavailable`.
+- Generator chỉ nhận `question` và `citation_id`, `title`, `excerpt` của evidence đã re-authorize; không nhận document ID, source URI, score hay access metadata. Model trả JSON `{"sentences":[{"text": "...", "citation_ids":["cit_1"]}]}`; backend tự render marker `[cit_N]` từ `citation_ids`.
+- Strict citation validation chạy trước khi endpoint mở HTTP `200`: mỗi câu phải có ít nhất một `citation_id` tồn tại trong `evidence[]`, không lặp trong cùng câu, không chứa marker trong `text`, và mọi định danh kỹ thuật trong câu phải khớp **nguyên token** với excerpt của citation mà câu đó mang hoặc với câu hỏi. Định danh gồm token ghép bằng `.`, `_`, `-` (`order_api_v2`, `OOM-137`, `v4.2.0`), acronym kèm số (`HTTP504`), số đứng riêng từ 3 chữ số (`504`) và phần trăm (`75%`); so khớp không phân biệt hoa thường và chuẩn hóa dấu phân cách hàng nghìn. Năm lịch 4 chữ số được coi là ngày, không phải định danh kỹ thuật.
+- Output vi phạm citation contract dẫn đến `502 generation_invalid`; endpoint không trả answer thiếu citation hoặc citation không tồn tại.
+- `scripts/evaluate_answer_sufficiency.py` đo riêng verifier trên raw `evidence_only` run và gold JSONL, ghi model, prompt version, hash input, quyết định theo question ID và bốn ô answerability. Raw run này không thay thế evaluation qua API `answer` hoặc kiểm tra chất lượng câu trả lời cuối cùng. `scripts/evaluate_answer_mode.py` chạy E2E qua endpoint `answer`, tách M8 (chỉ đo latency, ACL leak và citation hallucination) khỏi holdout độc lập (dùng cho chất lượng câu trả lời).
 - `answer` chứa câu trả lời dựa trên authorized evidence.
 - Mọi citation trong answer phải tham chiếu một `citation_id` trong danh sách `evidence`.
+- `citations` liệt kê các `citation_id` đã dùng, theo thứ tự xuất hiện, không trùng lặp.
 - `generator_model` phải ghi model identifier thực tế.
 - Không được đưa unauthorized document, chunk hoặc relationship vào model context.
 - Không được sinh câu trả lời nếu evidence không đủ hoặc không còn hợp lệ.
 - Generated answer không thay thế source document.
+
+Answer response khi generation thành công:
+
+```json
+{
+  "request_id": "req_01J...",
+  "query_id": "qry_01J...",
+  "status": "answered",
+  "response_mode": "answer",
+  "strategy_used": "hybrid",
+  "answer": "Payment Service returned elevated HTTP 503 responses during the incident. [cit_1]",
+  "citations": ["cit_1"],
+  "abstained": false,
+  "abstention_reason": null,
+  "evidence": [
+    {
+      "citation_id": "cit_1",
+      "document_id": "payment-service-http-503-2026-10-01",
+      "document_version": 2,
+      "chunk_id": "chk_01J...",
+      "document_type": "incident",
+      "title": "Payment Service HTTP 503 Incident",
+      "source_uri": "obsidian://sample-vault/payment-service/incidents/payment-service-http-503.md",
+      "excerpt": "Payment Service returned an elevated number of HTTP 503 responses...",
+      "scores": {
+        "vector": 0.84,
+        "full_text": null,
+        "rrf": null
+      },
+      "relationship_path": []
+    }
+  ],
+  "configuration": {
+    "retrieval_config_id": "retrieval-v1",
+    "embedding_model": "nomic-embed-text",
+    "embedding_model_revision": "2024-02-15",
+    "embedding_dimensions": 768,
+    "generator_model": "qwen3:4b"
+  },
+  "latency_ms": {
+    "retrieval": 42,
+    "verifier": 8100,
+    "generation": 27400,
+    "total": 35542
+  }
+}
+```
+
+`latency_ms` tách theo stage: `retrieval` là thời gian truy xuất và xây evidence; `verifier` là sufficiency gate; `generation` là tổng hợp câu trả lời; `total` là toàn bộ request. Stage không chạy có giá trị `null`. Với CPU local, verifier và generation có thể chiếm phần lớn latency, nên client phải dùng timeout lớn hơn `OLLAMA_VERIFIER_TIMEOUT_SECONDS` và `OLLAMA_GENERATION_TIMEOUT_SECONDS`.
 
 ### 12.5 Abstention response
 
@@ -660,6 +715,7 @@ Khi không có đủ evidence hợp lệ, API trả HTTP `200 OK` với response
   "response_mode": "answer",
   "strategy_used": "hybrid",
   "answer": null,
+  "citations": [],
   "abstained": true,
   "abstention_reason": "no_eligible_evidence",
   "evidence": [],
@@ -672,6 +728,7 @@ Khi không có đủ evidence hợp lệ, API trả HTTP `200 OK` với response
   },
   "latency_ms": {
     "retrieval": 31,
+    "verifier": null,
     "generation": null,
     "total": 33
   }
@@ -699,8 +756,8 @@ Query path phải thực hiện theo thứ tự:
 5. Ranking hoặc Reciprocal Rank Fusion.
 6. Nếu dùng graph, kiểm tra ACL tại từng relationship và từng document được mở rộng.
 7. Xây context chỉ từ authorized evidence.
-8. Gọi generator khi `response_mode: answer` và evidence đủ.
-9. Tạo citation chỉ từ evidence đã được phép.
+8. Gọi sufficiency gate và generator khi `response_mode: answer` và evidence đủ.
+9. Validate citation, identifier grounding và tạo citation chỉ từ evidence đã được phép trước khi trả `200`.
 10. Ghi audit event, strategy, evidence ID, score và latency.
 
 ACL không được chỉ áp dụng sau ranking hoặc sau khi model đã nhận context.
@@ -728,7 +785,8 @@ Mỗi phần tử `relationship_path` phải có `from_document_id`, `relationsh
 | `422` | `invalid_request` | Question, response mode, strategy hoặc top-k không hợp lệ |
 | `422` | `unsupported_retrieval_strategy` | Strategy hợp lệ theo contract nhưng chưa được triển khai |
 | `503` | `retrieval_unavailable` | Thành phần retrieval cần thiết tạm thời không hoạt động |
-| `503` | `generation_unavailable` | Generator cần cho answer mode tạm thời không hoạt động |
+| `502` | `generation_invalid` | Generator trả output vi phạm citation contract; không có answer nào được trả |
+| `503` | `generation_unavailable` | Verifier hoặc generator cần cho answer mode tạm thời không hoạt động |
 
 ## 13. Reindex derived data
 

@@ -1,6 +1,6 @@
 # OpsBrain
 
-OpsBrain is an evidence-first knowledge system for IT incident investigation. It stores versioned Markdown documents in PostgreSQL and returns citations for evidence the querying principal can read. The current evidence-only API abstains when retrieval yields no eligible evidence; it does not determine whether retrieved evidence answers every part of a question.
+OpsBrain is an evidence-first knowledge system for IT incident investigation. It stores versioned Markdown documents in PostgreSQL and returns citations for evidence the querying principal can read. The API supports evidence-only retrieval and a grounded `answer` mode whose sentences must cite authorized evidence; both modes abstain when retrieval yields no eligible evidence.
 
 **Stack:** Python 3.11 | FastAPI | PostgreSQL + pgvector (RLS) | SQLAlchemy | Alembic | Ollama | Docker Compose
 
@@ -132,7 +132,8 @@ The test databases persist in the local Docker volume and can be reused on later
 
 ## Current limitations
 
-- `response_mode: answer` (LLM generation) is not implemented; queries currently return `evidence_only`.
+- `response_mode: answer` runs a local Ollama sufficiency gate and generator, then rejects any sentence whose citations do not match authorized `evidence[]`. CPU-only models can take tens of seconds per answer; treat answers as grounded drafts, not verified facts.
+- Cited answers are checked for citation membership and explicit-identifier support, but the system does not yet prove that every claim is fully entailed by its excerpt. The M8 set was used to tune the gate, so independent answer-quality claims require the separate holdout run.
 - The current M8 rerun records that all three strategies returned evidence and did not abstain for any of the 19 scored questions that require abstention. Abstention accuracy is `43/62`, with three mixed public/restricted ACL questions excluded from that metric. See the [M8 case analysis](docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md).
 - The sample corpus and evaluation data are synthetic. Results apply only to the recorded corpus, access context, model, and configuration.
 - Production deployment, external-effect recovery, worker heartbeat, backup/restore, and the Obsidian plugin remain future work.
