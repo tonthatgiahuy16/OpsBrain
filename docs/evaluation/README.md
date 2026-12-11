@@ -10,5 +10,6 @@ These question sets use synthetic data. Each report records the corpus, configur
 | [`gold_questions_v1_3.jsonl`](gold_questions_v1_3.jsonl) | Adds multi-hop cases to compare vector, hybrid, and hybrid + graph; 9 questions. | [Graph v1.3](runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md) |
 | [`acl_sensitive_gold_questions_v0.jsonl`](acl_sensitive_gold_questions_v0.jsonl) | Separate ACL set on `acl-eval-org` with restricted fixtures; 5 questions. It uses a different corpus from the v1 series. | [ACL v0](runs/ACL_BASELINE_2026-11-26.md) |
 | [`gold_questions_v2.jsonl`](gold_questions_v2.jsonl) | M8 expansion to 107 notes (`sample-vault` + `gold-vault`) and 65 questions covering ACL, document lifecycle, and retrieval. | [Current M8 v2 rerun](runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md) and [manifest](runs/M8_GOLD_V2_BASELINE_2026-12-10_RERUN.json) |
+| [`answer_sufficiency_holdout_v1.jsonl`](answer_sufficiency_holdout_v1.jsonl) | New 10-case offline sufficiency holdout, created after freezing gate v3; labels reviewed and approved by Huy. | [Sufficiency gate report](runs/ANSWER_SUFFICIENCY_GATE_2026-12-11.md) |
 
 Raw runs are in [`runs/`](runs/). The current M8 rerun uses fresh API responses and the present labels. Earlier pre-fix and offline-rescored captures were archived outside the repository.

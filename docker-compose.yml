@@ -41,7 +41,7 @@ services:
       WORKER_DATABASE_URL: ${WORKER_DATABASE_URL:-postgresql+asyncpg://opsbrain_worker:opsbrain_worker_password@db:5432/opsbrain}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
-      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-qwen2.5:7b}
+      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-qwen3:4b}
       LOCAL_QUERY_TOKEN_MAP_JSON: ${LOCAL_QUERY_TOKEN_MAP_JSON:-{}}
     ports:
       - "${API_PORT:-8000}:8000"

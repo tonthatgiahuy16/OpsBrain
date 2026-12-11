@@ -639,6 +639,8 @@ Khi `response_mode` là `answer`:
 
 - Retrieval và ACL filtering phải hoàn thành trước khi gọi generator.
 - Answerability / sufficiency gate (kiểm tra authorized evidence có đủ cơ sở hỗ trợ câu trả lời hay không) được thực hiện ở `response_mode: answer` trước khi gọi generator; nếu chưa implemented thì từ chối rõ ở endpoint boundary thay vì giả định `evidence_only` đã kiểm tra thay.
+- Gate hiện kiểm tra sự xuất hiện của mọi định danh kỹ thuật chứa `.` hoặc `_` và tối thiểu 50% từ nội dung câu hỏi trong `title`/`excerpt` được phép đọc. Từ ghép có `-` tham gia coverage nhưng không bắt buộc khớp nguyên chuỗi. Nếu qua bước này, Ollama cục bộ dùng model `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize. Verifier trả boolean `sufficient`; `false` dẫn đến `200 abstained` với `insufficient_evidence`, còn lỗi gọi model hoặc output không hợp lệ dẫn đến `503 generation_unavailable`. `true` hiện dẫn đến `501 generation_not_implemented` vì chưa có synthesis. Guard và quyết định model là heuristic cần đo bằng gold cases, không phải bằng chứng hình thức rằng mọi mệnh đề đều đã được hỗ trợ.
+- `scripts/evaluate_answer_sufficiency.py` đo riêng verifier trên raw `evidence_only` run và gold JSONL, ghi model, prompt version, hash input, quyết định theo question ID và bốn ô answerability. Raw run này không thay thế evaluation qua API `answer` hoặc kiểm tra chất lượng câu trả lời cuối cùng.
 - `answer` chứa câu trả lời dựa trên authorized evidence.
 - Mọi citation trong answer phải tham chiếu một `citation_id` trong danh sách `evidence`.
 - `generator_model` phải ghi model identifier thực tế.

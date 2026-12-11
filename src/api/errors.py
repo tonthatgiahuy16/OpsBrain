@@ -33,6 +33,7 @@ _ERROR_MESSAGES: dict[str, str] = {
     "independent_review_required": "Author cannot review their own document version.",
     "retrieval_unavailable": "Retrieval configuration is unavailable.",
     "embedding_unavailable": "Embedding service is temporarily unavailable.",
+    "generation_unavailable": "Answer verifier is temporarily unavailable.",
     "generation_not_implemented": "Answer generation is not implemented.",
     "unsupported_retrieval_strategy": "Requested retrieval strategy is not implemented yet.",
     "context_document_not_found": "Active context document was not found.",
