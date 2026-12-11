@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     # Ollama Local Configuration (Milestone 2+)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
-    OLLAMA_LLM_MODEL: str = "qwen2.5:7b"
+    OLLAMA_LLM_MODEL: str = "qwen3:4b"
 
     # Development-only opaque token -> principal UUID mapping for the minimal
     # query endpoint. Keep this in local environment configuration, never Git.

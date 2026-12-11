@@ -1,0 +1,92 @@
+{
+  "dataset_version": "answer_sufficiency_holdout_v1",
+  "source_strategy": "provided_evidence",
+  "source_response_mode": "provided_evidence",
+  "source_top_k": 1,
+  "selection": "all",
+  "verifier_model": "qwen3:4b",
+  "verifier_prompt_version": "v2",
+  "verifier_gate_version": "v3",
+  "metrics": {
+    "case_count": 10,
+    "scored_count": 10,
+    "unavailable_count": 0,
+    "answerable_pass": 4,
+    "answerable_abstain": 1,
+    "unanswerable_pass": 0,
+    "unanswerable_abstain": 5
+  },
+  "cases": [
+    {
+      "id": "ASH-001",
+      "answerable": true,
+      "sufficient": true,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-002",
+      "answerable": true,
+      "sufficient": true,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-003",
+      "answerable": true,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-004",
+      "answerable": true,
+      "sufficient": true,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-005",
+      "answerable": true,
+      "sufficient": true,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-006",
+      "answerable": false,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-007",
+      "answerable": false,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-008",
+      "answerable": false,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-009",
+      "answerable": false,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    },
+    {
+      "id": "ASH-010",
+      "answerable": false,
+      "sufficient": false,
+      "error": null,
+      "evidence_count": 1
+    }
+  ],
+  "holdout_sha256": "513e2103708828269bd2ce9e03914ba16f3927551cf3366004113ff1557f8639"
+}

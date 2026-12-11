@@ -163,6 +163,9 @@ async def test_query_auth_rejects_missing_invalid_and_disabled_local_token(
                 return FakeEmbeddingClient()
 
             monkeypatch.setattr(queries, "get_embedding_client", fake_client)
+            async def sufficient(_question, _evidence):
+                return True
+            monkeypatch.setattr(queries, "check_answer_sufficiency", sufficient)
             monkeypatch.setattr(
                 queries,
                 "get_settings",
@@ -684,7 +687,10 @@ async def test_answer_mode_passes_retrieval_gate_before_501(
             assert below_body["answer"] is None
             assert below_body["evidence"] == []
 
-            # 2. Eligible evidence passes retrieval gate (no sufficiency gate yet) -> 501 generation_not_implemented.
+            # 2. Authorized evidence passes the verifier -> synthesis remains 501.
+            async def sufficient(_question, _evidence):
+                return True
+            monkeypatch.setattr(queries, "check_answer_sufficiency", sufficient)
             monkeypatch.setattr(queries, "get_embedding_client", fake_match_client)
             async with AsyncClient(transport=transport, base_url="http://test") as client:
                 passed_retrieval_gate = await client.post(
@@ -737,12 +743,137 @@ async def test_answer_mode_passes_retrieval_gate_before_501(
                 ).all()
             )
             query_events = [a for a in audits if a.event_type.startswith("query.")]
-            assert [a.event_type for a in query_events] == ["query.abstained", "query.abstained"]
+            assert [a.event_type for a in query_events] == [
+                "query.abstained",
+                "query.failed",
+                "query.abstained",
+            ]
             assert [a.reason_code for a in query_events] == [
                 "insufficient_evidence",
+                "generation_not_implemented",
                 "no_eligible_evidence",
             ]
+            assert query_events[1].outcome == "failed"
+            assert query_events[1].details["evidence_count"] >= 1
+            assert "evidence" not in query_events[1].details
             assert all(a.details["response_mode"] == "answer" for a in query_events)
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_answer_mode_abstains_when_relevant_evidence_lacks_requested_fact(
+    migration_database_engine, monkeypatch,
+):
+    from sqlalchemy import select
+    from src.models.storage import AuditEvent
+
+    class MatchingEmbeddingClient:
+        async def embed_texts(self, inputs):
+            return [[1.0] + [0.0] * 383 for _ in inputs]
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            seeded = await _seed_embedded_document(session)
+            principal_id = seeded["configuration"].created_by_principal_id
+            await grant_capability(
+                session,
+                organization_id=seeded["organization_id"],
+                principal_id=principal_id,
+                capability="query:execute",
+            )
+
+            async def fake_db():
+                yield session
+
+            async def fake_principal():
+                return AuthenticatedPrincipal(
+                    id=principal_id,
+                    organization_id=seeded["organization_id"],
+                )
+
+            async def fake_client(_configuration):
+                return MatchingEmbeddingClient()
+
+            app.dependency_overrides[get_db] = fake_db
+            app.dependency_overrides[get_authenticated_principal] = fake_principal
+            monkeypatch.setattr(queries, "get_embedding_client", fake_client)
+            verifier_questions = []
+            async def insufficient(question, evidence):
+                verifier_questions.append(question)
+                assert evidence and all(item["document_id"] == "fraud-service" for item in evidence)
+                return False
+            monkeypatch.setattr(queries, "check_answer_sufficiency", insufficient)
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "What is the production API key for Fraud Service?",
+                        "response_mode": "answer",
+                        "strategy": "vector",
+                    },
+                )
+                verifier_rejected = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "Which production risk decision does Fraud Service return?",
+                        "response_mode": "answer",
+                        "strategy": "vector",
+                    },
+                )
+
+            assert response.status_code == 200
+            body = response.json()
+            assert body["status"] == "abstained"
+            assert body["abstention_reason"] == "insufficient_evidence"
+            assert body["evidence"] == []
+            assert verifier_rejected.status_code == 200
+            assert verifier_rejected.json()["abstention_reason"] == "insufficient_evidence"
+            assert "Which production risk decision does Fraud Service return?" in verifier_questions
+            audits = list((await session.scalars(
+                select(AuditEvent).where(
+                    AuditEvent.organization_id == seeded["organization_id"],
+                    AuditEvent.event_type == "query.abstained",
+                )
+            )).all())
+            assert len(audits) == 2
+            assert all(audit.details["evidence_count"] == 0 for audit in audits)
+
+            async def unavailable(_question, _evidence):
+                from src.retrieval.sufficiency import SufficiencyUnavailable
+                raise SufficiencyUnavailable("model_unavailable")
+
+            monkeypatch.setattr(queries, "check_answer_sufficiency", unavailable)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                failed = await client.post(
+                    "/api/v1/queries",
+                    headers={"Authorization": "Bearer ignored"},
+                    json={
+                        "question": "What does Fraud Service do?",
+                        "response_mode": "answer",
+                        "strategy": "vector",
+                    },
+                )
+            assert failed.status_code == 503
+            assert failed.json()["error"]["code"] == "generation_unavailable"
+            failed_audits = list((await session.scalars(
+                select(AuditEvent).where(
+                    AuditEvent.organization_id == seeded["organization_id"],
+                    AuditEvent.event_type == "query.failed",
+                )
+            )).all())
+            assert len(failed_audits) == 1
+            assert failed_audits[0].outcome == "failed"
+            assert failed_audits[0].reason_code == "generation_unavailable"
+            assert failed_audits[0].details["response_mode"] == "answer"
+            assert "evidence" not in failed_audits[0].details
         finally:
             app.dependency_overrides.clear()
             await session.close()

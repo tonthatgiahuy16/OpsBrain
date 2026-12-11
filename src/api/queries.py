@@ -40,6 +40,7 @@ from src.retrieval.hybrid import (
     select_graph_expansion_hits,
 )
 from src.retrieval.graph import bounded_expand
+from src.retrieval.sufficiency import SufficiencyUnavailable, check_answer_sufficiency
 
 
 router = APIRouter(prefix="/api/v1", tags=["Queries"])
@@ -570,7 +571,40 @@ async def execute_query(
             strategy_used=strategy_used,
         )
     if request.response_mode == "answer":
-        # Retrieval and ACL gates passed; sufficiency gate and synthesis await generator slice.
+        async def _record_answer_failure(reason_code: str) -> None:
+            await _record_query_audit(
+                session,
+                principal=principal,
+                request_id=request_id,
+                event_type="query.failed",
+                outcome="failed",
+                reason_code=reason_code,
+                details={
+                    "strategy": strategy_used,
+                    "response_mode": request.response_mode,
+                    "top_k": request.effective_top_k,
+                    "retrieval_config_id": configuration.configuration_key,
+                    "embedding_model": configuration.embedding_model,
+                    "evidence_count": len(audit_evidence),
+                    "latency_ms": _latency_payload(started),
+                },
+            )
+
+        try:
+            sufficient = await check_answer_sufficiency(request.question, evidence)
+        except SufficiencyUnavailable:
+            await _record_answer_failure("generation_unavailable")
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "generation_unavailable"
+            ) from None
+        if not sufficient:
+            return await _abstain(
+                session, principal=principal, request_id=request_id,
+                request=request, configuration=configuration, started=started,
+                strategy_used=strategy_used, reason="insufficient_evidence",
+            )
+        # Sufficiency passed; answer synthesis awaits the generator slice.
+        await _record_answer_failure("generation_not_implemented")
         raise HTTPException(
             status.HTTP_501_NOT_IMPLEMENTED,
             "generation_not_implemented",
