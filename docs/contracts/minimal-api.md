@@ -640,10 +640,13 @@ Request body:
 Khi `response_mode` là `answer`:
 
 - Retrieval và ACL filtering phải hoàn thành trước khi gọi generator.
-- Answerability / sufficiency gate (kiểm tra authorized evidence có đủ cơ sở hỗ trợ câu trả lời hay không) được thực hiện ở `response_mode: answer` trước khi gọi generator.
-- Gate kiểm tra sự xuất hiện của mọi định danh kỹ thuật chứa `.` hoặc `_` và tối thiểu 50% từ nội dung câu hỏi trong `title`/`excerpt` được phép đọc. Từ ghép có `-` tham gia coverage nhưng không bắt buộc khớp nguyên chuỗi. Nếu qua bước này, Ollama cục bộ dùng model `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize. Verifier trả boolean `sufficient`; `false` dẫn đến `200 abstained` với `insufficient_evidence`, còn lỗi gọi model dẫn đến `503 generation_unavailable`.
+- Ở `response_mode: answer`, một lượt gọi Ollama planner đánh giá `supported` cho từng vế câu hỏi trên authorized evidence trước khi gọi generator. Không gọi boolean sufficiency model riêng.
+- Planner dùng `num_predict=512`. Nếu Ollama báo `done_reason=length`, audit ghi `answer_plan_invalid_truncated` trước khi giải mã JSON. Anchor dưới 3 ký tự chỉ được chấp nhận khi là số nguyên có 1–2 chữ số khớp nguyên token trong excerpt được chọn. Quy tắc này áp dụng cả cho từng anchor sau khi tách danh sách.
+- Mỗi vế phải có `supported=true` và `relation=direct`. Các nhãn `missing`, `contradicted`, `wrong_scope`, `reference_only` đều dẫn đến abstain. Audit `query.abstained.details.plan_reason` ghi `model_unsupported` khi model trả false, `model_non_direct` khi model trả true nhưng quan hệ không trực tiếp. Backend ghi `backend_anchor_unsupported` khi giá trị được đề xuất không có trong excerpt, `backend_terms` hoặc `backend_acronym` khi kiểm tra từ khóa thất bại. Client chỉ nhận `insufficient_evidence`. Lỗi cấu trúc và citation lạ vẫn trả 502.
+- Planner tách các vế hỏi rõ ràng tại `, and` hoặc `and` đứng trước từ hỏi (`what`, `which`, `when`, `where`, `why`, `how`, `who`). Mỗi vế được hỗ trợ phải chọn `citation_id` thuộc authorized evidence và anchor có mặt trong excerpt; một vế có thể có tối đa 4 anchor. Ít nhất một từ nội dung và mọi acronym của vế phải có trong title/excerpt được chọn. Vế không được hỗ trợ dẫn đến `200 abstained` với `insufficient_evidence`. Output planner sai contract dẫn đến `502 generation_invalid` với audit code `answer_plan_invalid_<reason>` (chỉ mã phân loại cố định); lỗi gọi model dẫn đến `503 generation_unavailable`. Generator chỉ nhận evidence của các citation đã chọn. Backend yêu cầu answer chứa các định danh kỹ thuật và số từ anchor theo nguyên token; thiếu thì `502 generation_invalid` với audit code `answer_part_missing`. Cụm diễn đạt thông thường có thể được viết lại và không bị bắt lặp nguyên văn. Kiểm tra này không chứng minh độ đầy đủ ngữ nghĩa của câu trả lời.
+- `scripts/evaluate_answer_sufficiency.py` vẫn dùng boolean verifier cũ để so sánh offline; API `answer` dùng planner làm verifier duy nhất. Ollama cục bộ dùng `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize.
 - Generator chỉ nhận `question` và `citation_id`, `title`, `excerpt` của evidence đã re-authorize; không nhận document ID, source URI, score hay access metadata. Model trả JSON `{"sentences":[{"text": "...", "citation_ids":["cit_1"]}]}`; backend tự render marker `[cit_N]` từ `citation_ids`.
-- Strict citation validation chạy trước khi endpoint mở HTTP `200`: mỗi câu phải có ít nhất một `citation_id` tồn tại trong `evidence[]`, không lặp trong cùng câu, không chứa marker trong `text`, và mọi định danh kỹ thuật trong câu phải khớp **nguyên token** với excerpt của citation mà câu đó mang hoặc với câu hỏi. Định danh gồm token ghép bằng `.`, `_`, `-` (`order_api_v2`, `OOM-137`, `v4.2.0`), acronym kèm số (`HTTP504`), số đứng riêng từ 3 chữ số (`504`) và phần trăm (`75%`); so khớp không phân biệt hoa thường và chuẩn hóa dấu phân cách hàng nghìn. Năm lịch 4 chữ số được coi là ngày, không phải định danh kỹ thuật.
+- Strict citation validation chạy trước khi endpoint mở HTTP `200`: mỗi câu phải có ít nhất một `citation_id` tồn tại trong `evidence[]`, không lặp trong cùng câu, không chứa marker trong `text`, và mọi định danh kỹ thuật trong câu phải khớp **nguyên token** với excerpt của citation mà câu đó mang hoặc với câu hỏi. Định danh gồm token ghép bằng `.`, `_`, `-` (`order_api_v2`, `OOM-137`, `v4.2.0`), version rút gọn (`v4`), acronym kèm số (`HTTP504`), số đứng riêng (`1`, `42`, `504`) và phần trăm (`75%`); số trong ngày/giờ/version không được tách thành token độc lập. So khớp không phân biệt hoa thường và chuẩn hóa dấu phân cách hàng nghìn. Năm lịch 4 chữ số được coi là ngày, không phải định danh kỹ thuật.
 - Output vi phạm citation contract dẫn đến `502 generation_invalid`; endpoint không trả answer thiếu citation hoặc citation không tồn tại.
 - `scripts/evaluate_answer_sufficiency.py` đo riêng verifier trên raw `evidence_only` run và gold JSONL, ghi model, prompt version, hash input, quyết định theo question ID và bốn ô answerability. Raw run này không thay thế evaluation qua API `answer` hoặc kiểm tra chất lượng câu trả lời cuối cùng. `scripts/evaluate_answer_mode.py` chạy E2E qua endpoint `answer`, tách M8 (chỉ đo latency, ACL leak và citation hallucination) khỏi holdout độc lập (dùng cho chất lượng câu trả lời).
 - `answer` chứa câu trả lời dựa trên authorized evidence.
@@ -701,7 +704,7 @@ Answer response khi generation thành công:
 }
 ```
 
-`latency_ms` tách theo stage: `retrieval` là thời gian truy xuất và xây evidence; `verifier` là sufficiency gate; `generation` là tổng hợp câu trả lời; `total` là toàn bộ request. Stage không chạy có giá trị `null`. Với CPU local, verifier và generation có thể chiếm phần lớn latency, nên client phải dùng timeout lớn hơn `OLLAMA_VERIFIER_TIMEOUT_SECONDS` và `OLLAMA_GENERATION_TIMEOUT_SECONDS`.
+`latency_ms` tách theo stage: `retrieval` là truy xuất và xây evidence; `verifier` là một lượt planner và kiểm tra plan; `generation` là tổng hợp câu trả lời và kiểm tra định danh; `total` là toàn bộ request. Stage không chạy có giá trị `null`. Với CPU local, client cần timeout phù hợp `OLLAMA_VERIFIER_TIMEOUT_SECONDS` và `OLLAMA_GENERATION_TIMEOUT_SECONDS`. Chưa có đo latency E2E sau thay đổi này.
 
 ### 12.5 Abstention response
 
@@ -756,7 +759,7 @@ Query path phải thực hiện theo thứ tự:
 5. Ranking hoặc Reciprocal Rank Fusion.
 6. Nếu dùng graph, kiểm tra ACL tại từng relationship và từng document được mở rộng.
 7. Xây context chỉ từ authorized evidence.
-8. Gọi sufficiency gate và generator khi `response_mode: answer` và evidence đủ.
+8. Gọi planner sufficiency một lần và generator khi `response_mode: answer` và evidence đủ.
 9. Validate citation, identifier grounding và tạo citation chỉ từ evidence đã được phép trước khi trả `200`.
 10. Ghi audit event, strategy, evidence ID, score và latency.
 
@@ -785,7 +788,7 @@ Mỗi phần tử `relationship_path` phải có `from_document_id`, `relationsh
 | `422` | `invalid_request` | Question, response mode, strategy hoặc top-k không hợp lệ |
 | `422` | `unsupported_retrieval_strategy` | Strategy hợp lệ theo contract nhưng chưa được triển khai |
 | `503` | `retrieval_unavailable` | Thành phần retrieval cần thiết tạm thời không hoạt động |
-| `502` | `generation_invalid` | Generator trả output vi phạm citation contract; không có answer nào được trả |
+| `502` | `generation_invalid` | Planner trả plan sai contract hoặc generator trả output vi phạm contract; không có answer nào được trả |
 | `503` | `generation_unavailable` | Verifier hoặc generator cần cho answer mode tạm thời không hoạt động |
 
 ## 13. Reindex derived data

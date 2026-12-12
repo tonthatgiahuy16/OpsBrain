@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # query endpoint. Keep this in local environment configuration, never Git.
     LOCAL_QUERY_TOKEN_MAP_JSON: str = "{}"
     QUERY_MIN_VECTOR_SCORE: float = 0.25
+    # One focused re-ask when a multi-part plan refuses a single part. Disable
+    # for a same-code A/B baseline or to roll back without changing code.
+    ANSWER_PLAN_APPEAL_ENABLED: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

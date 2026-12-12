@@ -45,7 +45,8 @@ from src.retrieval.generation import (
     GenerationUnavailable,
     generate_answer,
 )
-from src.retrieval.sufficiency import SufficiencyUnavailable, check_answer_sufficiency
+from src.retrieval.answer_plan import AnswerPlanInvalid, PlanAbstention, missing_answer_parts, plan_answer_sufficiency
+from src.retrieval.sufficiency import SufficiencyUnavailable
 
 
 router = APIRouter(prefix="/api/v1", tags=["Queries"])
@@ -633,7 +634,7 @@ async def execute_query(
 
         verifier_started = perf_counter()
         try:
-            sufficient = await check_answer_sufficiency(request.question, evidence)
+            plan = await plan_answer_sufficiency(request.question, evidence)
         except SufficiencyUnavailable:
             verifier_ms = _elapsed_ms(verifier_started)
             await _record_answer_failure(
@@ -642,18 +643,36 @@ async def execute_query(
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE, "generation_unavailable"
             ) from None
+        except AnswerPlanInvalid as error:
+            verifier_ms = _elapsed_ms(verifier_started)
+            await _record_answer_failure(
+                "generation_invalid", verifier=verifier_ms, generation=None,
+                error_detail=error.code,
+            )
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY, "generation_invalid"
+            ) from None
         verifier_ms = _elapsed_ms(verifier_started)
-        if not sufficient:
+        if isinstance(plan, PlanAbstention):
             return await _abstain(
                 session, principal=principal, request_id=request_id,
                 request=request, configuration=configuration, started=started,
                 strategy_used=strategy_used, reason="insufficient_evidence",
-                retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
+                plan_reason=plan, retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
             )
 
         generation_started = perf_counter()
         try:
-            generated = await generate_answer(request.question, evidence)
+            selected_evidence = [
+                item for item in evidence
+                if item["citation_id"] in plan.citation_ids
+            ]
+            generated = await generate_answer(
+                request.question, selected_evidence,
+                required_anchors=plan.required_identifiers,
+            )
+            if missing_answer_parts(generated.answer, plan):
+                raise GenerationInvalid("answer_part_missing")
         except GenerationUnavailable:
             generation_ms = _elapsed_ms(generation_started)
             await _record_answer_failure(
@@ -733,6 +752,7 @@ async def _abstain(
     started: float,
     strategy_used: str,
     reason: str = "no_eligible_evidence",
+    plan_reason: PlanAbstention | None = None,
     retrieval_ms: int | None = None,
     verifier_ms: int | None = None,
 ) -> dict[str, object]:
@@ -759,6 +779,7 @@ async def _abstain(
             "retrieval_config_id": configuration.configuration_key,
             "embedding_model": configuration.embedding_model,
             "abstention_reason": reason,
+            **({"plan_reason": plan_reason.value} if plan_reason is not None else {}),
             "evidence_count": 0,
             "latency_ms": latency,
         },
