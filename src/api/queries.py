@@ -669,7 +669,7 @@ async def execute_query(
             ]
             generated = await generate_answer(
                 request.question, selected_evidence,
-                required_anchors=plan.required_identifiers,
+                plan_parts=plan.parts,
             )
             if missing_answer_parts(generated.answer, plan):
                 raise GenerationInvalid("answer_part_missing")

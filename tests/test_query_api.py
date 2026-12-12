@@ -170,7 +170,7 @@ async def test_query_auth_rejects_missing_invalid_and_disabled_local_token(
 
             monkeypatch.setattr(queries, "plan_answer_sufficiency", plan)
 
-            async def fake_generate(_question, evidence, *, required_anchors=()):
+            async def fake_generate(_question, evidence, *, plan_parts):
                 return GeneratedAnswer(
                     answer=f"The payment service is documented. [{evidence[0]['citation_id']}]",
                     citations=(evidence[0]["citation_id"],),
@@ -711,8 +711,11 @@ async def test_answer_mode_passes_retrieval_gate_before_generation(
 
             monkeypatch.setattr(queries, "plan_answer_sufficiency", plan)
 
-            async def fake_generate(_question, evidence, *, required_anchors=()):
+            async def fake_generate(_question, evidence, *, plan_parts):
                 citation_id = evidence[0]["citation_id"]
+                assert [(part.citation_id, part.anchor) for part in plan_parts] == [
+                    (citation_id, "Fraud Service")
+                ]
                 return GeneratedAnswer(
                     answer=f"Fraud Service evaluates transactions. [{citation_id}]",
                     citations=(citation_id,),
@@ -960,7 +963,7 @@ async def test_answer_mode_returns_502_or_503_without_leaking_evidence_on_genera
             monkeypatch.setattr(queries, "plan_answer_sufficiency", plan)
             transport = ASGITransport(app=app)
 
-            async def unavailable(_question, _evidence, *, required_anchors=()):
+            async def unavailable(_question, _evidence, *, plan_parts):
                 raise GenerationUnavailable("generation_service_unavailable")
 
             monkeypatch.setattr(queries, "generate_answer", unavailable)
@@ -977,7 +980,7 @@ async def test_answer_mode_returns_502_or_503_without_leaking_evidence_on_genera
             assert unavailable_response.status_code == 503
             assert unavailable_response.json()["error"]["code"] == "generation_unavailable"
 
-            async def invalid(_question, _evidence, *, required_anchors=()):
+            async def invalid(_question, _evidence, *, plan_parts):
                 raise GenerationInvalid("sentence_1_citation_id_unknown")
 
             monkeypatch.setattr(queries, "generate_answer", invalid)
