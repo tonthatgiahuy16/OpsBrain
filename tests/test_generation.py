@@ -158,7 +158,8 @@ async def test_generate_answer_sends_only_authorized_fields_and_uses_configured_
         transport=httpx.MockTransport(handle), base_url="http://test"
     ) as client:
         result = await generate_answer(
-            "What does Fraud Service do?", _evidence(), http_client=client,
+            "What does Fraud Service do?", _evidence(),
+            required_anchors=("FRAUD_TIMEOUT_MS",), http_client=client,
         )
 
     assert result.answer.endswith("[cit_1]")
@@ -171,8 +172,12 @@ async def test_generate_answer_sends_only_authorized_fields_and_uses_configured_
     assert payload["think"] is False
     assert payload["options"] == {"temperature": 0, "num_predict": 321}
     assert payload["format"]["required"] == ["sentences"]
+    sentence_schema = payload["format"]["properties"]["sentences"]["items"]
+    assert sentence_schema["properties"]["citation_ids"]["items"]["enum"] == ["cit_1", "cit_2"]
     prompt = payload["prompt"]
     assert "cit_1" in prompt
+    assert "FRAUD_TIMEOUT_MS" in prompt
+    assert "Include every required answer anchor" in prompt
     assert "Fraud Service rejects transactions" in prompt
     assert "fraud-service" not in prompt
     assert "file:///private/vault/fraud.md" not in prompt
@@ -278,6 +283,39 @@ def test_validate_requires_exact_identifier_token_not_substring():
             evidence,
         )
 
+    assert str(error.value) == "sentence_1_identifier_not_supported_by_citation"
+
+
+def test_validate_rejects_shortened_version_from_question_and_excerpt():
+    evidence = _evidence_with_excerpt("TaxBreakdownQuery in v4.2.0 saturated the DB pool.")
+    answer, _ = validate_generated_payload(
+        "Which query in v4.2.0 saturated the DB pool?",
+        {"sentences": [{"text": "TaxBreakdownQuery in v4.2.0 saturated the DB pool.", "citation_ids": ["cit_1"]}]},
+        evidence,
+    )
+    assert "v4.2.0" in answer
+    with pytest.raises(GenerationInvalid) as error:
+        validate_generated_payload(
+            "Which query in v4.2.0 saturated the DB pool?",
+            {"sentences": [{"text": "TaxBreakdownQuery in v4 saturated the DB pool.", "citation_ids": ["cit_1"]}]},
+            evidence,
+        )
+    assert str(error.value) == "sentence_1_identifier_not_supported_by_citation"
+
+
+def test_validate_rejects_unsupported_single_digit_count():
+    evidence = _evidence_with_excerpt(
+        "The inventory-worker-prod group consumes partitioned reservation commands."
+    )
+    with pytest.raises(GenerationInvalid) as error:
+        validate_generated_payload(
+            "How many Kafka partitions feed inventory-worker-prod?",
+            {"sentences": [{
+                "text": "inventory-worker-prod uses 1 partition.",
+                "citation_ids": ["cit_1"],
+            }]},
+            evidence,
+        )
     assert str(error.value) == "sentence_1_identifier_not_supported_by_citation"
 
 
