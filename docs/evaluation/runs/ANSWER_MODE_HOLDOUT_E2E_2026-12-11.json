@@ -1,0 +1,533 @@
+{
+  "run_at": "2026-12-11T15:21:11.671681+00:00",
+  "dataset": "docs\\evaluation\\answer_sufficiency_holdout_v1.jsonl",
+  "dataset_sha256": "78201c5baba1c1f43a63bbfa03de1523df236481e2326cde287b77597920bc52",
+  "dataset_version": "answer-sufficiency-holdout-v1",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "ASH-001",
+      "split": "holdout",
+      "category": "hyphen paraphrase",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 428,
+      "answer": "The stale reservation sweeper in `inventory-worker` fell behind by 48 minutes on November 27, 2026, leaving ~42,000 expired `PENDING` reservations unreleased. [cit_1] The backlog of expired `PENDING` rows was cleared by executing batched manual expiration with `LIMIT 1000` per transaction using `ORDER BY sku_id`. [cit_2] Sellable stock counts were verified to match expected levels at 03:55+07:00 on November 27, 2026. [cit_2]",
+      "evidence_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27",
+        "inventory-worker-deadlock-2026-10-28",
+        "inventory-worker-deadlock-alert",
+        "inventory-worker-rebalance-2026-11-15"
+      ],
+      "expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "cited_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 978,
+        "verifier": 3205,
+        "generation": 36817,
+        "total": 41000
+      }
+    },
+    {
+      "id": "ASH-002",
+      "split": "holdout",
+      "category": "multi-part",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 216,
+      "answer": "The notification-dispatcher DLQ overflow was caused by EXT_PROVIDER_TIMEOUT_504 responses from the primary SMTP relay. [cit_4] The DLQ overflow was drained using the dlq-replayer command with a rate of 500/s. [cit_1]",
+      "evidence_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-dlq-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "warehouse-etl-sync-drift-recovery-runbook",
+        "warehouse-etl-sync-schema-drift-2026-10-20"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29",
+        "notification-dispatcher-ext-pm-2026-10-31"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29"
+      ],
+      "declared_citations": [
+        "cit_4",
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_4",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1349,
+        "verifier": 3188,
+        "generation": 17309,
+        "total": 21847
+      }
+    },
+    {
+      "id": "ASH-003",
+      "split": "holdout",
+      "category": "semantic symptom",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 104,
+      "answer": "Fraud-scoring-engine rolled back to v3.0.0 to restore previous key namespace and staggered TTLs. [cit_1]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-504-alert",
+        "fraud-scoring-engine-model-pm-2026-11-21",
+        "fraud-scoring-engine-redis-miss-alert",
+        "fraud-scoring-engine-redis-stampede-2026-11-03",
+        "fraud-scoring-engine-rule-cache-2026-11-30"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-rule-cache-2026-11-30"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-rule-cache-2026-11-30"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-redis-stampede-2026-11-03"
+      ],
+      "cited_expected_document_ids": [],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1158,
+        "verifier": 2630,
+        "generation": 9730,
+        "total": 13519
+      }
+    },
+    {
+      "id": "ASH-004",
+      "split": "holdout",
+      "category": "version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 176,
+      "answer": "The `order-api` `v4.2.0` deployment at `10:10+07:00` saturated the DB pool due to `TaxBreakdownQuery` sequential scans holding connections for 8\u201315 seconds per request. [cit_1]",
+      "evidence_document_ids": [
+        "order-api-504-triage-runbook",
+        "order-api-checkout-504-2026-11-24",
+        "order-api-pool-504-2026-10-25",
+        "order-api-pool-saturation-alert",
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "cited_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "cited_expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 956,
+        "verifier": 2541,
+        "generation": 15063,
+        "total": 18562
+      }
+    },
+    {
+      "id": "ASH-005",
+      "split": "holdout",
+      "category": "ACL-positive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 97,
+      "answer": "The postmortem mandated a hard native-allocator ceiling at 75% of container memory limit. [cit_1]",
+      "evidence_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert",
+        "warehouse-etl-sync-oom-pm-2026-11-07",
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "expected_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "cited_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "cited_expected_document_ids": [
+        "warehouse-etl-sync-oom-pm-2026-11-07"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 842,
+        "verifier": 2518,
+        "generation": 8837,
+        "total": 12197
+      }
+    },
+    {
+      "id": "ASH-006",
+      "split": "holdout",
+      "category": "ACL-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-jwt-expiry-2026-10-14"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "auth-gateway-jwt-pm-2026-10-15"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1101,
+        "verifier": 0,
+        "generation": null,
+        "total": 1101
+      }
+    },
+    {
+      "id": "ASH-007",
+      "split": "holdout",
+      "category": "unanswerable identifier",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-dlq-2026-11-29"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 677,
+        "verifier": 0,
+        "generation": null,
+        "total": 677
+      }
+    },
+    {
+      "id": "ASH-008",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-rule-cache-2026-11-30"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 763,
+        "verifier": 0,
+        "generation": null,
+        "total": 764
+      }
+    },
+    {
+      "id": "ASH-009",
+      "split": "holdout",
+      "category": "version-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-checkout-504-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 726,
+        "verifier": 0,
+        "generation": null,
+        "total": 727
+      }
+    },
+    {
+      "id": "ASH-010",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": false,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 119,
+      "answer": "42,000 expired `PENDING` reservations were stranded due to stale reservation sweeper lag in `inventory-worker`. [cit_1]",
+      "evidence_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27",
+        "inventory-worker-deadlock-2026-10-28",
+        "inventory-worker-deadlock-runbook",
+        "inventory-worker-rebalance-2026-11-15"
+      ],
+      "expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "cited_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker-cleanup-lag-2026-11-27"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 913,
+        "verifier": 2477,
+        "generation": 9548,
+        "total": 12939
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 10,
+    "status_counts": {
+      "abstained": 4,
+      "answered": 6
+    },
+    "answered_count": 6,
+    "abstained_count": 4,
+    "http_error_count": 0,
+    "http_error_cases": [],
+    "error_code_counts": {},
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 1.0,
+    "abstention_accuracy": 0.9,
+    "answerable_count": 5,
+    "answerable_answered_count": 5,
+    "unanswerable_count": 5,
+    "unanswerable_abstained_count": 4,
+    "answered_with_expected_citation_rate": 0.8333333333333334,
+    "latency_ms": {
+      "retrieval": {
+        "count": 10,
+        "avg": 946.3,
+        "p50": 913.0,
+        "p95": 1349.0,
+        "max": 1349.0
+      },
+      "verifier": {
+        "count": 10,
+        "avg": 1655.9,
+        "p50": 2477.0,
+        "p95": 3205.0,
+        "max": 3205.0
+      },
+      "generation": {
+        "count": 6,
+        "avg": 16217.3,
+        "p50": 9730.0,
+        "p95": 36817.0,
+        "max": 36817.0
+      },
+      "total": {
+        "count": 10,
+        "avg": 12333.3,
+        "p50": 12197.0,
+        "p95": 41000.0,
+        "max": 41000.0
+      }
+    }
+  }
+}

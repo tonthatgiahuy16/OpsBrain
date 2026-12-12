@@ -30,11 +30,17 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
     OLLAMA_LLM_MODEL: str = "qwen3:4b"
+    OLLAMA_VERIFIER_TIMEOUT_SECONDS: float = 120.0
+    OLLAMA_GENERATION_TIMEOUT_SECONDS: float = 300.0
+    OLLAMA_GENERATION_NUM_PREDICT: int = 400
 
     # Development-only opaque token -> principal UUID mapping for the minimal
     # query endpoint. Keep this in local environment configuration, never Git.
     LOCAL_QUERY_TOKEN_MAP_JSON: str = "{}"
     QUERY_MIN_VECTOR_SCORE: float = 0.25
+    # One focused re-ask when a multi-part plan refuses a single part. Disable
+    # for a same-code A/B baseline or to roll back without changing code.
+    ANSWER_PLAN_APPEAL_ENABLED: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

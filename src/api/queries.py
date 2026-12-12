@@ -40,7 +40,13 @@ from src.retrieval.hybrid import (
     select_graph_expansion_hits,
 )
 from src.retrieval.graph import bounded_expand
-from src.retrieval.sufficiency import SufficiencyUnavailable, check_answer_sufficiency
+from src.retrieval.generation import (
+    GenerationInvalid,
+    GenerationUnavailable,
+    generate_answer,
+)
+from src.retrieval.answer_plan import AnswerPlanInvalid, PlanAbstention, missing_answer_parts, plan_answer_sufficiency
+from src.retrieval.sufficiency import SufficiencyUnavailable
 
 
 router = APIRouter(prefix="/api/v1", tags=["Queries"])
@@ -183,13 +189,15 @@ async def _active_configuration(
     return configurations[0]
 
 
-def _configuration_payload(configuration: DerivedConfiguration) -> dict[str, object]:
+def _configuration_payload(
+    configuration: DerivedConfiguration, *, generator_model: str | None = None,
+) -> dict[str, object]:
     return {
         "retrieval_config_id": configuration.configuration_key,
         "embedding_model": configuration.embedding_model,
         "embedding_model_revision": configuration.embedding_model_revision,
         "embedding_dimensions": configuration.embedding_dimensions,
-        "generator_model": None,
+        "generator_model": generator_model,
     }
 
 
@@ -198,9 +206,25 @@ ACTIVE_DOCUMENT_VECTOR_BOOST = 0.05
 ACTIVE_DOCUMENT_HYBRID_BOOST = 0.002
 
 
-def _latency_payload(started: float) -> dict[str, int | None]:
-    elapsed = int((perf_counter() - started) * 1_000)
-    return {"retrieval": elapsed, "generation": None, "total": elapsed}
+def _elapsed_ms(started: float) -> int:
+    return int((perf_counter() - started) * 1_000)
+
+
+def _latency_payload(
+    started: float,
+    *,
+    retrieval: int | None = None,
+    verifier: int | None = None,
+    generation: int | None = None,
+) -> dict[str, int | None]:
+    """Report stage latency separately so CPU verifier/generator cost is visible."""
+    elapsed = _elapsed_ms(started)
+    return {
+        "retrieval": elapsed if retrieval is None else retrieval,
+        "verifier": verifier,
+        "generation": generation,
+        "total": elapsed,
+    }
 
 
 def _resolve_strategy(
@@ -564,14 +588,40 @@ async def execute_query(
             "rrf_score": round(float(hit.rrf_score), 6)
             if strategy_used in ("hybrid", "hybrid_graph") else None,
         })
+    retrieval_ms = _elapsed_ms(started)
     if not evidence:
         return await _abstain(
             session, principal=principal, request_id=request_id,
             request=request, configuration=configuration, started=started,
-            strategy_used=strategy_used,
+            strategy_used=strategy_used, retrieval_ms=retrieval_ms,
         )
+    verifier_ms: int | None = None
+    generation_ms: int | None = None
+    generated = None
     if request.response_mode == "answer":
-        async def _record_answer_failure(reason_code: str) -> None:
+        async def _record_answer_failure(
+            reason_code: str, *,
+            verifier: int | None,
+            generation: int | None,
+            error_detail: str | None = None,
+        ) -> None:
+            details: dict[str, object] = {
+                "strategy": strategy_used,
+                "response_mode": request.response_mode,
+                "top_k": request.effective_top_k,
+                "retrieval_config_id": configuration.configuration_key,
+                "embedding_model": configuration.embedding_model,
+                "evidence_count": len(audit_evidence),
+                "latency_ms": _latency_payload(
+                    started,
+                    retrieval=retrieval_ms,
+                    verifier=verifier,
+                    generation=generation,
+                ),
+            }
+            if error_detail is not None:
+                # Validation codes only; never model text or evidence content.
+                details["error_detail"] = error_detail
             await _record_query_audit(
                 session,
                 principal=principal,
@@ -579,65 +629,115 @@ async def execute_query(
                 event_type="query.failed",
                 outcome="failed",
                 reason_code=reason_code,
-                details={
-                    "strategy": strategy_used,
-                    "response_mode": request.response_mode,
-                    "top_k": request.effective_top_k,
-                    "retrieval_config_id": configuration.configuration_key,
-                    "embedding_model": configuration.embedding_model,
-                    "evidence_count": len(audit_evidence),
-                    "latency_ms": _latency_payload(started),
-                },
+                details=details,
             )
 
+        verifier_started = perf_counter()
         try:
-            sufficient = await check_answer_sufficiency(request.question, evidence)
+            plan = await plan_answer_sufficiency(request.question, evidence)
         except SufficiencyUnavailable:
-            await _record_answer_failure("generation_unavailable")
+            verifier_ms = _elapsed_ms(verifier_started)
+            await _record_answer_failure(
+                "generation_unavailable", verifier=verifier_ms, generation=None,
+            )
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE, "generation_unavailable"
             ) from None
-        if not sufficient:
+        except AnswerPlanInvalid as error:
+            verifier_ms = _elapsed_ms(verifier_started)
+            await _record_answer_failure(
+                "generation_invalid", verifier=verifier_ms, generation=None,
+                error_detail=error.code,
+            )
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY, "generation_invalid"
+            ) from None
+        verifier_ms = _elapsed_ms(verifier_started)
+        if isinstance(plan, PlanAbstention):
             return await _abstain(
                 session, principal=principal, request_id=request_id,
                 request=request, configuration=configuration, started=started,
                 strategy_used=strategy_used, reason="insufficient_evidence",
+                plan_reason=plan, retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
             )
-        # Sufficiency passed; answer synthesis awaits the generator slice.
-        await _record_answer_failure("generation_not_implemented")
-        raise HTTPException(
-            status.HTTP_501_NOT_IMPLEMENTED,
-            "generation_not_implemented",
-        )
-    latency = _latency_payload(started)
+
+        generation_started = perf_counter()
+        try:
+            selected_evidence = [
+                item for item in evidence
+                if item["citation_id"] in plan.citation_ids
+            ]
+            generated = await generate_answer(
+                request.question, selected_evidence,
+                required_anchors=plan.required_identifiers,
+            )
+            if missing_answer_parts(generated.answer, plan):
+                raise GenerationInvalid("answer_part_missing")
+        except GenerationUnavailable:
+            generation_ms = _elapsed_ms(generation_started)
+            await _record_answer_failure(
+                "generation_unavailable",
+                verifier=verifier_ms,
+                generation=generation_ms,
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "generation_unavailable"
+            ) from None
+        except GenerationInvalid as error:
+            generation_ms = _elapsed_ms(generation_started)
+            await _record_answer_failure(
+                "generation_invalid",
+                verifier=verifier_ms,
+                generation=generation_ms,
+                error_detail=str(error),
+            )
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY, "generation_invalid"
+            ) from None
+        generation_ms = _elapsed_ms(generation_started)
+
+    latency = _latency_payload(
+        started,
+        retrieval=retrieval_ms,
+        verifier=verifier_ms,
+        generation=generation_ms,
+    )
+    audit_details: dict[str, object] = {
+        "strategy": strategy_used,
+        "response_mode": request.response_mode,
+        "top_k": request.effective_top_k,
+        "retrieval_config_id": configuration.configuration_key,
+        "embedding_model": configuration.embedding_model,
+        "evidence_count": len(audit_evidence),
+        "evidence": audit_evidence,
+        "latency_ms": latency,
+    }
+    if generated is not None:
+        audit_details["generator_model"] = generated.model
+        audit_details["answer_citation_ids"] = list(generated.citations)
     await _record_query_audit(
         session,
         principal=principal,
         request_id=request_id,
         event_type="query.executed",
         outcome="succeeded",
-        details={
-            "strategy": strategy_used,
-            "response_mode": request.response_mode,
-            "top_k": request.effective_top_k,
-            "retrieval_config_id": configuration.configuration_key,
-            "embedding_model": configuration.embedding_model,
-            "evidence_count": len(audit_evidence),
-            "evidence": audit_evidence,
-            "latency_ms": latency,
-        },
+        details=audit_details,
     )
     return {
         "request_id": request_id,
         "query_id": str(uuid4()),
-        "status": "evidence_returned",
+        "status": "answered" if generated is not None else "evidence_returned",
         "strategy_used": strategy_used,
         "response_mode": request.response_mode,
-        "answer": None,
+        "answer": generated.answer if generated is not None else None,
+        "citations": list(generated.citations) if generated is not None else [],
         "abstained": False,
         "abstention_reason": None,
         "evidence": evidence,
-        "configuration": _configuration_payload(configuration),
+        "configuration": _configuration_payload(
+            configuration,
+            generator_model=generated.model if generated is not None else None,
+        ),
         "latency_ms": latency,
     }
 
@@ -652,6 +752,9 @@ async def _abstain(
     started: float,
     strategy_used: str,
     reason: str = "no_eligible_evidence",
+    plan_reason: PlanAbstention | None = None,
+    retrieval_ms: int | None = None,
+    verifier_ms: int | None = None,
 ) -> dict[str, object]:
     """Return a controlled refusal and audit it as a handled outcome.
 
@@ -659,7 +762,9 @@ async def _abstain(
     reason is recorded. No document, chunk, score or candidate count is stored,
     so the event cannot become a side channel for restricted material.
     """
-    latency = _latency_payload(started)
+    latency = _latency_payload(
+        started, retrieval=retrieval_ms, verifier=verifier_ms,
+    )
     await _record_query_audit(
         session,
         principal=principal,
@@ -674,6 +779,7 @@ async def _abstain(
             "retrieval_config_id": configuration.configuration_key,
             "embedding_model": configuration.embedding_model,
             "abstention_reason": reason,
+            **({"plan_reason": plan_reason.value} if plan_reason is not None else {}),
             "evidence_count": 0,
             "latency_ms": latency,
         },
@@ -685,6 +791,7 @@ async def _abstain(
         "strategy_used": strategy_used,
         "response_mode": request.response_mode,
         "answer": None,
+        "citations": [],
         "abstained": True,
         "abstention_reason": reason,
         "evidence": [],

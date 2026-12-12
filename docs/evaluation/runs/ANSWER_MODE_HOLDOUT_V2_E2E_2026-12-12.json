@@ -1,0 +1,462 @@
+{
+  "run_at": "2026-12-11T17:25:14.230472+00:00",
+  "dataset": "docs\\evaluation\\answer_mode_holdout_v2.jsonl",
+  "dataset_sha256": "37289fcc0f1e487eef91499e1fcde9892788f66e460050e1f33d8d46bfeed01a",
+  "dataset_version": "answer-mode-holdout-v2",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "AH2-001",
+      "split": "holdout",
+      "category": "multi-part version-sensitive",
+      "answerable": true,
+      "http_status": 503,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_unavailable",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-002",
+      "split": "holdout",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "http_status": 503,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_unavailable",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-003",
+      "split": "holdout",
+      "category": "multi-part service architecture",
+      "answerable": true,
+      "http_status": 503,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_unavailable",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-004",
+      "split": "holdout",
+      "category": "service topology",
+      "answerable": true,
+      "http_status": 503,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_unavailable",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-005",
+      "split": "holdout",
+      "category": "multi-part release configuration",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-006",
+      "split": "holdout",
+      "category": "environment-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 848,
+        "verifier": 21008,
+        "generation": null,
+        "total": 21857
+      }
+    },
+    {
+      "id": "AH2-007",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 604,
+        "verifier": 20766,
+        "generation": null,
+        "total": 21371
+      }
+    },
+    {
+      "id": "AH2-008",
+      "split": "holdout",
+      "category": "missing operational detail",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 473,
+        "verifier": 24356,
+        "generation": null,
+        "total": 24829
+      }
+    },
+    {
+      "id": "AH2-009",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": false,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 156,
+      "answer": "The table that records inventory-worker reservations is reservation_ledger. [cit_3] The Kafka consumer group inventory-worker-prod uses 1 partition. [cit_3]",
+      "evidence_document_ids": [
+        "inventory-worker",
+        "inventory-worker-kafka-lag-alert",
+        "inventory-worker-rebalance-2026-11-15",
+        "inventory-worker-v2-1-4-2026-11-15"
+      ],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "declared_citations": [
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_3",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 513,
+        "verifier": 71851,
+        "generation": 19466,
+        "total": 91831
+      }
+    },
+    {
+      "id": "AH2-010",
+      "split": "holdout",
+      "category": "revoked-source-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "fraud-scoring-engine-cache-legacy-runbook"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 718,
+        "verifier": 0,
+        "generation": null,
+        "total": 719
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 10,
+    "status_counts": {
+      "null": 5,
+      "abstained": 4,
+      "answered": 1
+    },
+    "answered_count": 1,
+    "abstained_count": 4,
+    "http_error_count": 5,
+    "http_error_cases": [
+      "AH2-001",
+      "AH2-002",
+      "AH2-003",
+      "AH2-004",
+      "AH2-005"
+    ],
+    "error_code_counts": {
+      "generation_unavailable": 4,
+      "generation_invalid": 1
+    },
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.0,
+    "abstention_accuracy": 0.8,
+    "answerable_count": 5,
+    "answerable_answered_count": 0,
+    "unanswerable_count": 5,
+    "unanswerable_abstained_count": 4,
+    "answered_with_expected_citation_rate": 1.0,
+    "latency_ms": {
+      "retrieval": {
+        "count": 5,
+        "avg": 631.2,
+        "p50": 604.0,
+        "p95": 848.0,
+        "max": 848.0
+      },
+      "verifier": {
+        "count": 5,
+        "avg": 27596.2,
+        "p50": 21008.0,
+        "p95": 71851.0,
+        "max": 71851.0
+      },
+      "generation": {
+        "count": 1,
+        "avg": 19466.0,
+        "p50": 19466.0,
+        "p95": 19466.0,
+        "max": 19466.0
+      },
+      "total": {
+        "count": 5,
+        "avg": 32121.4,
+        "p50": 21857.0,
+        "p95": 91831.0,
+        "max": 91831.0
+      }
+    }
+  }
+}

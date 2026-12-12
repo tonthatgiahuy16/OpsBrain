@@ -97,7 +97,7 @@ async def check_answer_sufficiency(
         if http_client is None:
             async with httpx.AsyncClient(
                 base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
-                timeout=120.0,
+                timeout=settings.OLLAMA_VERIFIER_TIMEOUT_SECONDS,
                 trust_env=False,
             ) as client:
                 response = await client.post("/api/generate", json=payload)

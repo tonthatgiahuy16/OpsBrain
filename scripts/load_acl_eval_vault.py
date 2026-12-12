@@ -56,7 +56,14 @@ from src.models.storage import (
 
 ORGANIZATION_KEY = "acl-eval-org"
 FIXTURE_ROOT = Path(__file__).parents[1] / "tests" / "fixtures"
-DOCUMENTS = ("restricted-allowed", "restricted-blocked", "restricted-team")
+DOCUMENTS = (
+    "restricted-allowed",
+    "restricted-blocked",
+    "restricted-team",
+    "v3-restricted-client-key",
+    "v3-restricted-payout",
+    "v3-restricted-team",
+)
 
 # principal_role in the gold dataset -> (principal_key, opaque token)
 TOKEN_PRINCIPALS = {

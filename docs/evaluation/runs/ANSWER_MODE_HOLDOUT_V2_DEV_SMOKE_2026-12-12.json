@@ -1,0 +1,142 @@
+{
+  "run_at": "2026-12-11T17:36:55.133913+00:00",
+  "dataset": "C:\\Users\\GIAHUY~1\\AppData\\Local\\Temp\\opsbrain-gold-eval\\answer_mode_v2_dev_smoke.jsonl",
+  "dataset_sha256": "60d90c3a7a730d32f6202016d3cd8b2b29bbcf8ed849e5b82f0452ad5f41dbd1",
+  "dataset_version": "answer-mode-holdout-v2-dev-smoke",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "AH2-001",
+      "split": "holdout",
+      "category": "multi-part version-sensitive",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-009",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 2,
+    "status_counts": {
+      "null": 2
+    },
+    "answered_count": 0,
+    "abstained_count": 0,
+    "http_error_count": 2,
+    "http_error_cases": [
+      "AH2-001",
+      "AH2-009"
+    ],
+    "error_code_counts": {
+      "generation_invalid": 2
+    },
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.0,
+    "abstention_accuracy": null,
+    "answerable_count": 1,
+    "answerable_answered_count": 0,
+    "unanswerable_count": 1,
+    "unanswerable_abstained_count": 0,
+    "answered_with_expected_citation_rate": null,
+    "latency_ms": {
+      "retrieval": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "verifier": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "generation": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "total": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  }
+}
