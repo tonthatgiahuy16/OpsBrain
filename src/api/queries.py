@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.errors import resolve_request_id
@@ -56,6 +57,28 @@ router = APIRouter(prefix="/api/v1", tags=["Queries"])
 class AuthenticatedPrincipal:
     id: UUID
     organization_id: UUID
+
+
+@dataclass(frozen=True)
+class _ActiveConfigurationDTO:
+    configuration_key: str
+    embedding_model: str
+    embedding_model_revision: str | None
+    embedding_dimensions: int
+    full_text_configuration: str | None
+    relationship_extractor_version: str | None
+    configuration_payload: dict[str, object]
+
+
+@dataclass(frozen=True)
+class _EvidenceBinding:
+    citation_id: str
+    chunk_id: UUID
+    document_pk: UUID
+    document_id: str
+    document_version_id: UUID
+    derived_set_id: UUID
+    relationship_document_pks: tuple[UUID, ...] = ()
 
 
 class QueryContext(BaseModel):
@@ -165,11 +188,25 @@ async def get_authenticated_principal(
 
 
 async def get_embedding_client(
-    configuration: DerivedConfiguration,
+    configuration: DerivedConfiguration | _ActiveConfigurationDTO,
 ) -> OllamaEmbeddingClient:
     return OllamaEmbeddingClient.from_settings(
         model=configuration.embedding_model,
         dimensions=configuration.embedding_dimensions,
+    )
+
+
+def _to_configuration_dto(
+    configuration: DerivedConfiguration,
+) -> _ActiveConfigurationDTO:
+    return _ActiveConfigurationDTO(
+        configuration_key=configuration.configuration_key,
+        embedding_model=configuration.embedding_model,
+        embedding_model_revision=configuration.embedding_model_revision,
+        embedding_dimensions=configuration.embedding_dimensions,
+        full_text_configuration=configuration.full_text_configuration,
+        relationship_extractor_version=configuration.relationship_extractor_version,
+        configuration_payload=dict(configuration.configuration_payload or {}),
     )
 
 
@@ -190,7 +227,9 @@ async def _active_configuration(
 
 
 def _configuration_payload(
-    configuration: DerivedConfiguration, *, generator_model: str | None = None,
+    configuration: DerivedConfiguration | _ActiveConfigurationDTO,
+    *,
+    generator_model: str | None = None,
 ) -> dict[str, object]:
     return {
         "retrieval_config_id": configuration.configuration_key,
@@ -281,6 +320,290 @@ async def _record_query_audit(
     await session.commit()
 
 
+async def _require_query_capability(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    request_id: str,
+) -> None:
+    """Re-verify ``query:execute`` and record a single ``query.denied`` on loss.
+
+    Any database failure while checking capability maps to ``503`` with a
+    best-effort ``query.failed`` event so callers never leak a ``500``.
+    """
+    try:
+        has_capability = await principal_has_capability(
+            session,
+            organization_id=principal.organization_id,
+            principal_id=principal.id,
+            capability=QUERY_CAPABILITY,
+        )
+    except SQLAlchemyError:
+        await _record_authorization_unavailable(
+            session,
+            principal=principal,
+            request_id=request_id,
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+        ) from None
+    if not has_capability:
+        await _record_query_audit(
+            session,
+            principal=principal,
+            request_id=request_id,
+            event_type="query.denied",
+            outcome="denied",
+            reason_code="query_forbidden",
+            details={"required_capability": QUERY_CAPABILITY},
+        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "query_forbidden")
+
+
+async def _resolve_readable_or_503(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    request_id: str,
+    active_document_id: str | None,
+) -> tuple[set[UUID], UUID | None]:
+    """Resolve readable documents and optional active context doc, mapping DB errors to 503."""
+    try:
+        allowed_document_pks = await resolve_readable_document_pks(
+            session,
+            organization_id=principal.organization_id,
+            principal_id=principal.id,
+        )
+        active_document_pk: UUID | None = None
+        if active_document_id is not None:
+            context_doc = await session.scalar(
+                select(Document).where(
+                    Document.organization_id == principal.organization_id,
+                    Document.document_id == active_document_id,
+                    Document.record_state == "active",
+                )
+            )
+            if context_doc is None or context_doc.id not in allowed_document_pks:
+                raise HTTPException(
+                    status.HTTP_404_NOT_FOUND, "context_document_not_found"
+                )
+            active_document_pk = context_doc.id
+        return allowed_document_pks, active_document_pk
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        await _record_authorization_unavailable(
+            session,
+            principal=principal,
+            request_id=request_id,
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+        ) from None
+
+
+async def _restore_and_verify_capability(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    request_id: str,
+) -> None:
+    """Start a fresh RLS-scoped check and enforce ``query:execute``."""
+    try:
+        await set_rls_context(
+            session,
+            organization_id=principal.organization_id,
+            principal_id=principal.id,
+        )
+        await _require_query_capability(
+            session,
+            principal=principal,
+            request_id=request_id,
+        )
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        await _record_authorization_unavailable(
+            session,
+            principal=principal,
+            request_id=request_id,
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+        ) from None
+
+
+async def _record_authorization_unavailable(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    request_id: str,
+) -> None:
+    """Best-effort audit for DB failures during authorization revalidation."""
+    try:
+        if session.in_transaction():
+            await session.rollback()
+        await set_rls_context(
+            session,
+            organization_id=principal.organization_id,
+            principal_id=principal.id,
+        )
+        await _record_query_audit(
+            session,
+            principal=principal,
+            request_id=request_id,
+            event_type="query.failed",
+            outcome="failed",
+            reason_code="retrieval_unavailable",
+            details={"stage": "authorization_revalidation"},
+        )
+    except SQLAlchemyError:
+        pass
+
+
+def _eligible_evidence_clauses(
+    *,
+    organization_id: UUID,
+    principal_id: UUID,
+    document_version_id: UUID,
+    now_expr,
+) -> tuple[object, ...]:
+    """Single source of truth for evidence eligibility across retrieval and revalidation."""
+    return (
+        Chunk.organization_id == organization_id,
+        DerivedSet.organization_id == organization_id,
+        DerivedSet.document_version_id == document_version_id,
+        DerivedSet.is_active.is_(True),
+        DerivedSet.status == "ready",
+        Document.organization_id == organization_id,
+        Document.record_state == "active",
+        Document.current_version_id == DocumentVersion.id,
+        DocumentVersion.organization_id == organization_id,
+        DocumentVersion.document_pk == Document.id,
+        DocumentVersion.review_state == "approved",
+        DocumentVersion.document_status == "active",
+        Organization.status == "active",
+        readable_document_clause(
+            organization_id=organization_id,
+            principal_id=principal_id,
+        ),
+        (DocumentVersion.effective_from.is_(None)
+         | (DocumentVersion.effective_from <= now_expr)),
+        (DocumentVersion.effective_until.is_(None)
+         | (DocumentVersion.effective_until > now_expr)),
+    )
+
+
+async def _readable_relationship_document_ids(
+    session: AsyncSession,
+    *,
+    organization_id: UUID,
+    principal_id: UUID,
+    document_pks: set[UUID],
+    now_expr,
+) -> dict[UUID, str]:
+    """Return authorized, active, approved current documents for relationship_path."""
+    if not document_pks:
+        return {}
+    rows = (await session.execute(
+        select(Document.id, Document.document_id)
+        .join(Organization, Organization.id == Document.organization_id)
+        .join(DocumentVersion, DocumentVersion.id == Document.current_version_id)
+        .where(
+            Document.organization_id == organization_id,
+            Document.id.in_(document_pks),
+            Document.record_state == "active",
+            DocumentVersion.organization_id == organization_id,
+            DocumentVersion.document_pk == Document.id,
+            DocumentVersion.review_state == "approved",
+            DocumentVersion.document_status == "active",
+            Organization.status == "active",
+            readable_document_clause(
+                organization_id=organization_id,
+                principal_id=principal_id,
+            ),
+            (DocumentVersion.effective_from.is_(None)
+             | (DocumentVersion.effective_from <= now_expr)),
+            (DocumentVersion.effective_until.is_(None)
+             | (DocumentVersion.effective_until > now_expr)),
+        )
+    )).all()
+    return {row[0]: row[1] for row in rows}
+
+
+async def _revalidate_evidence_bindings(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    bindings: list[_EvidenceBinding],
+) -> set[str]:
+    """Return citation IDs whose ACL, version, temporal window and derived set remain valid."""
+    if not bindings:
+        return set()
+    now_expr = func.clock_timestamp()
+    valid_citations: set[str] = set()
+    for binding in bindings:
+        found = await session.scalar(
+            select(Chunk.id)
+            .join(Document, Document.id == Chunk.document_pk)
+            .join(Organization, Organization.id == Document.organization_id)
+            .join(DerivedSet, DerivedSet.id == Chunk.derived_set_id)
+            .join(DocumentVersion, DocumentVersion.id == binding.document_version_id)
+            .where(
+                Chunk.id == binding.chunk_id,
+                Chunk.document_pk == binding.document_pk,
+                Chunk.derived_set_id == binding.derived_set_id,
+                DerivedSet.id == binding.derived_set_id,
+                *_eligible_evidence_clauses(
+                    organization_id=principal.organization_id,
+                    principal_id=principal.id,
+                    document_version_id=binding.document_version_id,
+                    now_expr=now_expr,
+                ),
+            )
+            .limit(1)
+        )
+        if found is None:
+            continue
+        if binding.relationship_document_pks:
+            required_pks = set(binding.relationship_document_pks)
+            readable_rel_ids = await _readable_relationship_document_ids(
+                session,
+                organization_id=principal.organization_id,
+                principal_id=principal.id,
+                document_pks=required_pks,
+                now_expr=now_expr,
+            )
+            if not required_pks.issubset(readable_rel_ids):
+                continue
+        valid_citations.add(binding.citation_id)
+    return valid_citations
+
+
+async def _revalidate_or_503(
+    session: AsyncSession,
+    *,
+    principal: AuthenticatedPrincipal,
+    request_id: str,
+    bindings: list[_EvidenceBinding],
+) -> set[str]:
+    try:
+        return await _revalidate_evidence_bindings(
+            session,
+            principal=principal,
+            bindings=bindings,
+        )
+    except SQLAlchemyError:
+        await _record_authorization_unavailable(
+            session,
+            principal=principal,
+            request_id=request_id,
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+        ) from None
+
+
 @router.post("/queries")
 async def execute_query(
     request: RetrievalRequest,
@@ -295,28 +618,24 @@ async def execute_query(
     influence ranking, scores and citations. An actor without a capability must
     not learn whether eligible evidence exists.
 
+    Database transactions are kept short and closed before each external Ollama
+    call (embedding, planner, generator). Every subsequent transaction restores
+    transaction-local RLS context and revalidates capability plus evidence
+    lifecycle before using or returning results.
+
     Every terminal outcome appends an audit event (contract §12.6 step 10):
-    ``query.denied``, ``query.abstained`` or ``query.executed``.
+    ``query.denied``, ``query.abstained``, ``query.failed`` or ``query.executed``.
     """
     request_id = resolve_request_id(http_request)
-    if not await principal_has_capability(
-        session,
-        organization_id=principal.organization_id,
-        principal_id=principal.id,
-        capability=QUERY_CAPABILITY,
-    ):
-        await _record_query_audit(
-            session,
-            principal=principal,
-            request_id=request_id,
-            event_type="query.denied",
-            outcome="denied",
-            reason_code="query_forbidden",
-            details={"required_capability": QUERY_CAPABILITY},
-        )
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "query_forbidden")
+    # Transaction A: authentication (dependency), capability, active configuration
+    # and initial context/profile gates. Closed before calling Ollama embedding.
+    await _require_query_capability(
+        session, principal=principal, request_id=request_id,
+    )
     started = perf_counter()
-    configuration = await _active_configuration(session, principal.organization_id)
+    configuration = _to_configuration_dto(
+        await _active_configuration(session, principal.organization_id)
+    )
     strategy_used = _resolve_strategy(
         request.effective_strategy,
         full_text_configuration=configuration.full_text_configuration,
@@ -332,25 +651,15 @@ async def execute_query(
         or not configuration.relationship_extractor_version
     ):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable")
-    allowed_document_pks = await resolve_readable_document_pks(
-        session,
-        organization_id=principal.organization_id,
-        principal_id=principal.id,
+    active_document_id = (
+        request.context.active_document_id if request.context is not None else None
     )
-    active_document_pk: UUID | None = None
-    if request.context is not None and request.context.active_document_id is not None:
-        context_doc = await session.scalar(
-            select(Document).where(
-                Document.organization_id == principal.organization_id,
-                Document.document_id == request.context.active_document_id,
-                Document.record_state == "active",
-            )
-        )
-        if context_doc is None or context_doc.id not in allowed_document_pks:
-            raise HTTPException(
-                status.HTTP_404_NOT_FOUND, "context_document_not_found"
-            )
-        active_document_pk = context_doc.id
+    allowed_document_pks, active_document_pk = await _resolve_readable_or_503(
+        session,
+        principal=principal,
+        request_id=request_id,
+        active_document_id=active_document_id,
+    )
     profiles = await active_embedding_profiles(
         session,
         organization_id=principal.organization_id,
@@ -369,11 +678,45 @@ async def execute_query(
             request=request, configuration=configuration, started=started,
             strategy_used=strategy_used,
         )
+    # Release Transaction A before the external embedding call.
+    await session.commit()
     try:
         client = await get_embedding_client(configuration)
         query_embedding = (await client.embed_texts([request.question]))[0]
     except OllamaEmbeddingError:
+        await _restore_and_verify_capability(
+            session, principal=principal, request_id=request_id,
+        )
+        await _record_query_audit(
+            session,
+            principal=principal,
+            request_id=request_id,
+            event_type="query.failed",
+            outcome="failed",
+            reason_code="embedding_unavailable",
+            details={
+                "strategy": strategy_used,
+                "response_mode": request.response_mode,
+                "top_k": request.effective_top_k,
+                "retrieval_config_id": configuration.configuration_key,
+                "embedding_model": configuration.embedding_model,
+                "evidence_count": 0,
+                "latency_ms": _latency_payload(started),
+            },
+        )
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "embedding_unavailable")
+
+    # Transaction B: restore RLS, re-verify capability and ACL, run retrieval
+    # and build bound evidence. Closed before calling planner/generator.
+    await _restore_and_verify_capability(
+        session, principal=principal, request_id=request_id,
+    )
+    allowed_document_pks, active_document_pk = await _resolve_readable_or_503(
+        session,
+        principal=principal,
+        request_id=request_id,
+        active_document_id=active_document_id,
+    )
     candidate_k = (
         min(max(request.effective_top_k * 4, 20), 50)
         if active_document_pk is not None or strategy_used in ("hybrid", "hybrid_graph")
@@ -415,14 +758,6 @@ async def execute_query(
             full_text_configuration=configuration.full_text_configuration,
             top_k=candidate_k,
         )
-    # Re-resolve after the external embedding call. The window between the
-    # first authorization decision and citation construction must not keep
-    # citing documents whose access was revoked while Ollama was running.
-    allowed_document_pks = await resolve_readable_document_pks(
-        session,
-        organization_id=principal.organization_id,
-        principal_id=principal.id,
-    )
     hits = [hit for hit in hits if hit.document_pk in allowed_document_pks]
     full_text_hits = [
         hit for hit in full_text_hits if hit.document_pk in allowed_document_pks
@@ -503,45 +838,82 @@ async def execute_query(
             ),
         )
     hits = hits[: request.effective_top_k]
-    evidence = []
-    audit_evidence = []
+    evidence: list[dict[str, object]] = []
+    evidence_bindings: list[_EvidenceBinding] = []
+    audit_evidence: list[dict[str, object]] = []
+    now_expr = func.clock_timestamp()
     for hit in hits:
-        # Re-assert authorization and bind the citation to the exact version
-        # that was embedded. Ranking and citation must describe the same
-        # record; a candidate that moved in between is dropped, never cited.
-        row = await session.execute(
-            select(Chunk, Document, DocumentVersion)
-            .join(Document, Document.id == Chunk.document_pk)
-            .join(Organization, Organization.id == Document.organization_id)
-            .join(DocumentVersion, DocumentVersion.id == hit.document_version_id)
-            .where(
-                Chunk.id == hit.chunk_id,
-                Chunk.document_pk == hit.document_pk,
-                Chunk.organization_id == principal.organization_id,
-                Document.organization_id == principal.organization_id,
-                Document.record_state == "active",
-                Document.current_version_id == DocumentVersion.id,
-                DocumentVersion.organization_id == principal.organization_id,
-                DocumentVersion.document_pk == Document.id,
-                DocumentVersion.review_state == "approved",
-                DocumentVersion.document_status == "active",
-                Organization.status == "active",
-                readable_document_clause(
-                    organization_id=principal.organization_id,
-                    principal_id=principal.id,
-                ),
-                (DocumentVersion.effective_from.is_(None)
-                 | (DocumentVersion.effective_from <= func.now())),
-                (DocumentVersion.effective_until.is_(None)
-                 | (DocumentVersion.effective_until > func.now())),
+        # Re-assert authorization, derived activation, temporal validity and
+        # bind the citation to the exact version that was embedded. Ranking and
+        # citation must describe the same record; a candidate that moved in
+        # between is dropped, never cited.
+        try:
+            row = await session.execute(
+                select(Chunk, Document, DocumentVersion, DerivedSet)
+                .join(Document, Document.id == Chunk.document_pk)
+                .join(Organization, Organization.id == Document.organization_id)
+                .join(DerivedSet, DerivedSet.id == Chunk.derived_set_id)
+                .join(DocumentVersion, DocumentVersion.id == hit.document_version_id)
+                .where(
+                    Chunk.id == hit.chunk_id,
+                    Chunk.document_pk == hit.document_pk,
+                    *_eligible_evidence_clauses(
+                        organization_id=principal.organization_id,
+                        principal_id=principal.id,
+                        document_version_id=hit.document_version_id,
+                        now_expr=now_expr,
+                    ),
+                )
             )
-        )
-        found = row.one_or_none()
+            found = row.one_or_none()
+        except SQLAlchemyError:
+            await _record_authorization_unavailable(
+                session, principal=principal, request_id=request_id,
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+            ) from None
         if found is None:
             continue
-        chunk, document, version = found
+        chunk, document, version, derived_set = found
+        citation_id = f"cit_{len(evidence) + 1}"
+        path_entries: list[dict[str, object]] = []
+        rel_pks: set[UUID] = set()
+        if document.id in graph_paths:
+            path_valid = True
+            for index, (source_pk, relation_type, target_pk) in enumerate(graph_paths[document.id], start=1):
+                try:
+                    id_by_pk = await _readable_relationship_document_ids(
+                        session,
+                        organization_id=principal.organization_id,
+                        principal_id=principal.id,
+                        document_pks={source_pk, target_pk},
+                        now_expr=now_expr,
+                    )
+                except SQLAlchemyError:
+                    await _record_authorization_unavailable(
+                        session,
+                        principal=principal,
+                        request_id=request_id,
+                    )
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+                    ) from None
+                if source_pk not in id_by_pk or target_pk not in id_by_pk:
+                    path_valid = False
+                    break
+                rel_pks.add(source_pk)
+                rel_pks.add(target_pk)
+                path_entries.append({
+                    "from_document_id": id_by_pk[source_pk],
+                    "relationship_type": relation_type,
+                    "to_document_id": id_by_pk[target_pk],
+                    "depth": index,
+                })
+            if not path_valid:
+                continue
         evidence.append({
-            "citation_id": f"cit_{len(evidence) + 1}",
+            "citation_id": citation_id,
             "document_id": document.document_id,
             "document_version": version.version_number,
             "chunk_id": str(chunk.id),
@@ -556,25 +928,17 @@ async def execute_query(
                 ),
                 "rrf": hit.rrf_score if strategy_used in ("hybrid", "hybrid_graph") else None,
             },
-            "relationship_path": [],
+            "relationship_path": path_entries,
         })
-        if document.id in graph_paths:
-            path_entries = []
-            for index, (source_pk, relation_type, target_pk) in enumerate(graph_paths[document.id], start=1):
-                ids = (await session.execute(select(Document.id, Document.document_id).where(
-                    Document.organization_id == principal.organization_id,
-                    Document.id.in_([source_pk, target_pk]),
-                ))).all()
-                id_by_pk = {row[0]: row[1] for row in ids}
-                if source_pk not in id_by_pk or target_pk not in id_by_pk:
-                    continue
-                path_entries.append({
-                    "from_document_id": id_by_pk[source_pk],
-                    "relationship_type": relation_type,
-                    "to_document_id": id_by_pk[target_pk],
-                    "depth": index,
-                })
-            evidence[-1]["relationship_path"] = path_entries
+        evidence_bindings.append(_EvidenceBinding(
+            citation_id=citation_id,
+            chunk_id=chunk.id,
+            document_pk=document.id,
+            document_id=document.document_id,
+            document_version_id=version.id,
+            derived_set_id=derived_set.id,
+            relationship_document_pks=tuple(sorted(rel_pks, key=str)),
+        ))
         # Audit only identifiers and scores of evidence that is already in the
         # response; never the excerpt or question text.
         audit_evidence.append({
@@ -589,6 +953,12 @@ async def execute_query(
             if strategy_used in ("hybrid", "hybrid_graph") else None,
         })
     retrieval_ms = _elapsed_ms(started)
+    # Re-verify capability after ranking, graph expansion and evidence construction
+    # so a revocation during those stages never passes evidence to the planner
+    # or returns an ``evidence_only`` response.
+    await _require_query_capability(
+        session, principal=principal, request_id=request_id,
+    )
     if not evidence:
         return await _abstain(
             session, principal=principal, request_id=request_id,
@@ -599,6 +969,27 @@ async def execute_query(
     generation_ms: int | None = None
     generated = None
     if request.response_mode == "answer":
+        appeal_abstain_reason: str | None = None
+
+        async def _revalidate_before_appeal() -> bool:
+            nonlocal appeal_abstain_reason
+            await _restore_and_verify_capability(
+                session, principal=principal, request_id=request_id,
+            )
+            valid_before_appeal = await _revalidate_or_503(
+                session,
+                principal=principal,
+                request_id=request_id,
+                bindings=evidence_bindings,
+            )
+            if len(valid_before_appeal) != len(evidence_bindings):
+                appeal_abstain_reason = (
+                    "no_eligible_evidence" if not valid_before_appeal else "insufficient_evidence"
+                )
+                return False
+            await session.commit()
+            return True
+
         async def _record_answer_failure(
             reason_code: str, *,
             verifier: int | None,
@@ -622,6 +1013,11 @@ async def execute_query(
             if error_detail is not None:
                 # Validation codes only; never model text or evidence content.
                 details["error_detail"] = error_detail
+            await _restore_and_verify_capability(
+                session,
+                principal=principal,
+                request_id=request_id,
+            )
             await _record_query_audit(
                 session,
                 principal=principal,
@@ -632,9 +1028,15 @@ async def execute_query(
                 details=details,
             )
 
+        # Release Transaction B before calling the planner.
+        await session.commit()
         verifier_started = perf_counter()
         try:
-            plan = await plan_answer_sufficiency(request.question, evidence)
+            plan = await plan_answer_sufficiency(
+                request.question,
+                evidence,
+                revalidate_before_appeal=_revalidate_before_appeal,
+            )
         except SufficiencyUnavailable:
             verifier_ms = _elapsed_ms(verifier_started)
             await _record_answer_failure(
@@ -653,20 +1055,60 @@ async def execute_query(
                 status.HTTP_502_BAD_GATEWAY, "generation_invalid"
             ) from None
         verifier_ms = _elapsed_ms(verifier_started)
+
+        # Transaction C: restore RLS, re-verify capability before acting on the
+        # planner output, and revalidate selected evidence before generation.
+        await _restore_and_verify_capability(
+            session, principal=principal, request_id=request_id,
+        )
         if isinstance(plan, PlanAbstention):
+            reason = appeal_abstain_reason or "insufficient_evidence"
+            resolved_plan_reason: PlanAbstention | None = (
+                None if appeal_abstain_reason else plan
+            )
+            if appeal_abstain_reason is None:
+                valid_all = await _revalidate_or_503(
+                    session,
+                    principal=principal,
+                    request_id=request_id,
+                    bindings=evidence_bindings,
+                )
+                if not valid_all:
+                    reason = "no_eligible_evidence"
+                    resolved_plan_reason = None
             return await _abstain(
                 session, principal=principal, request_id=request_id,
                 request=request, configuration=configuration, started=started,
-                strategy_used=strategy_used, reason="insufficient_evidence",
-                plan_reason=plan, retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
+                strategy_used=strategy_used, reason=reason,
+                plan_reason=resolved_plan_reason,
+                retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
             )
 
+        selected_evidence = [
+            item for item in evidence
+            if item["citation_id"] in plan.citation_ids
+        ]
+        selected_citation_ids = set(plan.citation_ids)
+        valid_all = await _revalidate_or_503(
+            session,
+            principal=principal,
+            request_id=request_id,
+            bindings=evidence_bindings,
+        )
+        if not selected_citation_ids.issubset(valid_all):
+            reason = "insufficient_evidence" if valid_all else "no_eligible_evidence"
+            return await _abstain(
+                session, principal=principal, request_id=request_id,
+                request=request, configuration=configuration, started=started,
+                strategy_used=strategy_used, reason=reason,
+                retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
+                generation_ms=generation_ms,
+            )
+
+        # Release Transaction C before calling the generator.
+        await session.commit()
         generation_started = perf_counter()
         try:
-            selected_evidence = [
-                item for item in evidence
-                if item["citation_id"] in plan.citation_ids
-            ]
             generated = await generate_answer(
                 request.question, selected_evidence,
                 plan_parts=plan.parts,
@@ -695,6 +1137,34 @@ async def execute_query(
                 status.HTTP_502_BAD_GATEWAY, "generation_invalid"
             ) from None
         generation_ms = _elapsed_ms(generation_started)
+
+        # Transaction D: restore RLS, re-verify capability, and perform final
+        # evidence lifecycle revalidation before returning any generated answer.
+        await _restore_and_verify_capability(
+            session, principal=principal, request_id=request_id,
+        )
+        valid_all = await _revalidate_or_503(
+            session,
+            principal=principal,
+            request_id=request_id,
+            bindings=evidence_bindings,
+        )
+        if not selected_citation_ids.issubset(valid_all):
+            reason = "insufficient_evidence" if valid_all else "no_eligible_evidence"
+            return await _abstain(
+                session, principal=principal, request_id=request_id,
+                request=request, configuration=configuration, started=started,
+                strategy_used=strategy_used, reason=reason,
+                retrieval_ms=retrieval_ms, verifier_ms=verifier_ms,
+                generation_ms=generation_ms,
+            )
+        if len(valid_all) != len(evidence_bindings):
+            kept_indices = [
+                idx for idx, binding in enumerate(evidence_bindings)
+                if binding.citation_id in valid_all
+            ]
+            evidence = [evidence[idx] for idx in kept_indices]
+            audit_evidence = [audit_evidence[idx] for idx in kept_indices]
 
     latency = _latency_payload(
         started,
@@ -755,15 +1225,23 @@ async def _abstain(
     plan_reason: PlanAbstention | None = None,
     retrieval_ms: int | None = None,
     verifier_ms: int | None = None,
+    generation_ms: int | None = None,
 ) -> dict[str, object]:
     """Return a controlled refusal and audit it as a handled outcome.
+
+    Capability takes precedence over abstention: re-verify ``query:execute``
+    here so every early-return path emits ``403 query_forbidden`` with a single
+    ``query.denied`` event when capability was lost mid-request.
 
     Abstention is not a server error: ``outcome`` stays ``succeeded`` and the
     reason is recorded. No document, chunk, score or candidate count is stored,
     so the event cannot become a side channel for restricted material.
     """
+    await _require_query_capability(
+        session, principal=principal, request_id=request_id,
+    )
     latency = _latency_payload(
-        started, retrieval=retrieval_ms, verifier=verifier_ms,
+        started, retrieval=retrieval_ms, verifier=verifier_ms, generation=generation_ms,
     )
     await _record_query_audit(
         session,

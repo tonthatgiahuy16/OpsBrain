@@ -164,7 +164,7 @@ async def test_query_auth_rejects_missing_invalid_and_disabled_local_token(
                 return FakeEmbeddingClient()
 
             monkeypatch.setattr(queries, "get_embedding_client", fake_client)
-            async def plan(_question, evidence):
+            async def plan(_question, evidence, *, revalidate_before_appeal=None):
                 from src.retrieval.answer_plan import AnswerPlan, PlanPart
                 return AnswerPlan((PlanPart(1, evidence[0]["citation_id"], evidence[0]["excerpt"], "payment service"),))
 
@@ -705,7 +705,7 @@ async def test_answer_mode_passes_retrieval_gate_before_generation(
             assert below_body["evidence"] == []
 
             # 2. Authorized evidence passes the verifier -> grounded answer is generated.
-            async def plan(_question, evidence):
+            async def plan(_question, evidence, *, revalidate_before_appeal=None):
                 from src.retrieval.answer_plan import AnswerPlan, PlanPart
                 return AnswerPlan((PlanPart(1, evidence[0]["citation_id"], evidence[0]["excerpt"], "Fraud Service"),))
 
@@ -840,7 +840,7 @@ async def test_answer_mode_abstains_when_relevant_evidence_lacks_requested_fact(
             app.dependency_overrides[get_authenticated_principal] = fake_principal
             monkeypatch.setattr(queries, "get_embedding_client", fake_client)
             verifier_questions = []
-            async def insufficient(question, evidence):
+            async def insufficient(question, evidence, *, revalidate_before_appeal=None):
                 verifier_questions.append(question)
                 assert evidence and all(item["document_id"] == "fraud-service" for item in evidence)
                 return queries.PlanAbstention.MODEL
@@ -885,7 +885,7 @@ async def test_answer_mode_abstains_when_relevant_evidence_lacks_requested_fact(
             assert len(audits) == 2
             assert all(audit.details["evidence_count"] == 0 for audit in audits)
 
-            async def unavailable(_question, _evidence):
+            async def unavailable(_question, _evidence, *, revalidate_before_appeal=None):
                 from src.retrieval.sufficiency import SufficiencyUnavailable
                 raise SufficiencyUnavailable("model_unavailable")
 
@@ -957,7 +957,7 @@ async def test_answer_mode_returns_502_or_503_without_leaking_evidence_on_genera
             app.dependency_overrides[get_db] = fake_db
             app.dependency_overrides[get_authenticated_principal] = fake_principal
             monkeypatch.setattr(queries, "get_embedding_client", fake_client)
-            async def plan(_question, evidence):
+            async def plan(_question, evidence, *, revalidate_before_appeal=None):
                 from src.retrieval.answer_plan import AnswerPlan, PlanPart
                 return AnswerPlan((PlanPart(1, evidence[0]["citation_id"], evidence[0]["excerpt"], "Fraud Service"),))
             monkeypatch.setattr(queries, "plan_answer_sufficiency", plan)
@@ -997,7 +997,7 @@ async def test_answer_mode_returns_502_or_503_without_leaking_evidence_on_genera
             assert invalid_response.status_code == 502
             assert invalid_response.json()["error"]["code"] == "generation_invalid"
 
-            async def invalid_plan(_question, _evidence):
+            async def invalid_plan(_question, _evidence, *, revalidate_before_appeal=None):
                 from src.retrieval.answer_plan import AnswerPlanInvalid
                 raise AnswerPlanInvalid("citation_unknown")
 
