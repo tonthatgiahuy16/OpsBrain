@@ -759,9 +759,21 @@ Query path phải thực hiện theo thứ tự:
 5. Ranking hoặc Reciprocal Rank Fusion.
 6. Nếu dùng graph, kiểm tra ACL tại từng relationship và từng document được mở rộng.
 7. Xây context chỉ từ authorized evidence.
-8. Gọi planner sufficiency một lần và generator khi `response_mode: answer` và evidence đủ.
-9. Validate citation, identifier grounding và tạo citation chỉ từ evidence đã được phép trước khi trả `200`.
-10. Ghi audit event, strategy, evidence ID, score và latency.
+8. Gọi planner sufficiency một lần và generator khi `response_mode: answer` và evidence đủ; đóng DB transaction trước mỗi lần gọi Ollama và khôi phục transaction-local RLS context ở transaction kế tiếp.
+9. Kiểm tra lại `query:execute` (ưu tiên trước document ACL), `organization`/`principal` active, ACL, `current_version_id`, `review_state=approved`, `document_status=active`, `clock_timestamp()` temporal window, `derived_set.is_active=true` (`status=ready`), và `relationship_path` trước khi dùng output planner/generator hoặc trả `200`; với `answer` mode, nếu bất kỳ evidence đã chọn không còn hợp lệ thì hủy toàn bộ câu trả lời và `abstain`.
+10. Ghi đúng một terminal audit event (`query.denied`, `query.abstained`, `query.failed` hoặc `query.executed`), strategy, evidence ID, score và latency khi DB khả dụng.
+
+Bảng xử lý khi quyền hoặc hiệu lực thay đổi giữa request:
+
+| Tình huống | HTTP | Reason code | Audit event |
+|---|---|---|---|
+| Mất `query:execute` | `403` | `query_forbidden` | `query.denied` |
+| Mất quyền đọc document, không còn evidence hợp lệ | `200` | `no_eligible_evidence` | `query.abstained` |
+| Version bị thay thế, không còn evidence hợp lệ | `200` | `no_eligible_evidence` | `query.abstained` |
+| Derived set bị deactivate | `200` | `no_eligible_evidence` | `query.abstained` |
+| Evidence hết hiệu lực (`effective_until <= clock_timestamp()`) | `200` | `no_eligible_evidence` | `query.abstained` |
+| Một phần evidence bị thu hồi khiến answer không còn đủ căn cứ | `200` | `insufficient_evidence` | `query.abstained` |
+| Database không thể xác minh quyền | `503` | `retrieval_unavailable` | `query.failed` (nếu ghi được) |
 
 ACL không được chỉ áp dụng sau ranking hoặc sau khi model đã nhận context.
 

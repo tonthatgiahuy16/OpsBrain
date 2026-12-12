@@ -36,7 +36,7 @@ from src.models.storage import (
     Role,
     RoleCapability,
 )
-from src.retrieval.graph import bounded_expand
+from src.retrieval.graph import GraphPath, bounded_expand
 from tests.test_full_text_reindex import _FakeEmbeddingClient, _enqueue_reindex_job, _seed_approved_doc
 
 
@@ -492,9 +492,11 @@ async def test_bounded_expand_enforces_acl_temporal_and_budget_isolation(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("missing_intermediate", [False, True], ids=["direct", "missing_two_hop_node"])
 async def test_hybrid_graph_query_api_expands_authorized_targets_and_returns_contract_paths(
     migration_database_engine,
     monkeypatch,
+    missing_intermediate,
 ) -> None:
     async with migration_database_engine.connect() as connection:
         transaction = await connection.begin()
@@ -577,6 +579,24 @@ async def test_hybrid_graph_query_api_expands_authorized_targets_and_returns_con
             app.dependency_overrides[get_authenticated_principal] = _fake_principal
             monkeypatch.setattr(queries, "get_embedding_client", _fake_embed_client)
 
+            expanded = []
+            if missing_intermediate:
+                # Simulate a node disappearing between expansion and citation assembly.
+                missing_pk = uuid4()
+
+                async def expand_with_missing_node(*args, **kwargs):
+                    paths = await bounded_expand(*args, **kwargs)
+                    expanded.extend(path.document_id for path in paths)
+                    return [
+                        GraphPath(path.document_pk, path.document_id, (
+                            (payment_doc.id, "depends_on", missing_pk),
+                            (missing_pk, "depends_on", path.document_pk),
+                        ))
+                        for path in paths
+                    ]
+
+                monkeypatch.setattr(queries, "bounded_expand", expand_with_missing_node)
+
             try:
                 async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
                     resp = await http.post(
@@ -593,6 +613,11 @@ async def test_hybrid_graph_query_api_expands_authorized_targets_and_returns_con
                 assert body["strategy_used"] == "hybrid_graph"
                 doc_ids = [item["document_id"] for item in body["evidence"]]
                 assert "payment-service" in doc_ids
+                if missing_intermediate:
+                    assert "fraud-service" in expanded
+                    assert "fraud-service" not in resp.text
+                    assert all(not item["relationship_path"] for item in body["evidence"])
+                    return
                 assert "fraud-service" in doc_ids
                 fraud_item = next(item for item in body["evidence"] if item["document_id"] == "fraud-service")
                 assert fraud_item["relationship_path"] == [
