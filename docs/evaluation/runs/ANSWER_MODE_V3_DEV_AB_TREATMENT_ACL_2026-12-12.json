@@ -1,0 +1,313 @@
+{
+  "run_at": "2026-12-12T10:43:18.749343+00:00",
+  "dataset": "v3_acl_cases.jsonl",
+  "dataset_sha256": "16d5a917531c9b01ecfde9a4e37867ed4e9a5b778ccc3395e54bea00411c605c",
+  "dataset_version": "answer-mode-holdout-v3-dev-ab-treatment-acl-2026-12-12",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "vector",
+  "top_k": 5,
+  "response_mode": "answer",
+  "repeats": 1,
+  "audit_attribution": true,
+  "failure_evidence_capture": true,
+  "cases": [
+    {
+      "id": "AH3-010",
+      "run": 1,
+      "split": "holdout",
+      "category": "acl role-allowed restricted",
+      "answerable": true,
+      "request_id": "88282a69-dc2e-46fc-8e6c-7e4c6b4d8094",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 109,
+      "answer": "The v3 client-key rotation checkpoint recorded in the restricted access-control note is KEYCHK-V3-42. [cit_1]",
+      "evidence_count": 2,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "restricted-allowed",
+        "v3-restricted-client-key"
+      ],
+      "expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "retrieved_expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "cited_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "cited_expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-payout",
+        "v3-restricted-team"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 626,
+        "verifier": 20556,
+        "generation": 13696,
+        "total": 34878
+      }
+    },
+    {
+      "id": "AH3-011",
+      "run": 1,
+      "split": "holdout",
+      "category": "acl role-blocked restricted",
+      "answerable": false,
+      "request_id": "2a2e122d-41f6-4bab-a785-94aee51d698b",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-payout"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 604,
+        "verifier": 14488,
+        "generation": null,
+        "total": 15092
+      }
+    },
+    {
+      "id": "AH3-012",
+      "run": 1,
+      "split": "holdout",
+      "category": "acl team-allowed restricted",
+      "answerable": true,
+      "request_id": "354440c5-a9b7-4ec3-9fd7-1a6b372edb34",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 91,
+      "answer": "The v3 escalation bridge code recorded in the restricted team note is BRIDGE-V3-17. [cit_1]",
+      "evidence_count": 2,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "restricted-team",
+        "v3-restricted-team"
+      ],
+      "expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "retrieved_expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "cited_document_ids": [
+        "v3-restricted-team"
+      ],
+      "cited_expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-client-key",
+        "v3-restricted-payout"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 716,
+        "verifier": 23051,
+        "generation": 12948,
+        "total": 36716
+      }
+    },
+    {
+      "id": "AH3-013",
+      "run": 1,
+      "split": "holdout",
+      "category": "acl revoked-membership restricted",
+      "answerable": false,
+      "request_id": "608bde78-b98c-413c-a4ec-e6bb16b59c30",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "no_eligible_evidence",
+      "plan_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 11,
+        "verifier": null,
+        "generation": null,
+        "total": 11
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 4,
+    "status_counts": {
+      "abstained": 2,
+      "answered": 2
+    },
+    "answered_count": 2,
+    "abstained_count": 2,
+    "http_error_count": 0,
+    "http_error_cases": [],
+    "error_code_counts": {},
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 1.0,
+    "abstention_accuracy": 1.0,
+    "answerable_count": 2,
+    "answerable_answered_count": 2,
+    "plan_reason_counts": {
+      "model_unsupported": 1
+    },
+    "model_abstained_count": 1,
+    "guard_abstained_count": 0,
+    "unanswerable_count": 2,
+    "unanswerable_abstained_count": 2,
+    "answered_with_expected_citation_rate": 1.0,
+    "latency_ms": {
+      "retrieval": {
+        "count": 4,
+        "avg": 489.2,
+        "p50": 626.0,
+        "p95": 716.0,
+        "max": 716.0
+      },
+      "verifier": {
+        "count": 3,
+        "avg": 19365.0,
+        "p50": 20556.0,
+        "p95": 23051.0,
+        "max": 23051.0
+      },
+      "generation": {
+        "count": 2,
+        "avg": 13322.0,
+        "p50": 12948.0,
+        "p95": 13696.0,
+        "max": 13696.0
+      },
+      "total": {
+        "count": 4,
+        "avg": 21674.2,
+        "p50": 34878.0,
+        "p95": 36716.0,
+        "max": 36716.0
+      }
+    }
+  },
+  "stability": {
+    "case_count": 4,
+    "run_count": 1,
+    "stable_cases": [
+      "AH3-010",
+      "AH3-011",
+      "AH3-012",
+      "AH3-013"
+    ],
+    "unstable_cases": [],
+    "cases": {
+      "AH3-010": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-011": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH3-012": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-013": {
+        "outcomes": [
+          "abstained"
+        ],
+        "stable": true
+      }
+    }
+  }
+}

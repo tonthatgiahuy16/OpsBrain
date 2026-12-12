@@ -1,0 +1,180 @@
+{
+  "run_at": "2026-12-12T06:29:10.194281+00:00",
+  "dataset": "answer_mode_v2_plan_diag.jsonl",
+  "dataset_sha256": "33db3571704d47a40878d50614fd53086564395dc26afd9ab5070cda41664c8c",
+  "dataset_version": "answer-mode-holdout-v2-plan-diagnostic-dev",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "AH2-002",
+      "split": "holdout",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-004",
+      "split": "holdout",
+      "category": "service topology",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-007",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 3,
+    "status_counts": {
+      "null": 3
+    },
+    "answered_count": 0,
+    "abstained_count": 0,
+    "http_error_count": 3,
+    "http_error_cases": [
+      "AH2-002",
+      "AH2-004",
+      "AH2-007"
+    ],
+    "error_code_counts": {
+      "generation_invalid": 3
+    },
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.0,
+    "abstention_accuracy": null,
+    "answerable_count": 2,
+    "answerable_answered_count": 0,
+    "unanswerable_count": 1,
+    "unanswerable_abstained_count": 0,
+    "answered_with_expected_citation_rate": null,
+    "latency_ms": {
+      "retrieval": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "verifier": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "generation": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "total": {
+        "count": 0,
+        "avg": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  }
+}

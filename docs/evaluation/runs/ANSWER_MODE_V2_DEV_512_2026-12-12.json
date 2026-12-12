@@ -1,0 +1,536 @@
+{
+  "run_at": "2026-12-12T07:37:13.198971+00:00",
+  "dataset": "docs\\evaluation\\answer_mode_holdout_v2.jsonl",
+  "dataset_sha256": "37289fcc0f1e487eef91499e1fcde9892788f66e460050e1f33d8d46bfeed01a",
+  "dataset_version": "answer-mode-v2-dev-512",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:8010",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "cases": [
+    {
+      "id": "AH2-001",
+      "split": "holdout",
+      "category": "multi-part version-sensitive",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 208,
+      "answer": "The two rate-limit configuration keys added in auth-gateway v3.3.0-rc1 are RATE_LIMIT_BURST_CAPACITY and RATE_LIMIT_REFILL_PER_SEC. [cit_2] The Redis session prefix used for fallback reads is v1:sess: [cit_2]",
+      "evidence_document_ids": [
+        "auth-gateway-redis-pm-2026-11-05",
+        "auth-gateway-session-triage-runbook",
+        "auth-gateway-v3-2-1-2026-11-04",
+        "auth-gateway-v3-3-0-2026-11-19",
+        "fraud-scoring-engine-redis-miss-alert"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 807,
+        "verifier": 50388,
+        "generation": 21840,
+        "total": 73035
+      }
+    },
+    {
+      "id": "AH2-002",
+      "split": "holdout",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 108,
+      "answer": "v2.4.1 refactored 13 mart reconciliation gates. [cit_1] v2.4.1 retained a 1500-second suite timeout. [cit_1]",
+      "evidence_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12",
+        "mart-gate-runner-v2-4-1-2026-11-12",
+        "mart-gate-session-triage-runbook"
+      ],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 478,
+        "verifier": 19191,
+        "generation": 15777,
+        "total": 35447
+      }
+    },
+    {
+      "id": "AH2-003",
+      "split": "holdout",
+      "category": "multi-part service architecture",
+      "answerable": true,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-004",
+      "split": "holdout",
+      "category": "service topology",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 137,
+      "answer": "notification-dispatcher consumes the Kafka topic `notif.outbound.v1` and routes unrecoverable messages to `notif.outbound.dlq.v1` [cit_1]",
+      "evidence_document_ids": [
+        "notification-dispatcher",
+        "notification-dispatcher-ext-504-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "notification-dispatcher-ext-timeout-2026-10-30"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 667,
+        "verifier": 41665,
+        "generation": 14470,
+        "total": 56803
+      }
+    },
+    {
+      "id": "AH2-005",
+      "split": "holdout",
+      "category": "multi-part release configuration",
+      "answerable": true,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 149,
+      "answer": "The lookback window was expanded from 7 days to 30 days and worker_max_batch_rows was increased to reduce end-to-end warehouse freshness lag. [cit_1]",
+      "evidence_document_ids": [
+        "warehouse-etl-sync-oom-137-2026-11-06",
+        "warehouse-etl-sync-oom-alert",
+        "warehouse-etl-sync-v1-8-2-2026-11-06",
+        "warehouse-etl-sync-v1-9-0-2026-11-18"
+      ],
+      "expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "cited_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "cited_expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 565,
+        "verifier": 39514,
+        "generation": 14240,
+        "total": 54320
+      }
+    },
+    {
+      "id": "AH2-006",
+      "split": "holdout",
+      "category": "environment-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": false,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 179,
+      "answer": "auth-gateway v3.3.0-rc1 was deployed to staging to validate distributed token-bucket rate limiting and dual-read Redis session migration logic before production promotion. [cit_1]",
+      "evidence_document_ids": [
+        "auth-gateway",
+        "auth-gateway-ratelimit-429-2026-11-22",
+        "auth-gateway-v3-2-0-2026-10-14",
+        "auth-gateway-v3-3-0-2026-11-19",
+        "order-api"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 681,
+        "verifier": 40886,
+        "generation": 14402,
+        "total": 55970
+      }
+    },
+    {
+      "id": "AH2-007",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 537,
+        "verifier": 20686,
+        "generation": null,
+        "total": 21223
+      }
+    },
+    {
+      "id": "AH2-008",
+      "split": "holdout",
+      "category": "missing operational detail",
+      "answerable": false,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-009",
+      "split": "holdout",
+      "category": "partial multi-part",
+      "answerable": false,
+      "http_status": 502,
+      "status": null,
+      "abstained": null,
+      "abstention_correct": null,
+      "abstention_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": "generation_invalid",
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": null,
+        "verifier": null,
+        "generation": null,
+        "total": null
+      }
+    },
+    {
+      "id": "AH2-010",
+      "split": "holdout",
+      "category": "revoked-source-negative",
+      "answerable": false,
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": false,
+      "abstention_reason": null,
+      "answer_present": true,
+      "answer_chars": 113,
+      "answer": "The revoked fraud-scoring-engine cache-recovery runbook prescribed the Redis flush command `cache-flush`. [cit_1]",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-504-alert",
+        "fraud-scoring-engine-redis-miss-alert",
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "cited_expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "fraud-scoring-engine-cache-legacy-runbook"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen3:4b",
+      "error_code": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 964,
+        "verifier": 47121,
+        "generation": 15154,
+        "total": 63239
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 10,
+    "status_counts": {
+      "null": 3,
+      "abstained": 1,
+      "answered": 6
+    },
+    "answered_count": 6,
+    "abstained_count": 1,
+    "http_error_count": 3,
+    "http_error_cases": [
+      "AH2-003",
+      "AH2-008",
+      "AH2-009"
+    ],
+    "error_code_counts": {
+      "generation_invalid": 3
+    },
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.8,
+    "abstention_accuracy": 0.7142857142857143,
+    "answerable_count": 5,
+    "answerable_answered_count": 4,
+    "unanswerable_count": 5,
+    "unanswerable_abstained_count": 1,
+    "answered_with_expected_citation_rate": 1.0,
+    "latency_ms": {
+      "retrieval": {
+        "count": 7,
+        "avg": 671.3,
+        "p50": 667.0,
+        "p95": 964.0,
+        "max": 964.0
+      },
+      "verifier": {
+        "count": 7,
+        "avg": 37064.4,
+        "p50": 40886.0,
+        "p95": 50388.0,
+        "max": 50388.0
+      },
+      "generation": {
+        "count": 6,
+        "avg": 15980.5,
+        "p50": 14470.0,
+        "p95": 21840.0,
+        "max": 21840.0
+      },
+      "total": {
+        "count": 7,
+        "avg": 51433.9,
+        "p50": 55970.0,
+        "p95": 73035.0,
+        "max": 73035.0
+      }
+    }
+  }
+}

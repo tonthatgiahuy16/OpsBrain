@@ -94,6 +94,10 @@ The recorded failure codes for generation-invalid responses in this run were `se
 - Sufficiency is the weak link: it can pass related-but-wrong evidence and accept partial answers to multi-part questions. The next iteration should target evidence-choice and multi-part coverage, not citation formatting.
 - CPU latency is acceptable for development but not interactive use: steady-state generation is roughly 10–70 seconds, with cold starts above 100 seconds.
 
+The holdout's `9/10` abstention accuracy measures only whether the API chose `answered` or `abstained`. Among the five answerable cases, qualitative review found three complete answers (`ASH-001`, `ASH-002`, `ASH-005`), one answer citing the wrong incident (`ASH-003`), and one incomplete answer (`ASH-004`). The `ASH-010` response answered only the supported part of an unanswerable question.
+
+The automated ACL-leak check compares returned evidence document IDs with the dataset's listed forbidden IDs; it is not a complete ACL proof. Citation validation checks membership and selected identifier tokens, not factual entailment. Calendar years are deliberately excluded from identifier matching, so that check alone can accept an incorrect year. The latency tables use HTTP `200` responses with stage timings; the five M8 `502` cases have no stage timings in the raw run and are excluded from those percentiles.
+
 ## Reproduction
 
 ```powershell
@@ -111,10 +115,11 @@ The recorded failure codes for generation-invalid responses in this run were `se
 # Holdout run
 .\.venv\Scripts\python.exe scripts/evaluate_answer_mode.py `
   --dataset docs/evaluation/answer_sufficiency_holdout_v1.jsonl `
-  --split holdout --base-url http://127.0.0.1:8010 `
-  --tokens-json "%TEMP%\opsbrain-gold-eval\tokens_ext.json" `
+  --split holdout --dataset-version answer-sufficiency-holdout-v1 `
+  --base-url http://127.0.0.1:8010 `
+  --tokens-json "$env:TEMP\opsbrain-gold-eval\tokens_ext.json" `
   --token gold-eval-default-reader --strategy hybrid `
-  --output "%TEMP%\opsbrain-gold-eval\answer_mode_holdout_e2e.json"
+  --output "$env:TEMP\opsbrain-gold-eval\answer_mode_holdout_e2e.json"
 ```
 
 `tokens_ext.json` adds a token for `data-lead-01`, which holds `query:execute` through the `gold-eval-query` role in the evaluation corpus. Without that grant, `ASH-005` returns `403` and cannot be scored.
