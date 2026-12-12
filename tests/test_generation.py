@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from src.retrieval import generation
+from src.retrieval.answer_plan import PlanPart
 from src.retrieval.generation import (
     GenerationInvalid,
     GenerationUnavailable,
@@ -118,6 +119,56 @@ def test_validate_allows_identifier_present_in_the_question():
 
 
 @pytest.mark.asyncio
+async def test_generation_keeps_each_part_bound_to_its_evidence():
+    evidence = _evidence()
+    evidence[0]["excerpt"] = "142 orders were affected."
+    evidence[1]["excerpt"] = "The handler skipped rowcount == 0 and rollback."
+    parts = (
+        PlanPart(1, "cit_1", evidence[0]["excerpt"], "142"),
+        PlanPart(2, "cit_2", evidence[1]["excerpt"], "rowcount == 0", ("rollback",)),
+    )
+
+    def handle(request):
+        prompt = json.loads(request.content)["prompt"]
+        data = next(json.loads(line) for line in prompt.splitlines() if line.startswith("{"))
+        assert data["answer_parts"] == [
+            {"index": 1, "citation_id": "cit_1", "anchors": ["142"]},
+            {"index": 2, "citation_id": "cit_2", "anchors": ["rowcount == 0", "rollback"]},
+        ]
+        sentences = [
+            {"text": "142 orders were affected.", "citation_ids": ["cit_1"]},
+            {"text": "The handler skipped rowcount == 0 and rollback.", "citation_ids": ["cit_2"]},
+        ]
+        return httpx.Response(200, json={"response": json.dumps({"sentences": sentences})})
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handle), base_url="http://test"
+    ) as client:
+        result = await generate_answer(
+            "How many orders, and which checks were skipped?", evidence,
+            plan_parts=parts, http_client=client,
+        )
+    assert result.prompt_version == "v2"
+    assert result.citations == ("cit_1", "cit_2")
+
+
+@pytest.mark.asyncio
+async def test_generation_rejects_a_plan_outside_authorized_evidence_before_sending():
+    def unexpected_request(request):
+        pytest.fail("A plan with an unknown citation reached Ollama")
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(unexpected_request), base_url="http://test"
+    ) as client:
+        with pytest.raises(GenerationInvalid, match="plan_citation_unknown"):
+            await generate_answer(
+                "Which limit?", _evidence(),
+                plan_parts=(PlanPart(1, "cit_3", "Other limit", "Other limit"),),
+                http_client=client,
+            )
+
+
+@pytest.mark.asyncio
 async def test_generate_answer_sends_only_authorized_fields_and_uses_configured_options(monkeypatch):
     requests = []
 
@@ -159,7 +210,8 @@ async def test_generate_answer_sends_only_authorized_fields_and_uses_configured_
     ) as client:
         result = await generate_answer(
             "What does Fraud Service do?", _evidence(),
-            required_anchors=("FRAUD_TIMEOUT_MS",), http_client=client,
+            plan_parts=(PlanPart(1, "cit_1", "FRAUD_TIMEOUT_MS", "FRAUD_TIMEOUT_MS"),),
+            http_client=client,
         )
 
     assert result.answer.endswith("[cit_1]")
@@ -177,7 +229,6 @@ async def test_generate_answer_sends_only_authorized_fields_and_uses_configured_
     prompt = payload["prompt"]
     assert "cit_1" in prompt
     assert "FRAUD_TIMEOUT_MS" in prompt
-    assert "Include every required answer anchor" in prompt
     assert "Fraud Service rejects transactions" in prompt
     assert "fraud-service" not in prompt
     assert "file:///private/vault/fraud.md" not in prompt

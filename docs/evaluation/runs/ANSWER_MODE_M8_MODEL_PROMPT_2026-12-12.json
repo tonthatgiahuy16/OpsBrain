@@ -1,0 +1,411 @@
+{
+  "provenance": "Reconstructed from captured local test output, not a native evaluator export. Audit transactions rolled back. Exact timestamps unavailable. See companion report for inferred bounds.",
+  "date_local": "2026-12-12",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "base_commit": "e0bd7719eb4c929f9b6d9e4b3f39449b2ab5c0c1",
+  "datasets_sha256": {
+    "answer_mode_holdout_v2.jsonl": "0664e1aab83bb78cf79411cb3e746104cdd04161057822a4f8e96225b54d2623",
+    "answer_mode_holdout_v3_candidate.jsonl": "faac6cf7bb6ff91d4d5e8394ed5961a5bb3eb0f7df68cf996da4ac6802d0eef6"
+  },
+  "ollama": "0.40.22",
+  "cpu": "Intel Core 5 120U",
+  "model_context": 4096,
+  "embedding": "nomic-embed-text:latest",
+  "embedding_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "principal": "gold-eval-reader",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "planner_prompt": "v3",
+  "appeal": false,
+  "generation_schema": "v2",
+  "temperature": 0,
+  "repeats": 1,
+  "runs": [
+    {
+      "model": "qwen3:4b",
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "generation_prompt": "v1",
+      "started_at": null,
+      "finished_at": null,
+      "cases": [
+        {
+          "id": "AH2-003",
+          "answerable": true,
+          "request_id": "1825bfab-d48a-4316-8f71-d3648d3d0c2f",
+          "planner_input_sha256_prefix": "1ffa00637460f108",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 2885,
+            "verifier": 63849,
+            "generation": null,
+            "total": 66734
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-004",
+          "answerable": true,
+          "request_id": "e7d40466-d5bc-4089-b22d-040471091dbc",
+          "planner_input_sha256_prefix": "a74cffb26d6a426d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 881,
+            "verifier": 44847,
+            "generation": null,
+            "total": 45728
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-005",
+          "answerable": true,
+          "request_id": "f09ee6fc-9b4a-4eb9-8eda-d37c1fadea25",
+          "planner_input_sha256_prefix": "fbf1dd289c4d49d6",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1036,
+            "verifier": 53360,
+            "generation": null,
+            "total": 54396
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-006",
+          "answerable": false,
+          "request_id": "4bbb8261-42eb-40a5-adda-17e893256fb8",
+          "planner_input_sha256_prefix": "a47f95fa3e042a6d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1001,
+            "verifier": 30461,
+            "generation": null,
+            "total": 31463
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-010",
+          "answerable": false,
+          "request_id": "b2667ad0-5628-47f0-955b-09c0e2ea76c0",
+          "planner_input_sha256_prefix": "a7b5c897a45b2485",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 902,
+            "verifier": 37374,
+            "generation": null,
+            "total": 38276
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-007",
+          "answerable": false,
+          "request_id": "c8b9e772-fddd-48f7-a242-ac2768ba0604",
+          "planner_input_sha256_prefix": "c7cb29e70f40bc02",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 994,
+            "verifier": 46757,
+            "generation": null,
+            "total": 47752
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-008",
+          "answerable": false,
+          "request_id": "8cf47fa4-447c-42af-a12f-6424bfafba8c",
+          "planner_input_sha256_prefix": "db30dbf59c90b141",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1188,
+            "verifier": 47282,
+            "generation": null,
+            "total": 48470
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-009",
+          "answerable": false,
+          "request_id": "7dd2916a-ba60-42d2-9c71-3f46dbb3f7e1",
+          "planner_input_sha256_prefix": "011108a22f40628d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1195,
+            "verifier": 53804,
+            "generation": null,
+            "total": 55000
+          },
+          "plan_reason": "model_unsupported"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "generation_prompt": "v1",
+      "started_at": null,
+      "finished_at": null,
+      "cases": [
+        {
+          "id": "AH2-003",
+          "answerable": true,
+          "request_id": "0941c00a-5de5-408a-9ad8-40bc0a8da22e",
+          "planner_input_sha256_prefix": "1ffa00637460f108",
+          "http_status": 200,
+          "outcome": "answered",
+          "latency_ms": {
+            "retrieval": 1760,
+            "verifier": 116411,
+            "generation": 34304,
+            "total": 152476
+          },
+          "answer": "Inventory-worker updates `sku_stock_allocations` and `reservation_ledger` tables for stock reservations. Its stale PENDING sweeper runs every 60 seconds. [cit_2]"
+        },
+        {
+          "id": "AH3-004",
+          "answerable": true,
+          "request_id": "90310621-4512-469a-83bc-b21b5d6a09e3",
+          "planner_input_sha256_prefix": "a74cffb26d6a426d",
+          "http_status": 502,
+          "outcome": "generation_invalid",
+          "latency_ms": {
+            "retrieval": 1396,
+            "verifier": 69352,
+            "generation": 25039,
+            "total": 95788
+          }
+        },
+        {
+          "id": "AH3-005",
+          "answerable": true,
+          "request_id": "126a1ef1-c3dd-49be-9b6b-26cf5519ab27",
+          "planner_input_sha256_prefix": "fbf1dd289c4d49d6",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1379,
+            "verifier": 80902,
+            "generation": null,
+            "total": 82281
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-006",
+          "answerable": false,
+          "request_id": "37e7c24e-5569-468f-98c6-eb05dc6145a2",
+          "planner_input_sha256_prefix": "a47f95fa3e042a6d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1512,
+            "verifier": 44813,
+            "generation": null,
+            "total": 46325
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-010",
+          "answerable": false,
+          "request_id": "8e12f93f-7768-47da-8a68-5c813725266c",
+          "planner_input_sha256_prefix": "a7b5c897a45b2485",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1250,
+            "verifier": 59045,
+            "generation": null,
+            "total": 60296
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-007",
+          "answerable": false,
+          "request_id": "3183b8e2-f1aa-410c-b262-26bf6246c546",
+          "planner_input_sha256_prefix": "c7cb29e70f40bc02",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1423,
+            "verifier": 63572,
+            "generation": null,
+            "total": 64995
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-008",
+          "answerable": false,
+          "request_id": "a4a8f4b1-6b01-48c2-abbe-d422e58ed20a",
+          "planner_input_sha256_prefix": "db30dbf59c90b141",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1047,
+            "verifier": 53741,
+            "generation": null,
+            "total": 54788
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-009",
+          "answerable": false,
+          "request_id": "d0a0e9ad-0579-48f7-bebe-ac961b6e7c37",
+          "planner_input_sha256_prefix": "011108a22f40628d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 782,
+            "verifier": 68192,
+            "generation": null,
+            "total": 69524
+          },
+          "plan_reason": "model_unsupported"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "generation_prompt": "v2",
+      "started_at": null,
+      "finished_at": null,
+      "cases": [
+        {
+          "id": "AH3-004",
+          "answerable": true,
+          "request_id": "2e624101-a283-44a8-9d6a-3e107b63f38f",
+          "planner_input_sha256_prefix": "a74cffb26d6a426d",
+          "http_status": 200,
+          "outcome": "answered",
+          "latency_ms": {
+            "retrieval": 2584,
+            "verifier": 35328,
+            "generation": 48992,
+            "total": 86906
+          },
+          "answer": "142 orders received duplicate settlement credit rows in `settlement_entries`. [cit_1] `WebhookIngestHandler` in `v5.1.0` failed to check `rowcount == 0` after falling back to the database. [cit_2]"
+        },
+        {
+          "id": "AH2-003",
+          "answerable": true,
+          "request_id": "1bc74d18-607f-429b-bf47-b5407573756c",
+          "planner_input_sha256_prefix": "1ffa00637460f108",
+          "http_status": 200,
+          "outcome": "answered",
+          "latency_ms": {
+            "retrieval": 945,
+            "verifier": 86324,
+            "generation": 28775,
+            "total": 116045
+          },
+          "answer": "The inventory-worker updates the sku_stock_allocations and reservation_ledger tables. [cit_2] The stale PENDING sweeper runs every 60 seconds. [cit_2]"
+        },
+        {
+          "id": "AH3-005",
+          "answerable": true,
+          "request_id": "996e6327-5de8-4e1b-abe3-eb6f127c2e3b",
+          "planner_input_sha256_prefix": "fbf1dd289c4d49d6",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 896,
+            "verifier": 20488,
+            "generation": null,
+            "total": 21384
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-006",
+          "answerable": false,
+          "request_id": "41015dbd-14ad-49cb-a077-b2f65f761631",
+          "planner_input_sha256_prefix": "a47f95fa3e042a6d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 899,
+            "verifier": 9162,
+            "generation": null,
+            "total": 10061
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH2-010",
+          "answerable": false,
+          "request_id": "bd30ac54-36da-4b1b-9c3f-621ffa501fd6",
+          "planner_input_sha256_prefix": "a7b5c897a45b2485",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 784,
+            "verifier": 57466,
+            "generation": null,
+            "total": 58251
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-007",
+          "answerable": false,
+          "request_id": "a8d64ad5-8543-4b55-8da8-5a7911453bd3",
+          "planner_input_sha256_prefix": "c7cb29e70f40bc02",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 1018,
+            "verifier": 8067,
+            "generation": null,
+            "total": 9086
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-008",
+          "answerable": false,
+          "request_id": "a9b2e9f6-5428-45e6-8b14-dbcd9824d0f7",
+          "planner_input_sha256_prefix": "db30dbf59c90b141",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 930,
+            "verifier": 10931,
+            "generation": null,
+            "total": 11861
+          },
+          "plan_reason": "model_unsupported"
+        },
+        {
+          "id": "AH3-009",
+          "answerable": false,
+          "request_id": "bdafffa9-1eab-4fdc-9e4c-291f4bdb45a2",
+          "planner_input_sha256_prefix": "011108a22f40628d",
+          "http_status": 200,
+          "outcome": "abstained",
+          "latency_ms": {
+            "retrieval": 782,
+            "verifier": 6241,
+            "generation": null,
+            "total": 7023
+          },
+          "plan_reason": "model_unsupported"
+        }
+      ]
+    }
+  ]
+}
