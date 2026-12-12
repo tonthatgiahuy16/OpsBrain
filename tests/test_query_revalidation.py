@@ -1,19 +1,4 @@
-"""Authorization, lifecycle revalidation and short-transaction tests for /api/v1/queries.
-
-Covers:
-- Slice 1: ``query:execute`` capability revalidation (grant deletion and role
-  membership revocation) after embedding, planner and generator, plus priority
-  over model errors.
-- Slice 2: Evidence lifecycle & ACL revalidation (ACL revoke, derived set deactivate,
-  version replacement, ``effective_until`` expiry via ``clock_timestamp()``, partial
-  invalidation in answer mode, ``evidence_only`` mode, and DB failure -> 503).
-- Slice 3: Short-lived transaction boundaries (real ``pool.checkedout() == 0``
-  during Ollama waits, RLS context restored after every boundary, single audit
-  event on external call failure).
-- Slice 4: Two-connection concurrent revocation (ACL revoke and DerivedSet
-  deactivation) using the real ``opsbrain_app`` runtime role (``database_engine``)
-  and coordinated with ``asyncio.Event``.
-"""
+"""Authorization, evidence revalidation and transaction boundary tests for /api/v1/queries."""
 
 import asyncio
 from datetime import datetime, timedelta, timezone
