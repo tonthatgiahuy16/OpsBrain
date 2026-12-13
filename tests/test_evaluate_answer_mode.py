@@ -37,6 +37,26 @@ def _response(**overrides):
     return response
 
 
+def test_partial_source_coverage_does_not_count_as_complete():
+    result = evaluation._evaluate_case(
+        _case(source_document_ids=["public-doc", "second-doc"]),
+        split="development", http_status=200, response=_response(),
+        error_code=None, request_error=None,
+    )
+    assert evaluation._summarize([result])["answered_with_expected_citation_rate"] == 0.0
+
+
+def test_revoked_sources_are_checked_alongside_excluded_and_forbidden():
+    result = evaluation._evaluate_case(
+        _case(excluded_document_ids=["old-doc"], revoked_document_ids=["public-doc"]),
+        split="development", http_status=200, response=_response(),
+        error_code=None, request_error=None,
+    )
+    assert result["acl_leak"] is True
+    assert result["forbidden_documents_disclosed"] == ["public-doc"]
+    assert result["forbidden_document_ids"] == ["old-doc", "public-doc", "secret-doc"]
+
+
 def test_evaluate_case_flags_unknown_citation_and_acl_leak():
     result = evaluation._evaluate_case(
         _case(),
