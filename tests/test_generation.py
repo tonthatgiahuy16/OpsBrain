@@ -461,3 +461,30 @@ def test_validate_normalizes_thousands_separators():
         evidence,
     )
     assert "42000" in answer
+
+
+@pytest.mark.parametrize(("value", "tokens"), [
+    ("pool_size=20.", {"pool_size", "20"}),
+    ("v4.2.0-rc1.", {"v4.2.0-rc1"}),
+    ("-20 and +20.", {"-20", "+20"}),
+    ("1.0% and 120%.", {"1.0%", "120%"}),
+    ("1,500 and 2,000.", {"1500", "2000"}),
+    ("2026-11-27 03:00+07:00", set()),
+    ("1500-second timeout", {"1500"}),
+])
+def test_numeric_identifier_boundaries(value, tokens):
+    from src.retrieval.generation import _identifier_tokens
+    assert _identifier_tokens(value) == tokens
+
+
+@pytest.mark.parametrize(("src", "claim"), [
+    ("20", "-20"), ("-20", "20"), ("1.0%", "1.0"), ("120%", "120"),
+    ("v4.2.0-rc1", "v4.2.0-rc2"), ("2001", "2,000"), ("120", "20"),
+])
+def test_numeric_claim_changes_are_rejected(src, claim):
+    with pytest.raises(GenerationInvalid):
+        validate_generated_payload(
+            "What value?",
+            {"sentences": [{"text": f"Value is {claim}.", "citation_ids": ["cit_1"]}]},
+            _evidence_with_excerpt(f"Value is {src}."),
+        )

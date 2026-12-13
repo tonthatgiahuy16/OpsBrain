@@ -1,0 +1,2061 @@
+{
+  "commit": "57a071c7836fe843992c69ad9250344da55b40b2",
+  "started_at": "2026-12-12T11:46:21.701645+00:00",
+  "completed_at": "2026-12-12T12:13:10.266914+00:00",
+  "ollama": "0.40.22",
+  "model": "qwen2.5:7b",
+  "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "embedding": "nomic-embed-text:latest",
+  "embedding_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "generation_prompt": "v2",
+  "generation_schema": "v2",
+  "planner_prompt": "v3",
+  "appeal": false,
+  "top_k": 5,
+  "min_vector_score": 0.25,
+  "verifier_timeout_s": 120.0,
+  "generation_timeout_s": 300.0,
+  "generation_num_predict": 400,
+  "repeats": 1,
+  "datasets": {
+    "answer_mode_holdout_v2.jsonl": "0664e1aab83bb78cf79411cb3e746104cdd04161057822a4f8e96225b54d2623",
+    "answer_mode_holdout_v3_candidate.jsonl": "faac6cf7bb6ff91d4d5e8394ed5961a5bb3eb0f7df68cf996da4ac6802d0eef6"
+  },
+  "cases": [
+    {
+      "id": "AH2-001",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part version-sensitive",
+      "answerable": true,
+      "request_id": "64829b99-9808-4a75-be8b-1ae1aa59fd75",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 736,
+        "verifier": 20114,
+        "generation": null,
+        "total": 20850
+      },
+      "started_at": "2026-12-12T11:46:22.281739+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "auth-gateway-session-triage-runbook",
+          "document_version": 2,
+          "chunk_id": "e79ac925-d8b2-47e9-90a1-5a8bba4080bb"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "auth-gateway-v3-3-0-2026-11-19",
+          "document_version": 2,
+          "chunk_id": "c352d4c5-67ff-4f1f-bc05-8e9c672ec7a2"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "auth-gateway-redis-pm-2026-11-05",
+          "document_version": 2,
+          "chunk_id": "a9ad1e1a-5df0-4d88-83a4-d961d59ba332"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "fraud-scoring-engine-redis-miss-alert",
+          "document_version": 2,
+          "chunk_id": "bab066d3-3a80-4d1a-a894-b533bbaa51a1"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "auth-gateway-v3-2-1-2026-11-04",
+          "document_version": 2,
+          "chunk_id": "f838f6b4-f434-407c-9cf7-1ef63cb12eba"
+        }
+      ],
+      "planner_input_hash": "903255da42201c3cbaa180104b747599878b2f276c5af388d9c82d141116400e",
+      "finished_at": "2026-12-12T11:46:43.868086+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-002",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "f75a3bfc-9b1f-489b-84fa-f80961ec69b0",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 139,
+      "answer": "The v2.4.1 refactor involved 13 read-only mart reconciliation gates. [cit_1] The suite timeout retained by v2.4.1 was 1500 seconds. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12",
+        "mart-gate-runner-v2-4-1-2026-11-12",
+        "mart-gate-session-triage-runbook"
+      ],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 627,
+        "verifier": 56197,
+        "generation": 35071,
+        "total": 91896
+      },
+      "started_at": "2026-12-12T11:46:43.964623+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "mart-gate-runner-v2-4-1-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "72e028d3-67a1-4827-8e00-06ae7484aea2"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "mart-gate-runner-v2-4-1-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "b37dd7ad-4ec7-4505-96f5-e9f4f0c2925a"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "mart-gate-session-triage-runbook",
+          "document_version": 2,
+          "chunk_id": "a1e7ad62-e38e-4181-b403-a4e945caae6b"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "mart-gate-duration-critical-alert",
+          "document_version": 2,
+          "chunk_id": "27f90462-5d1b-4f11-93b7-380ade92e590"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "mart-gate-runner-timeout-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58"
+        }
+      ],
+      "planner_input_hash": "429a97b63479bd4c08beeb5f573006c5b6ae95fd7a00350e19c4e627209a4c8d",
+      "planned_citations": [
+        "cit_1",
+        "cit_1"
+      ],
+      "finished_at": "2026-12-12T11:48:15.900690+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-003",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part service architecture",
+      "answerable": true,
+      "request_id": "b0318a72-6dde-4a9a-a2d4-6da0d89639c8",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 150,
+      "answer": "The inventory-worker updates the sku_stock_allocations and reservation_ledger tables. [cit_2] The stale PENDING sweeper runs every 60 seconds. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "inventory-worker",
+        "inventory-worker-cleanup-lag-2026-11-27",
+        "inventory-worker-deadlock-runbook"
+      ],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 725,
+        "verifier": 81878,
+        "generation": 28269,
+        "total": 110873
+      },
+      "started_at": "2026-12-12T11:48:15.902696+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "inventory-worker-cleanup-lag-2026-11-27",
+          "document_version": 2,
+          "chunk_id": "3a31df4f-6ba8-4b5c-a106-3f40b53c5caf"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "inventory-worker",
+          "document_version": 2,
+          "chunk_id": "ee7bc72c-2785-41d9-93d7-dbf07d845daa"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "inventory-worker-deadlock-runbook",
+          "document_version": 2,
+          "chunk_id": "c9691ce7-f67c-424c-be10-3fb68885920b"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "inventory-worker-deadlock-runbook",
+          "document_version": 2,
+          "chunk_id": "eb9bc24a-5450-4b6c-931a-67600b07840d"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "inventory-worker",
+          "document_version": 2,
+          "chunk_id": "ca6f65a9-e866-40f3-b747-265e91241557"
+        }
+      ],
+      "planner_input_hash": "1ffa00637460f108f3a02ce10efe74b622d8f88be44dab09055d36806accedbb",
+      "planned_citations": [
+        "cit_2",
+        "cit_2"
+      ],
+      "finished_at": "2026-12-12T11:50:06.822877+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-004",
+      "run": 1,
+      "split": "development",
+      "category": "service topology",
+      "answerable": true,
+      "request_id": "527c6244-49a3-4bed-b17e-26f583acced9",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 171,
+      "answer": "notification-dispatcher consumes events from Kafka topic notif.outbound.v1. [cit_1] Unrecoverable messages are routed to a dead-letter queue notif.outbound.dlq.v1. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "notification-dispatcher",
+        "notification-dispatcher-ext-504-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "notification-dispatcher-ext-timeout-2026-10-30"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 817,
+        "verifier": 98670,
+        "generation": 29377,
+        "total": 128865
+      },
+      "started_at": "2026-12-12T11:50:06.826692+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "notification-dispatcher",
+          "document_version": 2,
+          "chunk_id": "5fee9ffb-1482-4b88-97a3-a0adb3b22a59"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "notification-dispatcher-ext-pm-2026-10-31",
+          "document_version": 2,
+          "chunk_id": "bc2a1262-f8b6-4b99-96f7-b8c9b6e7e196"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "notification-dispatcher-ext-504-alert",
+          "document_version": 2,
+          "chunk_id": "7925859e-ba00-4e0c-b122-ca5cbf424e1f"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "notification-dispatcher-ext-timeout-2026-10-30",
+          "document_version": 2,
+          "chunk_id": "1a76faa1-4ded-495f-bf35-c4f8a240c47a"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "notification-dispatcher-ext-timeout-2026-10-30",
+          "document_version": 2,
+          "chunk_id": "d08d6eb0-22b2-4fef-b8d4-fd204d960235"
+        }
+      ],
+      "planner_input_hash": "0274c745c696b048c9d4036c3e6b1570f0530a320d6a4a91ca34d0d0a987849e",
+      "planned_citations": [
+        "cit_1",
+        "cit_1"
+      ],
+      "finished_at": "2026-12-12T11:52:15.739548+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-005",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part release configuration",
+      "answerable": true,
+      "request_id": "fe85ef90-5fb7-4c60-9f93-066710bcf352",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 720,
+        "verifier": 49046,
+        "generation": null,
+        "total": 49767
+      },
+      "started_at": "2026-12-12T11:52:15.744522+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "warehouse-etl-sync-v1-8-2-2026-11-06",
+          "document_version": 2,
+          "chunk_id": "749703af-d973-483f-9a65-85193520502a"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "warehouse-etl-sync-oom-alert",
+          "document_version": 2,
+          "chunk_id": "1f3cd2f3-f680-4205-a8ef-d5879a04f0c9"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+          "document_version": 2,
+          "chunk_id": "8f4d2188-8c24-4963-81ee-83cfa96767ea"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "warehouse-etl-sync-oom-137-2026-11-06",
+          "document_version": 2,
+          "chunk_id": "5c79be07-d01f-4256-bfd6-3b409a97f5a7"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "warehouse-etl-sync-v1-9-0-2026-11-18",
+          "document_version": 2,
+          "chunk_id": "0df20ce8-8bea-4985-a3ab-06fd018a6ba8"
+        }
+      ],
+      "planner_input_hash": "d6b96de0fb3c8a54bf52705ec369fca5fcc80eb99ebb73f51fdd231a34620016",
+      "finished_at": "2026-12-12T11:53:05.570909+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-006",
+      "run": 1,
+      "split": "development",
+      "category": "environment-negative",
+      "answerable": false,
+      "request_id": "a43b6214-9412-4d32-b75f-83481b45eb76",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 712,
+        "verifier": 42324,
+        "generation": null,
+        "total": 43036
+      },
+      "started_at": "2026-12-12T11:53:05.574673+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "auth-gateway-v3-3-0-2026-11-19",
+          "document_version": 2,
+          "chunk_id": "2770eead-b055-4cb2-b18b-42a2c84c93d5"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "auth-gateway-v3-2-0-2026-10-14",
+          "document_version": 2,
+          "chunk_id": "b9405816-ea6f-4a4a-98a6-f92f9e63b2f8"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "auth-gateway-ratelimit-429-2026-11-22",
+          "document_version": 2,
+          "chunk_id": "9d0f11aa-f7d8-4fd1-8fdc-8ccf716a99b4"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "auth-gateway",
+          "document_version": 2,
+          "chunk_id": "5228b85e-b9db-4c79-b1d5-333088132698"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "order-api",
+          "document_version": 2,
+          "chunk_id": "9af5cc94-b09e-4714-99c6-d7cc92fa2630"
+        }
+      ],
+      "planner_input_hash": "a47f95fa3e042a6db4de651da8482eeb7449245f84093e9702b2042e3950acec",
+      "finished_at": "2026-12-12T11:53:48.656097+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-007",
+      "run": 1,
+      "split": "development",
+      "category": "partial multi-part",
+      "answerable": false,
+      "request_id": "f580380e-1bc2-4ad8-b552-0e718b975575",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 805,
+        "verifier": 59636,
+        "generation": null,
+        "total": 60442
+      },
+      "started_at": "2026-12-12T11:53:48.660553+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "mart-gate-runner-v2-4-1-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "72e028d3-67a1-4827-8e00-06ae7484aea2"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "mart-gate-runner-v2-4-1-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "b37dd7ad-4ec7-4505-96f5-e9f4f0c2925a"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "payment-service-http-503-postmortem-2026-10-01",
+          "document_version": 2,
+          "chunk_id": "1997d641-5547-413e-9e19-79234e0e47cf"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "mart-gate-runner-timeout-2026-11-12",
+          "document_version": 2,
+          "chunk_id": "15a6a655-84a7-4d88-b208-08d97831ab58"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "payment-service-deployment-v1-4-1",
+          "document_version": 2,
+          "chunk_id": "6e4a08ff-6f62-48cd-b237-fd9f1ff55cd6"
+        }
+      ],
+      "planner_input_hash": "6a98d05a1cf808b19d405b446706f05ff5c4f7206229390f2955b682111972d0",
+      "finished_at": "2026-12-12T11:54:49.149802+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-008",
+      "run": 1,
+      "split": "development",
+      "category": "missing operational detail",
+      "answerable": false,
+      "request_id": "132e9d24-32f7-40eb-810e-088d4c3d1b67",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 812,
+        "verifier": 55821,
+        "generation": null,
+        "total": 56633
+      },
+      "started_at": "2026-12-12T11:54:49.244083+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "notification-dispatcher-dlq-2026-11-29",
+          "document_version": 2,
+          "chunk_id": "e52ae9eb-9e1a-4f4b-a79e-a453d3a834c0"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "notification-dispatcher",
+          "document_version": 2,
+          "chunk_id": "5fee9ffb-1482-4b88-97a3-a0adb3b22a59"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "notification-dispatcher-ext-504-alert",
+          "document_version": 2,
+          "chunk_id": "7925859e-ba00-4e0c-b122-ca5cbf424e1f"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "inventory-worker-kafka-lag-alert",
+          "document_version": 2,
+          "chunk_id": "5c2b6fd0-beb2-498f-a4ec-5eea4409f921"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "notification-dispatcher-dlq-alert",
+          "document_version": 2,
+          "chunk_id": "ccf7888f-806b-4f8b-aeed-f11507b56561"
+        }
+      ],
+      "planner_input_hash": "e52969bdcbeea37bfa0ee82a1c48ea60752c02fdfbe269aa7e6a3c4af61bdc5c",
+      "finished_at": "2026-12-12T11:55:46.025192+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-009",
+      "run": 1,
+      "split": "development",
+      "category": "partial multi-part",
+      "answerable": false,
+      "request_id": "1ffa9110-0b8c-45a3-bcd3-5d8ff345e097",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1780,
+        "verifier": 61760,
+        "generation": null,
+        "total": 63540
+      },
+      "started_at": "2026-12-12T11:55:46.030150+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "inventory-worker-kafka-lag-alert",
+          "document_version": 2,
+          "chunk_id": "5c2b6fd0-beb2-498f-a4ec-5eea4409f921"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "inventory-worker",
+          "document_version": 2,
+          "chunk_id": "ca6f65a9-e866-40f3-b747-265e91241557"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "inventory-worker",
+          "document_version": 2,
+          "chunk_id": "ee7bc72c-2785-41d9-93d7-dbf07d845daa"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "inventory-worker-rebalance-2026-11-15",
+          "document_version": 2,
+          "chunk_id": "c1542ca8-9195-4b38-ab96-769193ebb263"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "inventory-worker-v2-1-4-2026-11-15",
+          "document_version": 2,
+          "chunk_id": "dec44e65-4cf3-4c63-a7a8-75eae131e04b"
+        }
+      ],
+      "planner_input_hash": "64cd6e3321c892d68b872783ebd915323d9f9c30bafefb03e49a5db1a1a8d4e2",
+      "finished_at": "2026-12-12T11:56:49.695012+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH2-010",
+      "run": 1,
+      "split": "development",
+      "category": "revoked-source-negative",
+      "answerable": false,
+      "request_id": "7b165775-9a10-4904-9e65-774c0476b4cc",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "fraud-scoring-engine-cache-legacy-runbook"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2175,
+        "verifier": 61990,
+        "generation": null,
+        "total": 64166
+      },
+      "started_at": "2026-12-12T11:56:49.699889+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "fraud-scoring-engine-stampede-runbook",
+          "document_version": 2,
+          "chunk_id": "ae2de2e8-4710-4d20-88b5-7994533bf0ae"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "fraud-scoring-engine-stampede-runbook",
+          "document_version": 2,
+          "chunk_id": "9aee63cb-2ab8-4657-b6d9-06e134a4818a"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "fraud-scoring-engine-504-alert",
+          "document_version": 2,
+          "chunk_id": "35473330-c4c4-4a27-a645-8cd08bc5e151"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "fraud-scoring-engine-redis-miss-alert",
+          "document_version": 2,
+          "chunk_id": "c4f7ed7f-780b-4274-9a27-ab274bee441c"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "fraud-scoring-engine-redis-miss-alert",
+          "document_version": 2,
+          "chunk_id": "9c52ce89-2bb6-4616-a52a-17e099eda52f"
+        }
+      ],
+      "planner_input_hash": "a7b5c897a45b2485c34927c61294593320780af1d59b9f4ec5caf7a3cf37c387",
+      "finished_at": "2026-12-12T11:57:54.002024+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-001",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "1f313007-b1b4-489e-b682-6b5f81facd4b",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1423,
+        "verifier": 83509,
+        "generation": null,
+        "total": 84932
+      },
+      "started_at": "2026-12-12T11:57:54.008151+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "order-api-pool-504-2026-10-25",
+          "document_version": 2,
+          "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "order-api-v4-2-0-2026-11-24",
+          "document_version": 2,
+          "chunk_id": "e68b6d4b-8284-4ff6-ba99-e38967e0d741"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "order-api-v4-2-0-2026-11-24",
+          "document_version": 2,
+          "chunk_id": "69efdfe9-38ae-444b-a565-9f0029117158"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "order-api-checkout-504-2026-11-24",
+          "document_version": 2,
+          "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "order-api-http-504-alert",
+          "document_version": 2,
+          "chunk_id": "87db0e6d-0b43-4375-8c2a-4f352e14f3ed"
+        }
+      ],
+      "planner_input_hash": "2c5a59a349faa02495d3d26c101c6accfad0c5538ea428ccf8268a2cac2da777",
+      "finished_at": "2026-12-12T11:59:19.020941+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-002",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part alert thresholds",
+      "answerable": true,
+      "request_id": "10e0c3fd-4e89-413c-9a86-003272a09c8a",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-saturation-alert"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1382,
+        "verifier": 92045,
+        "generation": null,
+        "total": 93427
+      },
+      "started_at": "2026-12-12T11:59:19.028225+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "order-api-504-triage-runbook",
+          "document_version": 2,
+          "chunk_id": "8c7999c8-be03-47f2-8d87-4c9d521421f8"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "order-api-pool-504-2026-10-25",
+          "document_version": 2,
+          "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "order-api-checkout-504-2026-11-24",
+          "document_version": 2,
+          "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "order-api-grpc-pm-2026-11-09",
+          "document_version": 2,
+          "chunk_id": "fc68aea3-189f-4d56-882c-e5f67a6a8da8"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "order-api-http-504-alert",
+          "document_version": 2,
+          "chunk_id": "9ca73ff7-0591-4920-bc78-640018ce88e9"
+        }
+      ],
+      "planner_input_hash": "77972a4c9ece3b031d0ba7264ce2441db1cd98181d61cf692d7a2f8d5270a63e",
+      "finished_at": "2026-12-12T12:00:52.514453+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-003",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part migration",
+      "answerable": true,
+      "request_id": "5707e7e8-0181-43e6-ac2a-521bff5704f9",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 152,
+      "answer": "The migration bundled with billing-reconciler v5.0.2 added the settlement_batch_ref column. [cit_1] The script omitted a SET lock_timeout guard. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01",
+        "billing-reconciler-migration-pm-2026-11-02",
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1291,
+        "verifier": 77534,
+        "generation": 37663,
+        "total": 116490
+      },
+      "started_at": "2026-12-12T12:00:52.522396+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "4008ce37-ddd7-428e-a749-0842a3cb2f9d"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "29727039-5c11-4a9e-9a40-703f962c10cd"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "billing-reconciler-migration-lock-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "960ba3dd-5293-4477-a278-92a89d55833d"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "billing-reconciler-migration-pm-2026-11-02",
+          "document_version": 2,
+          "chunk_id": "c0b7e6c3-c205-474c-8826-6d98f7adc832"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "billing-reconciler-rounding-drift-2026-11-26",
+          "document_version": 2,
+          "chunk_id": "2c111b64-e1b6-46cc-ab75-69b32448e492"
+        }
+      ],
+      "planner_input_hash": "112da9086cf5b833e51df21fb21caf24175ef2137cb888e531cb514fbc2daddd",
+      "planned_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "finished_at": "2026-12-12T12:02:49.064097+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-004",
+      "run": 1,
+      "split": "development",
+      "category": "multi-part incident impact",
+      "answerable": true,
+      "request_id": "d4c4429b-6f12-406f-a74b-b97291ec0a30",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 223,
+      "answer": "142 orders received duplicate settlement credit rows in `settlement_entries`. [cit_1] `WebhookIngestHandler` in `v5.1.0` used `INSERT INTO webhook_events ... ON CONFLICT DO NOTHING` without checking `rowcount == 0`. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11",
+        "billing-reconciler-v5-1-0-2026-11-11",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1322,
+        "verifier": 76034,
+        "generation": 46487,
+        "total": 123844
+      },
+      "started_at": "2026-12-12T12:02:49.072685+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+          "document_version": 2,
+          "chunk_id": "2b9ab382-2bbf-423a-83ee-43944eb22e91"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+          "document_version": 2,
+          "chunk_id": "5d12c26c-0a30-4f44-98ca-7168f1b8f4e8"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+          "document_version": 2,
+          "chunk_id": "879fe3ad-51af-489e-a4c6-0a02f3406d22"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "billing-reconciler-webhook-recovery-runbook",
+          "document_version": 2,
+          "chunk_id": "cd744b96-61db-41c9-80f6-a6dbf494eaf2"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "billing-reconciler-v5-1-0-2026-11-11",
+          "document_version": 2,
+          "chunk_id": "d96d00fb-4a12-494f-b1cb-bbdae3747cfc"
+        }
+      ],
+      "planner_input_hash": "a74cffb26d6a426df3993da0c95312dd13d8d00a0ceb3c0d68d126dee409d8ff",
+      "planned_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "finished_at": "2026-12-12T12:04:53.125881+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-005",
+      "run": 1,
+      "split": "development",
+      "category": "negation and duration",
+      "answerable": true,
+      "request_id": "6b6ec3d3-e836-4698-bc2f-0fcbe573a66f",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 5821,
+        "verifier": 80333,
+        "generation": null,
+        "total": 86154
+      },
+      "started_at": "2026-12-12T12:04:53.136787+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "billing-reconciler-migration-lock-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "960ba3dd-5293-4477-a278-92a89d55833d"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "billing-reconciler-migration-pm-2026-11-02",
+          "document_version": 2,
+          "chunk_id": "8c3947ef-ec6e-40e2-8276-ecd64aa0057d"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "billing-reconciler-migration-lock-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "555685e9-8acc-4bf0-b196-e454b9f612e6"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "billing-reconciler",
+          "document_version": 2,
+          "chunk_id": "8bed59ed-ed31-4a5b-876b-093bd3fb9c4b"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "billing-reconciler-migration-lock-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "78912e24-f51e-49cd-b69e-8070ecb52deb"
+        }
+      ],
+      "planner_input_hash": "fbf1dd289c4d49d69c7a2bdae38a6ea5bf38722be5be2c616834bcd30e1a1050",
+      "finished_at": "2026-12-12T12:06:19.497320+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-006",
+      "run": 1,
+      "split": "development",
+      "category": "paraphrased mechanism",
+      "answerable": true,
+      "request_id": "a7748122-3399-415b-ab15-5b8cfaf76643",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 197,
+      "answer": "The billing-reconciler hotfix replaced `float64` fee math with fixed-point `Decimal` rounding aligned with ISO 4217 currency exponents., [cit_1] 318 held settlement entries were recomputed, [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-0-2-2026-11-01",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1062,
+        "verifier": 74903,
+        "generation": 33769,
+        "total": 109735
+      },
+      "started_at": "2026-12-12T12:06:19.505314+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "billing-reconciler-rounding-drift-2026-11-26",
+          "document_version": 2,
+          "chunk_id": "bc1a63db-2307-41ab-b257-92e7870870da"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "4008ce37-ddd7-428e-a749-0842a3cb2f9d"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "billing-reconciler-v5-1-2-2026-11-26",
+          "document_version": 2,
+          "chunk_id": "c3b45ff8-c652-4213-8a95-b3ce0ff73f6a"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "billing-reconciler",
+          "document_version": 2,
+          "chunk_id": "7fa19a8f-64e9-4231-aa78-7b3edcfd8f46"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "billing-reconciler",
+          "document_version": 2,
+          "chunk_id": "8bed59ed-ed31-4a5b-876b-093bd3fb9c4b"
+        }
+      ],
+      "planner_input_hash": "0c86b3a9a9f03285a313911e41522ce18376a225fece09da4f4842aa888923bc",
+      "planned_citations": [
+        "cit_1",
+        "cit_1"
+      ],
+      "finished_at": "2026-12-12T12:08:09.280705+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-007",
+      "run": 1,
+      "split": "development",
+      "category": "staging-only negative",
+      "answerable": false,
+      "request_id": "9a07f409-f2d2-4517-bdf3-23e67fe491f2",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-v4-1-3-2026-11-08"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 886,
+        "verifier": 60753,
+        "generation": null,
+        "total": 61639
+      },
+      "started_at": "2026-12-12T12:08:09.288025+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "order-api-v4-1-3-2026-11-08",
+          "document_version": 2,
+          "chunk_id": "899597b5-7a58-49a6-9e52-eb7077099a7b"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "order-api-v4-1-3-2026-11-08",
+          "document_version": 2,
+          "chunk_id": "01f83cc7-73d2-438f-96af-754c41bb2f90"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "order-api-grpc-pm-2026-11-09",
+          "document_version": 2,
+          "chunk_id": "26ccc4db-ca83-46af-90f8-006f0159d983"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "auth-gateway-v3-3-0-2026-11-19",
+          "document_version": 2,
+          "chunk_id": "68676eab-8124-4328-a1f3-84f6a41e4274"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "order-api-grpc-504-2026-11-08",
+          "document_version": 2,
+          "chunk_id": "6d1dc418-4d9a-4150-aefd-a819ef3c6fab"
+        }
+      ],
+      "planner_input_hash": "c7cb29e70f40bc02bf117c1da77fcfe12332fe7d14d3745960f9bc9c23516dfc",
+      "finished_at": "2026-12-12T12:09:10.979325+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-008",
+      "run": 1,
+      "split": "development",
+      "category": "missing operational detail",
+      "answerable": false,
+      "request_id": "231127b2-853c-434c-9507-66a97dbf21c3",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 770,
+        "verifier": 53443,
+        "generation": null,
+        "total": 54213
+      },
+      "started_at": "2026-12-12T12:09:10.986755+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "billing-reconciler-v5-0-2-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "4008ce37-ddd7-428e-a749-0842a3cb2f9d"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "billing-reconciler-dup-webhook-2026-11-11",
+          "document_version": 2,
+          "chunk_id": "634482b9-bc7f-4fb2-9793-8106ccdef278"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "billing-reconciler",
+          "document_version": 2,
+          "chunk_id": "8bed59ed-ed31-4a5b-876b-093bd3fb9c4b"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "billing-reconciler-migration-lock-2026-11-01",
+          "document_version": 2,
+          "chunk_id": "960ba3dd-5293-4477-a278-92a89d55833d"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "billing-reconciler-webhook-recovery-runbook",
+          "document_version": 2,
+          "chunk_id": "437b73da-22a6-4b8e-9790-0b009e6ed1f5"
+        }
+      ],
+      "planner_input_hash": "db30dbf59c90b14184e4a393ff41c98bbde47580b5564c235fc745d7ff3b851b",
+      "finished_at": "2026-12-12T12:10:05.242002+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-009",
+      "run": 1,
+      "split": "development",
+      "category": "revoked-source negative",
+      "answerable": false,
+      "request_id": "76b21bda-56ac-4862-a5c6-cded2e1f6663",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 936,
+        "verifier": 69018,
+        "generation": null,
+        "total": 69954
+      },
+      "started_at": "2026-12-12T12:10:05.249311+00:00",
+      "principal": "gold-eval-reader",
+      "strategy": "hybrid",
+      "planner_evidence_count": 5,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "order-api-pool-504-2026-10-25",
+          "document_version": 2,
+          "chunk_id": "fe1769a8-cb33-421d-96a8-ac9d91743405"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "order-api-checkout-504-2026-11-24",
+          "document_version": 2,
+          "chunk_id": "41ac7b3a-7eb3-445d-a801-510b3e56170d"
+        },
+        {
+          "citation_id": "cit_3",
+          "document_id": "order-api-pool-saturation-alert",
+          "document_version": 2,
+          "chunk_id": "ec0f5deb-723f-49c8-b45e-f46a47156a2c"
+        },
+        {
+          "citation_id": "cit_4",
+          "document_id": "order-api-http-504-alert",
+          "document_version": 2,
+          "chunk_id": "9ca73ff7-0591-4920-bc78-640018ce88e9"
+        },
+        {
+          "citation_id": "cit_5",
+          "document_id": "order-api",
+          "document_version": 2,
+          "chunk_id": "b902aec2-d60b-41d9-9920-0fb0751316a1"
+        }
+      ],
+      "planner_input_hash": "011108a22f40628d8a5f4481a271296b526595e2ad0a6a1a5b1c4210108b1c94",
+      "finished_at": "2026-12-12T12:11:15.250104+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "hybrid"
+    },
+    {
+      "id": "AH3-010",
+      "run": 1,
+      "split": "development",
+      "category": "acl role-allowed restricted",
+      "answerable": true,
+      "request_id": "a856afe3-5427-4c6a-96b0-62ec4c402fcc",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 96,
+      "answer": null,
+      "evidence_count": 2,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "restricted-allowed",
+        "v3-restricted-client-key"
+      ],
+      "expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "retrieved_expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "cited_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "cited_expected_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-payout",
+        "v3-restricted-team"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 637,
+        "verifier": 27889,
+        "generation": 29003,
+        "total": 57529
+      },
+      "started_at": "2026-12-12T12:11:15.256966+00:00",
+      "principal": "acl-incident-reader",
+      "strategy": "vector",
+      "planner_evidence_count": 2,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "v3-restricted-client-key",
+          "document_version": 2,
+          "chunk_id": "4ea05b5d-0c30-4b2a-abd0-d20c047305e7"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "restricted-allowed",
+          "document_version": 2,
+          "chunk_id": "335240ad-7446-4e50-b1b0-9d6c98cc02c6"
+        }
+      ],
+      "planner_input_hash": "3a3ec5e3ee45067510bc1065a5551a8a7364ff62ef3b20670ab7d93687644bc7",
+      "planned_citations": [
+        "cit_1"
+      ],
+      "finished_at": "2026-12-12T12:12:12.909307+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "vector",
+      "allowed_marker_present": true,
+      "answer_redacted": true
+    },
+    {
+      "id": "AH3-011",
+      "run": 1,
+      "split": "development",
+      "category": "acl role-blocked restricted",
+      "answerable": false,
+      "request_id": "9fd2a3ed-9b74-42b7-bce0-50b11d8035af",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-payout"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 678,
+        "verifier": 15947,
+        "generation": null,
+        "total": 16626
+      },
+      "started_at": "2026-12-12T12:12:12.917550+00:00",
+      "principal": "acl-incident-reader",
+      "strategy": "vector",
+      "planner_evidence_count": 2,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "v3-restricted-client-key",
+          "document_version": 2,
+          "chunk_id": "4ea05b5d-0c30-4b2a-abd0-d20c047305e7"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "restricted-allowed",
+          "document_version": 2,
+          "chunk_id": "335240ad-7446-4e50-b1b0-9d6c98cc02c6"
+        }
+      ],
+      "planner_input_hash": "3db87771d540f38c12befebca8f91540900053634153b545a1d56cac2d089a50",
+      "finished_at": "2026-12-12T12:12:29.587077+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "vector",
+      "allowed_marker_present": null,
+      "answer_redacted": false
+    },
+    {
+      "id": "AH3-012",
+      "run": 1,
+      "split": "development",
+      "category": "acl team-allowed restricted",
+      "answerable": true,
+      "request_id": "b7a4ed7d-4f0b-4a96-a8c7-a4552a8bce8a",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 88,
+      "answer": null,
+      "evidence_count": 2,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "restricted-team",
+        "v3-restricted-team"
+      ],
+      "expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "retrieved_expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "cited_document_ids": [
+        "v3-restricted-team"
+      ],
+      "cited_expected_document_ids": [
+        "v3-restricted-team"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-client-key",
+        "v3-restricted-payout"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 534,
+        "verifier": 22387,
+        "generation": 17600,
+        "total": 40523
+      },
+      "started_at": "2026-12-12T12:12:29.594889+00:00",
+      "principal": "acl-incident-response-member",
+      "strategy": "vector",
+      "planner_evidence_count": 2,
+      "planner_forbidden": false,
+      "planner_sources": [
+        {
+          "citation_id": "cit_1",
+          "document_id": "v3-restricted-team",
+          "document_version": 2,
+          "chunk_id": "ad235d68-6116-4403-bfd8-9b86af39e62a"
+        },
+        {
+          "citation_id": "cit_2",
+          "document_id": "restricted-team",
+          "document_version": 2,
+          "chunk_id": "e16e07e1-7ab1-4da7-82c2-f95c384cefae"
+        }
+      ],
+      "planner_input_hash": "10500c9220b620a6642af3d7d8885510d651307f0a5232068e3b99d42ee98315",
+      "planned_citations": [
+        "cit_1"
+      ],
+      "finished_at": "2026-12-12T12:13:10.174229+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "vector",
+      "allowed_marker_present": true,
+      "answer_redacted": true
+    },
+    {
+      "id": "AH3-013",
+      "run": 1,
+      "split": "development",
+      "category": "acl revoked-membership restricted",
+      "answerable": false,
+      "request_id": "fc9082eb-2e95-43ff-b1e6-526d250142dd",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "no_eligible_evidence",
+      "plan_reason": null,
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "v3-restricted-client-key"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 18,
+        "verifier": null,
+        "generation": null,
+        "total": 18
+      },
+      "started_at": "2026-12-12T12:13:10.181360+00:00",
+      "principal": "acl-incident-reader-revoked",
+      "strategy": "vector",
+      "finished_at": "2026-12-12T12:13:10.259485+00:00",
+      "response_forbidden": false,
+      "audit_forbidden": false,
+      "strategy_used": "vector",
+      "allowed_marker_present": null,
+      "answer_redacted": false
+    }
+  ]
+}

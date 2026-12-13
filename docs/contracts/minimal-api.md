@@ -577,6 +577,15 @@ Request body:
 - Ordering sau fusion là `rrf` giảm dần, rồi `chunk_id` tăng dần. Context ưu
   tiên active document chỉ được áp dụng sau ACL/fusion, không thay đổi hay
   che giấu raw source scores, và phải có regression test riêng.
+- Riêng `hybrid` ở chế độ `answer`, khi không có active document và `top_k >= 2`,
+  bước chọn context có thể ưu tiên định nghĩa trong tập candidate RRF đã kiểm tra
+  lại ACL, version, derived set và thời hạn. Khi câu hỏi về ngưỡng nêu nhiều
+  tên rule, ưu tiên đoạn đầu tiên có trường `Rule` khớp chính xác cho mỗi tên
+  nếu đủ tất cả định nghĩa trong tài liệu alert. Với câu hỏi về thay đổi một
+  khóa cấu hình, nếu deployment đứng đầu khớp phiên bản, ưu tiên đoạn cùng
+  deployment ghi rõ giá trị trước và sau của khóa đó. Giữ nguyên điểm RRF
+  và thứ tự tương đối của các đoạn còn lại. Không áp dụng cho vector,
+  hybrid_graph hoặc evidence_only.
 - Một evidence hybrid trả `scores.vector`, `scores.full_text` và
   `scores.rrf`; source không trả candidate cho chunk đó ghi `null`. Audit chỉ
   ghi identifiers và scores của evidence cuối cùng đã được phép trả về, không
@@ -640,13 +649,22 @@ Request body:
 Khi `response_mode` là `answer`:
 
 - Retrieval và ACL filtering phải hoàn thành trước khi gọi generator.
-- Ở `response_mode: answer`, một lượt gọi Ollama planner đánh giá `supported` cho từng vế câu hỏi trên authorized evidence trước khi gọi generator. Không gọi boolean sufficiency model riêng.
+- Planner mặc định là v4 (`ANSWER_PLAN_V4_ENABLED=true`). Mỗi vế có một nhãn `relation`. Backend suy ra `supported` từ `relation=direct`. Schema giới hạn `citation_id` trong các ID đã được cấp quyền và chuỗi rỗng dành cho trường hợp từ chối. Vế trực tiếp phải có citation hợp lệ. Đặt `ANSWER_PLAN_V4_ENABLED=false` để dùng lại v3, nơi model trả cả `supported` và `relation`. Cờ này độc lập với `ANSWER_PLAN_APPEAL_ENABLED` và `OLLAMA_VERIFIER_TIMEOUT_SECONDS`.
+- Cấu hình M8 mặc định dùng `qwen2.5:7b` cho planner và generator (prompt generation v2). `ANSWER_PLAN_APPEAL_ENABLED=false` tắt lượt hỏi lại. Timeout cho mỗi lần gọi verifier là 240 giây và generator là 300 giây. Đây là giới hạn riêng theo từng lượt gọi, không phải giới hạn tổng thời gian xử lý request.
 - Planner dùng `num_predict=512`. Nếu Ollama báo `done_reason=length`, audit ghi `answer_plan_invalid_truncated` trước khi giải mã JSON. Anchor dưới 3 ký tự chỉ được chấp nhận khi là số nguyên có 1–2 chữ số khớp nguyên token trong excerpt được chọn. Quy tắc này áp dụng cả cho từng anchor sau khi tách danh sách.
-- Mỗi vế phải có `supported=true` và `relation=direct`. Các nhãn `missing`, `contradicted`, `wrong_scope`, `reference_only` đều dẫn đến abstain. Audit `query.abstained.details.plan_reason` ghi `model_unsupported` khi model trả false, `model_non_direct` khi model trả true nhưng quan hệ không trực tiếp. Backend ghi `backend_anchor_unsupported` khi giá trị được đề xuất không có trong excerpt, `backend_terms` hoặc `backend_acronym` khi kiểm tra từ khóa thất bại. Client chỉ nhận `insufficient_evidence`. Lỗi cấu trúc và citation lạ vẫn trả 502.
+- Sau khi chuẩn hóa, mỗi vế phải có `supported=true` và `relation=direct`. Các nhãn `missing`, `contradicted`, `wrong_scope`, `reference_only` đều dẫn đến abstain. Audit `query.abstained.details.plan_reason` ghi `model_unsupported` khi `supported=false`, `model_non_direct` khi v3 trả `supported=true` nhưng quan hệ không trực tiếp. Backend ghi `backend_anchor_unsupported` khi giá trị được đề xuất không có trong excerpt, `backend_terms` hoặc `backend_acronym` khi kiểm tra từ khóa thất bại. Client chỉ nhận `insufficient_evidence`. Lỗi cấu trúc và citation lạ vẫn trả 502.
 - Planner tách các vế hỏi rõ ràng tại `, and` hoặc `and` đứng trước từ hỏi (`what`, `which`, `when`, `where`, `why`, `how`, `who`). Mỗi vế được hỗ trợ phải chọn `citation_id` thuộc authorized evidence và anchor có mặt trong excerpt; một vế có thể có tối đa 4 anchor. Ít nhất một từ nội dung và mọi acronym của vế phải có trong title/excerpt được chọn. Vế không được hỗ trợ dẫn đến `200 abstained` với `insufficient_evidence`. Output planner sai contract dẫn đến `502 generation_invalid` với audit code `answer_plan_invalid_<reason>` (chỉ mã phân loại cố định); lỗi gọi model dẫn đến `503 generation_unavailable`. Generator chỉ nhận evidence của các citation đã chọn. Backend yêu cầu answer chứa các định danh kỹ thuật và số từ anchor theo nguyên token; thiếu thì `502 generation_invalid` với audit code `answer_part_missing`. Cụm diễn đạt thông thường có thể được viết lại và không bị bắt lặp nguyên văn. Kiểm tra này không chứng minh độ đầy đủ ngữ nghĩa của câu trả lời.
 - `scripts/evaluate_answer_sufficiency.py` vẫn dùng boolean verifier cũ để so sánh offline; API `answer` dùng planner làm verifier duy nhất. Ollama cục bộ dùng `OLLAMA_LLM_MODEL`, nhiệt độ `0`, JSON schema và chỉ nhận `question` cùng `citation_id`, `title`, `excerpt` từ evidence đã re-authorize.
 - Generator chỉ nhận `question` và `citation_id`, `title`, `excerpt` của evidence đã re-authorize; không nhận document ID, source URI, score hay access metadata. Model trả JSON `{"sentences":[{"text": "...", "citation_ids":["cit_1"]}]}`; backend tự render marker `[cit_N]` từ `citation_ids`.
 - Strict citation validation chạy trước khi endpoint mở HTTP `200`: mỗi câu phải có ít nhất một `citation_id` tồn tại trong `evidence[]`, không lặp trong cùng câu, không chứa marker trong `text`, và mọi định danh kỹ thuật trong câu phải khớp **nguyên token** với excerpt của citation mà câu đó mang hoặc với câu hỏi. Định danh gồm token ghép bằng `.`, `_`, `-` (`order_api_v2`, `OOM-137`, `v4.2.0`), version rút gọn (`v4`), acronym kèm số (`HTTP504`), số đứng riêng (`1`, `42`, `504`) và phần trăm (`75%`); số trong ngày/giờ/version không được tách thành token độc lập. So khớp không phân biệt hoa thường và chuẩn hóa dấu phân cách hàng nghìn. Năm lịch 4 chữ số được coi là ngày, không phải định danh kỹ thuật.
+- Khi kiểm tra giá trị, giữ dấu âm/dương, dấu phần trăm và hậu tố phiên bản.
+  Dấu chấm kết câu không thuộc số. Dấu backtick Markdown không làm thay đổi
+  cụm từ được trích. Planner được phép thay đại từ `It` bằng đúng tên dịch vụ
+  trong câu hỏi khi đoạn trích giới thiệu dịch vụ này ngay trước đó và vị ngữ
+  có định danh khớp nguyên văn. Với câu hỏi về thay đổi của một trường, cụm
+  `field changed from X to Y` có thể rút thành `field from X to Y` nếu
+  chính câu trích dẫn xác nhận thay đổi, đúng tên trường và cả hai giá trị
+  theo thứ tự trong cùng excerpt. Quan hệ không trực tiếp vẫn phải abstain.
 - Output vi phạm citation contract dẫn đến `502 generation_invalid`; endpoint không trả answer thiếu citation hoặc citation không tồn tại.
 - `scripts/evaluate_answer_sufficiency.py` đo riêng verifier trên raw `evidence_only` run và gold JSONL, ghi model, prompt version, hash input, quyết định theo question ID và bốn ô answerability. Raw run này không thay thế evaluation qua API `answer` hoặc kiểm tra chất lượng câu trả lời cuối cùng. `scripts/evaluate_answer_mode.py` chạy E2E qua endpoint `answer`, tách M8 (chỉ đo latency, ACL leak và citation hallucination) khỏi holdout độc lập (dùng cho chất lượng câu trả lời).
 - `answer` chứa câu trả lời dựa trên authorized evidence.
@@ -693,7 +711,7 @@ Answer response khi generation thành công:
     "embedding_model": "nomic-embed-text",
     "embedding_model_revision": "2024-02-15",
     "embedding_dimensions": 768,
-    "generator_model": "qwen3:4b"
+    "generator_model": "qwen2.5:7b"
   },
   "latency_ms": {
     "retrieval": 42,
@@ -704,7 +722,7 @@ Answer response khi generation thành công:
 }
 ```
 
-`latency_ms` tách theo stage: `retrieval` là truy xuất và xây evidence; `verifier` là một lượt planner và kiểm tra plan; `generation` là tổng hợp câu trả lời và kiểm tra định danh; `total` là toàn bộ request. Stage không chạy có giá trị `null`. Với CPU local, client cần timeout phù hợp `OLLAMA_VERIFIER_TIMEOUT_SECONDS` và `OLLAMA_GENERATION_TIMEOUT_SECONDS`. Chưa có đo latency E2E sau thay đổi này.
+`latency_ms` tách theo stage: `retrieval` là truy xuất và xây evidence; `verifier` là một lượt planner và kiểm tra plan; `generation` là tổng hợp câu trả lời và kiểm tra định danh; `total` là toàn bộ request. Stage không chạy có giá trị `null`. Với CPU local, client cần timeout phù hợp `OLLAMA_VERIFIER_TIMEOUT_SECONDS` và `OLLAMA_GENERATION_TIMEOUT_SECONDS`.
 
 ### 12.5 Abstention response
 

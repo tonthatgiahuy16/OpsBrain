@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, tuple_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,7 +36,11 @@ from src.models.storage import (
 from src.retrieval.vector_search import EmbeddingProfile, active_embedding_profiles, vector_top_k
 from src.retrieval.full_text_search import full_text_top_k
 from src.retrieval.hybrid import (
+    prioritize_rule_definitions,
+    prioritize_setting_change,
     reciprocal_rank_fusion,
+    requested_alert_rules,
+    requested_setting_change,
     score_graph_expansion_chunks,
     select_graph_expansion_hits,
 )
@@ -837,7 +841,49 @@ async def execute_query(
                 str(hit.chunk_id),
             ),
         )
-    hits = hits[: request.effective_top_k]
+    # Inspect only eligible excerpts inside the bounded RRF candidate set.
+    rules = requested_alert_rules(request.question)
+    setting_change = requested_setting_change(request.question)
+    if (
+        strategy_used == "hybrid" and request.response_mode == "answer"
+        and active_document_pk is None and request.effective_top_k >= 2
+        and (setting_change or 2 <= len(rules) <= request.effective_top_k)
+    ):
+        try:
+            rows = await session.execute(
+                select(Chunk.id, func.left(Chunk.content, 500))
+                .select_from(Chunk)
+                .join(Document, Document.id == Chunk.document_pk)
+                .join(Organization, Organization.id == Document.organization_id)
+                .join(DerivedSet, DerivedSet.id == Chunk.derived_set_id)
+                .join(DocumentVersion, DocumentVersion.id == DerivedSet.document_version_id)
+                .where(
+                    Document.document_type == ("deployment" if setting_change else "alert"),
+                    tuple_(Chunk.id, Chunk.document_pk, DerivedSet.id, DocumentVersion.id).in_([
+                        (h.chunk_id, h.document_pk, h.derived_set_id, h.document_version_id)
+                        for h in hits
+                    ]),
+                    *_eligible_evidence_clauses(
+                        organization_id=principal.organization_id,
+                        principal_id=principal.id,
+                        document_version_id=DocumentVersion.id,
+                        now_expr=func.clock_timestamp(),
+                    ),
+                )
+            )
+        except SQLAlchemyError:
+            await _record_authorization_unavailable(
+                session, principal=principal, request_id=request_id,
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "retrieval_unavailable"
+            ) from None
+        prioritize = prioritize_setting_change if setting_change else prioritize_rule_definitions
+        hits = prioritize(
+            hits, request.question, dict(rows.all()), top_k=request.effective_top_k,
+        )
+    else:
+        hits = hits[: request.effective_top_k]
     evidence: list[dict[str, object]] = []
     evidence_bindings: list[_EvidenceBinding] = []
     audit_evidence: list[dict[str, object]] = []

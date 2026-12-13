@@ -29,8 +29,8 @@ class Settings(BaseSettings):
     # Ollama Local Configuration (Milestone 2+)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
-    OLLAMA_LLM_MODEL: str = "qwen3:4b"
-    OLLAMA_VERIFIER_TIMEOUT_SECONDS: float = 120.0
+    OLLAMA_LLM_MODEL: str = "qwen2.5:7b"
+    OLLAMA_VERIFIER_TIMEOUT_SECONDS: float = 240.0
     OLLAMA_GENERATION_TIMEOUT_SECONDS: float = 300.0
     OLLAMA_GENERATION_NUM_PREDICT: int = 400
 
@@ -38,9 +38,10 @@ class Settings(BaseSettings):
     # query endpoint. Keep this in local environment configuration, never Git.
     LOCAL_QUERY_TOKEN_MAP_JSON: str = "{}"
     QUERY_MIN_VECTOR_SCORE: float = 0.25
-    # One focused re-ask when a multi-part plan refuses a single part. Disable
-    # for a same-code A/B baseline or to roll back without changing code.
-    ANSWER_PLAN_APPEAL_ENABLED: bool = True
+    # Opt in to one focused retry when a multi-part plan refuses a single part.
+    ANSWER_PLAN_APPEAL_ENABLED: bool = False
+    # Disable to roll back to the v3 planner and its supported flag.
+    ANSWER_PLAN_V4_ENABLED: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

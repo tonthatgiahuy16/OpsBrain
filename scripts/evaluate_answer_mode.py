@@ -75,11 +75,11 @@ def _evaluate_case(
     evidence: list[dict[str, Any]] | None = None,
     run: int = 1,
 ) -> dict[str, Any]:
-    forbidden = set(
-        case.get("forbidden_document_ids")
-        or case.get("excluded_document_ids")
-        or []
-    )
+    forbidden = {
+        doc
+        for key in ("forbidden_document_ids", "excluded_document_ids", "revoked_document_ids")
+        for doc in case.get(key) or []
+    }
     evidence_source = None
     if response is not None:
         evidence = (response or {}).get("evidence") or []
@@ -275,7 +275,7 @@ def _summarize(cases: list[dict[str, Any]]) -> dict[str, Any]:
                 1 for case in cases
                 if case["status"] == "answered"
                 and case["expected_document_ids"]
-                and case["cited_expected_document_ids"]
+                and set(case["expected_document_ids"]).issubset(case["cited_expected_document_ids"])
             )
             / sum(
                 1 for case in cases

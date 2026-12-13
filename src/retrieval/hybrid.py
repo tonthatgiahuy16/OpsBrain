@@ -1,5 +1,6 @@
 """Deterministic Reciprocal Rank Fusion and bounded graph candidate scoring."""
 
+import re
 from dataclasses import dataclass
 from typing import Sequence
 from uuid import UUID
@@ -348,6 +349,73 @@ def select_graph_expansion_hits(
         key=lambda item: (-item[2].rrf_score, item[0], item[1], str(item[2].chunk_id))
     )
     return [item[2] for item in combined]
+
+
+_RULE_NAME = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b")
+_RULE_FIELD = re.compile(
+    r"^[ \t]*(?:[-*][ \t]+)?(?:\*\*)?Rule(?:\*\*)?:[ \t]*[\x60]?([A-Za-z][A-Za-z0-9_]+)[\x60]?[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+_RELEASE = re.compile(r"\bv\d+(?:\.\d+)+(?:-[\w.-]*\w)?\b", re.I)
+
+
+def requested_setting_change(question: str) -> tuple[str, str] | None:
+    versions = set(_RELEASE.findall(question))
+    settings = set(_RULE_NAME.findall(question))
+    if len(versions) == len(settings) == 1 and re.search(r"\bchange[ds]?\b", question, re.I):
+        return versions.pop(), settings.pop()
+    return None
+
+
+def prioritize_setting_change(
+    hits: list[HybridSearchHit], question: str, excerpts: dict[UUID, str], *, top_k: int,
+) -> list[HybridSearchHit]:
+    """Pair the leading release with its configuration delta in the same document."""
+    requested = requested_setting_change(question)
+    if not hits or not requested or top_k < 2:
+        return hits[:top_k]
+    version, setting = requested
+    lead = hits[0]
+    if version not in _RELEASE.findall(excerpts.get(lead.chunk_id, "")):
+        return hits[:top_k]
+    delta = re.compile(r"\b" + re.escape(setting) + r"\b[\x60 ]+from\s+\S+\s+to\s+\S+", re.I)
+    for hit in hits:
+        if hit.document_pk == lead.document_pk and delta.search(excerpts.get(hit.chunk_id, "")):
+            if hit != lead:
+                return [lead, hit, *(item for item in hits[1:] if item != hit)][:top_k]
+            break
+    return hits[:top_k]
+
+
+def requested_alert_rules(question: str) -> set[str]:
+    """Only consider explicit combinations of rule names and threshold/firing intent."""
+    if not re.search(r"\b(?:thresholds?|ratios?|utilization|fires?|pages?|triggers?)\b", question, re.I):
+        return set()
+    names = set(_RULE_NAME.findall(question))
+    return names if len(names) >= 2 else set()
+
+
+def prioritize_rule_definitions(
+    hits: list[HybridSearchHit], question: str, excerpts: dict[UUID, str], *, top_k: int,
+) -> list[HybridSearchHit]:
+    """Cover each named alert with its first authorized definition, retaining raw RRF scores."""
+    needed = requested_alert_rules(question)
+    if not needed or len(needed) > top_k:
+        return hits[:top_k]
+    definitions = []
+    remaining = []
+    for hit in hits:
+        matches = needed.intersection(_RULE_FIELD.findall(excerpts.get(hit.chunk_id, "")))
+        if matches:
+            definitions.append(hit)
+            needed.difference_update(matches)
+        else:
+            remaining.append(hit)
+    if needed:
+        return hits[:top_k]
+    return (definitions + remaining)[:top_k]
 
 
 def reciprocal_rank_fusion(

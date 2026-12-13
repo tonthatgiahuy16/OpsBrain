@@ -1043,3 +1043,49 @@ async def test_concurrent_revocation_with_runtime_role_and_pool_release(
         finally:
             app.dependency_overrides.clear()
             await _cleanup_organization(migration_database_engine, org_id=org_id)
+
+
+@pytest.mark.asyncio
+async def test_rule_priority_only_sees_readable_definitions(migration_database_engine, monkeypatch, tmp_path):
+    from tests import test_query_acl
+    from src.retrieval.answer_plan import PlanAbstention
+
+    for name, rule in (("allowed", "cpu_usage_warning"), ("blocked", "db_load_critical")):
+        filename = f"restricted-{name}.md"
+        source = (test_query_acl.FIXTURES / filename).read_text(encoding="utf8")
+        source = source.replace("document_type: runbook", "document_type: alert").replace(
+            "runbook_kind: diagnosis",
+            f"source_system: prometheus-alertmanager\nalert_rule_ref: {rule}\nseverity: critical",
+        )
+        (tmp_path / filename).write_text(source + f"\nRule: {rule}\n", encoding="utf8")
+    monkeypatch.setattr(test_query_acl, "FIXTURES", tmp_path)
+
+    async with migration_database_engine.connect() as connection:
+        outer = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            allowed, _, viewer, _ = await _seed_acl_documents(session)
+            _configure_endpoint(session, principal=viewer, configuration=allowed["configuration"],
+                                monkeypatch=monkeypatch)
+            seen = {}
+            prioritize = queries.prioritize_rule_definitions
+
+            def observe(hits, question, excerpts, **kwargs):
+                seen.update(excerpts)
+                return prioritize(hits, question, excerpts, **kwargs)
+
+            async def planner(question, evidence, **kwargs):
+                assert all(item["document_id"] == "restricted-allowed" for item in evidence)
+                return PlanAbstention.MODEL
+
+            monkeypatch.setattr(queries, "prioritize_rule_definitions", observe)
+            monkeypatch.setattr(queries, "plan_answer_sufficiency", planner)
+            response = await _post({"question": "When do cpu_usage_warning and db_load_critical fire?",
+                                    "response_mode": "answer", "strategy": "hybrid"})
+            assert response.status_code == 200
+            assert any("cpu_usage_warning" in value for value in seen.values())
+            assert all("db_load_critical" not in value for value in seen.values())
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await outer.rollback()

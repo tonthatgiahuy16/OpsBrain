@@ -187,3 +187,46 @@ def test_graph_slots_protect_head_seeds_and_evict_at_most_tail_when_higher_rrf()
         )
         == dual_tail_seeds
     )
+
+
+def test_multi_rule_question_prioritizes_exact_definitions_without_changing_scores():
+    from src.retrieval.hybrid import prioritize_rule_definitions
+
+    hits = [
+        HybridSearchHit(uuid4(), uuid4(), uuid4(), uuid4(), 0.7, None, 1 / (61 + i))
+        for i in range(6)
+    ]
+    excerpts = {
+        hits[0].chunk_id: "Both cpu_usage_warning and db_load_critical fired.",
+        hits[1].chunk_id: "Rule: db_load_critical_extra",
+        hits[2].chunk_id: "Rule: cpu_usage_warning",
+        hits[4].chunk_id: "- **Rule**: `db_load_critical`",
+        hits[5].chunk_id: "Rule: cpu_usage_warning",
+    }
+    question = "When do cpu_usage_warning and db_load_critical fire?"
+    result = prioritize_rule_definitions(hits, question, excerpts, top_k=3)
+    assert result == [hits[2], hits[4], hits[0]]
+    # Partial matches, single-rule questions and non-definition queries keep raw RRF.
+    del excerpts[hits[4].chunk_id]
+    assert prioritize_rule_definitions(hits, question, excerpts, top_k=3) == hits[:3]
+    for other in ("When does cpu_usage_warning fire?", "Which incident mentions cpu_usage_warning and db_load_critical?"):
+        assert prioritize_rule_definitions(hits, other, excerpts, top_k=3) == hits[:3]
+
+
+def test_setting_change_prefers_same_deployment_as_exact_version():
+    from src.retrieval.hybrid import prioritize_setting_change
+
+    doc = uuid4()
+    hits = [
+        HybridSearchHit(uuid4(), pk, uuid4(), uuid4(), 0.7, None, 1 / (61 + i))
+        for i, pk in enumerate([doc, uuid4(), uuid4(), doc])
+    ]
+    items = {
+        hits[0].chunk_id: "Release v1.2.3 changed the window from 1 to 2.",
+        hits[1].chunk_id: "Release v1.2.3-rc1 raised max_rows from 100 to 200.",
+        hits[3].chunk_id: "Raised `max_rows` from 10 to 20.",
+    }
+    question = "In v1.2.3 how did the window and max_rows change?"
+    assert prioritize_setting_change(hits, question, items, top_k=2) == [hits[0], hits[3]]
+    items[hits[3].chunk_id] = "Raised max_rows_extra from 10 to 20."
+    assert prioritize_setting_change(hits, question, items, top_k=2) == hits[:2]
