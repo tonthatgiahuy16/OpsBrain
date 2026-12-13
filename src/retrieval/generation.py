@@ -29,16 +29,16 @@ _MAX_SENTENCE_CHARS = 700
 _MAX_CITATIONS_PER_SENTENCE = 4
 _CITATION_ID = re.compile(r"^cit_[A-Za-z0-9]+$")
 _CITATION_MARKER = re.compile(r"\[cit_[A-Za-z0-9]+\]")
-# Compounds (order_api_v2, OOM-137, v4.2.0), uppercase+digits (HTTP504),
-# standalone 3+ digit numbers (504), and percentages (75%) are identifiers.
+# Match numeric values before generic dotted identifiers. A terminal period
+# is punctuation, while decimal points and release suffixes belong to the token.
+_NUMBER = r"[+-]?\d+(?:,\d{3})*(?:[.,]\d+)?%?"
 _EXPLICIT_IDENTIFIER = re.compile(
-    r"[A-Za-z0-9]+(?:[._][A-Za-z0-9]+)+"
+    r"(?<![\w.:/+%-])" + _NUMBER + r"(?![\w:/+%]|\.\w|-\d)"
+    r"|\b[vV]?\d+(?:\.\d+)+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?\b"
+    r"|[A-Za-z0-9]+(?:[._][A-Za-z0-9]+)+"
     r"|\b[vV][0-9]+\b"
     r"|\b[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+\b"
     r"|\b[A-Z]{2,}[0-9]+\b"
-    r"|\b\d{3,}\b"
-    r"|\b\d+(?:[.,]\d+)?%"
-    r"|(?<![A-Za-z0-9._:/+%-])\d{1,2}(?![A-Za-z0-9._:/+%-])"
 )
 _THOUSANDS_SEPARATOR = re.compile(r"(?<=\d),(?=\d{3}(?:\D|$))")
 
@@ -126,10 +126,9 @@ def _validate_sentence_citations(
 
 def _identifier_tokens(text: str) -> set[str]:
     """Return exact identifier tokens, normalized for case and thousands separators."""
-    normalized = _THOUSANDS_SEPARATOR.sub("", text)
     return {
-        match.group(0).lower()
-        for match in _EXPLICIT_IDENTIFIER.finditer(normalized)
+        _THOUSANDS_SEPARATOR.sub("", match.group(0)).lower()
+        for match in _EXPLICIT_IDENTIFIER.finditer(text)
         # Calendar years are dates, not technical identifiers; enforcing them
         # here would reject a valid paraphrase that adds the year from another
         # cited excerpt.
