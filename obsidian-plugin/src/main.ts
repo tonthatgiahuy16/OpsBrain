@@ -1,8 +1,14 @@
-import { MarkdownView, Modal, Plugin } from "obsidian";
+import { MarkdownView, Modal, Plugin, requestUrl } from "obsidian";
 import type { App } from "obsidian";
 
 import { resolveActiveDocument } from "./active-note";
 import type { ActiveDocumentResolution } from "./active-note";
+import { OpsBrainApiClient } from "./api-client";
+import type { HttpRequest, HttpResponse } from "./api-client";
+import { QueryModal } from "./query-modal";
+import { OpsBrainSettingTab } from "./settings";
+import { DEFAULT_SETTINGS } from "./types";
+import type { OpsBrainPluginSettings, ResponseMode } from "./types";
 
 function readActiveDocumentFromApp(app: App): ActiveDocumentResolution {
   const activeView = app.workspace.getActiveViewOfType(MarkdownView);
@@ -16,6 +22,21 @@ function readActiveDocumentFromApp(app: App): ActiveDocumentResolution {
     { path: file.path, basename: file.basename },
     cache?.frontmatter,
   );
+}
+
+async function obsidianHttpTransport(req: HttpRequest): Promise<HttpResponse> {
+  const res = await requestUrl({
+    url: req.url,
+    method: req.method,
+    headers: req.headers,
+    body: req.body,
+    throw: false,
+  });
+  return {
+    status: res.status,
+    text: res.text,
+    json: res.json,
+  };
 }
 
 class ActiveDocumentModal extends Modal {
@@ -34,7 +55,7 @@ class ActiveDocumentModal extends Modal {
     contentEl.createEl("h2", { text: "OpsBrain" });
 
     if (this.resolution.kind === "no_active_note") {
-      const box = contentEl.createDiv({ cls: "opsbrain-status-box opsbrain-status-warn" });
+      const box = contentEl.createDiv({ cls: "opsbrain-status-box" });
       box.createEl("div", { cls: "opsbrain-label", text: "No active Markdown note" });
       box.createEl("p", {
         text: "Open a Markdown note in Obsidian before running this command.",
@@ -43,7 +64,7 @@ class ActiveDocumentModal extends Modal {
     }
 
     if (this.resolution.kind === "missing_document_id") {
-      const box = contentEl.createDiv({ cls: "opsbrain-status-box opsbrain-status-warn" });
+      const box = contentEl.createDiv({ cls: "opsbrain-status-box" });
       box.createEl("div", { cls: "opsbrain-label", text: "Missing document_id" });
       box.createEl("p", {
         text: `Note "${this.resolution.title}" (${this.resolution.filePath}) does not define a valid frontmatter document_id.`,
@@ -72,7 +93,12 @@ class ActiveDocumentModal extends Modal {
 }
 
 export default class OpsBrainPlugin extends Plugin {
+  settings: OpsBrainPluginSettings = { ...DEFAULT_SETTINGS };
+
   async onload(): Promise<void> {
+    await this.loadPersistedSettings();
+    this.addSettingTab(new OpsBrainSettingTab(this.app, this));
+
     this.addCommand({
       id: "show-active-document",
       name: "Show active document",
@@ -81,5 +107,50 @@ export default class OpsBrainPlugin extends Plugin {
         new ActiveDocumentModal(this.app, resolution).open();
       },
     });
+
+    this.addCommand({
+      id: "search-evidence",
+      name: "Search evidence",
+      callback: () => {
+        this.openQueryModal("evidence_only");
+      },
+    });
+
+    this.addCommand({
+      id: "ask-opsbrain",
+      name: "Ask OpsBrain",
+      callback: () => {
+        this.openQueryModal("answer");
+      },
+    });
+  }
+
+  async loadPersistedSettings(): Promise<void> {
+    const loaded = (await this.loadData()) as Partial<OpsBrainPluginSettings> | null;
+    this.settings = {
+      ...DEFAULT_SETTINGS,
+      ...(loaded ?? {}),
+      apiToken: "",
+    };
+  }
+
+  async savePersistedSettings(): Promise<void> {
+    const { apiToken: _ignored, ...nonSecretSettings } = this.settings;
+    await this.saveData(nonSecretSettings);
+  }
+
+  private openQueryModal(initialMode: ResponseMode): void {
+    const resolution = readActiveDocumentFromApp(this.app);
+    const apiClient = new OpsBrainApiClient({
+      baseUrl: this.settings.apiBaseUrl,
+      token: this.settings.apiToken,
+      transport: obsidianHttpTransport,
+    });
+    new QueryModal(this.app, {
+      resolution,
+      apiClient,
+      settings: this.settings,
+      initialMode,
+    }).open();
   }
 }
