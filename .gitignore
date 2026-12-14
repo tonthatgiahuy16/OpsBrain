@@ -39,3 +39,9 @@ vault/private/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Obsidian plugin build artifacts and local vault state
+obsidian-plugin/node_modules/
+obsidian-plugin/main.js
+obsidian-plugin/main.js.map
+data/**/.obsidian/
