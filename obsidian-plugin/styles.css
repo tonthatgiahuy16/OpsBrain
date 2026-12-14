@@ -7,6 +7,11 @@
   margin-bottom: 14px;
 }
 
+.opsbrain-modal h3 {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+
 .opsbrain-field {
   margin-bottom: 12px;
 }
@@ -27,6 +32,36 @@
   word-break: break-word;
 }
 
+.opsbrain-textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-text);
+  font-size: var(--font-ui-small);
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+}
+
+.opsbrain-mode-bar,
+.opsbrain-action-bar,
+.opsbrain-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.opsbrain-mode-bar {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+
+.opsbrain-divider {
+  margin: 14px 0;
+}
+
 .opsbrain-status-box {
   padding: 10px 12px;
   border-radius: 6px;
@@ -35,5 +70,63 @@
 }
 
 .opsbrain-status-box p {
-  margin: 4px 0 0;
+  margin: 4px 0 8px;
+}
+
+.opsbrain-error {
+  border-color: var(--text-error);
+}
+
+.opsbrain-timer {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-medium);
+  margin: 6px 0 10px;
+}
+
+.opsbrain-answer {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.opsbrain-card {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+.opsbrain-card-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.opsbrain-excerpt {
+  margin: 0 0 8px;
+  font-size: var(--font-ui-small);
+  white-space: pre-wrap;
+}
+
+.opsbrain-meta {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.opsbrain-footer {
+  margin-top: 12px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.opsbrain-inline-btn {
+  margin-top: 6px;
+}
+
+.opsbrain-source-error {
+  color: var(--text-error);
+  margin-top: 6px;
 }

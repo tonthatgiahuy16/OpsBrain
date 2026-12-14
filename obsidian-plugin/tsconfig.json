@@ -10,6 +10,7 @@
     "moduleResolution": "bundler",
     "importHelpers": false,
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "strictNullChecks": true,
     "lib": ["DOM", "ES2020"]
   },
