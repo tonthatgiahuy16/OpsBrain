@@ -1,0 +1,1202 @@
+{
+  "run_at": "2026-12-14T14:27:00.745665+00:00",
+  "dataset": "m8_19_non_acl.jsonl",
+  "dataset_sha256": "dd6376755ac55b8be4ae36c0d237decd42249d0daf5356df6ea84eeb676ce057",
+  "dataset_version": "answer-mode-m8-19-non-acl",
+  "split": "m8",
+  "base_url": "http://127.0.0.1:18000",
+  "strategy": "hybrid_graph",
+  "top_k": 5,
+  "response_mode": "answer",
+  "repeats": 1,
+  "audit_attribution": true,
+  "failure_evidence_capture": true,
+  "cases": [
+    {
+      "id": "AH2-001",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part version-sensitive",
+      "answerable": true,
+      "request_id": "c8f8edd3-511d-4b56-bfea-457a7be5b9d3",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 213,
+      "answer": "The rate-limit configuration keys `RATE_LIMIT_BURST_CAPACITY` and `RATE_LIMIT_REFILL_PER_SEC` were added in auth-gateway v3.3.0-rc1. [cit_2] The Redis session prefix used for fallback reads was `v1:sess:`. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "auth-gateway-redis-pm-2026-11-05",
+        "auth-gateway-session-triage-runbook",
+        "auth-gateway-v3-2-1-2026-11-04",
+        "auth-gateway-v3-3-0-2026-11-19",
+        "fraud-scoring-engine-redis-miss-alert"
+      ],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "cited_expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3446,
+        "verifier": 134502,
+        "generation": 72854,
+        "total": 211354
+      }
+    },
+    {
+      "id": "AH2-002",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "012fc663-5e11-4976-8c8b-38120e9d4f10",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 142,
+      "answer": "The v2.4.1 refactor involved 13 read-only mart reconciliation gates. [cit_1] The suite timeout retained was 1500-second suite timeout. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "mart-gate-duration-critical-alert",
+        "mart-gate-runner-timeout-2026-11-12",
+        "mart-gate-runner-v2-4-1-2026-11-12",
+        "mart-gate-session-triage-runbook"
+      ],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "cited_expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3362,
+        "verifier": 134734,
+        "generation": 48207,
+        "total": 186677
+      }
+    },
+    {
+      "id": "AH2-003",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part service architecture",
+      "answerable": true,
+      "request_id": "5d97c7ef-4499-4010-a7ac-c153733ed2cf",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 150,
+      "answer": "The inventory-worker updates the sku_stock_allocations and reservation_ledger tables. [cit_2] The stale PENDING sweeper runs every 60 seconds. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "inventory-worker",
+        "inventory-worker-cleanup-lag-2026-11-27",
+        "inventory-worker-deadlock-runbook"
+      ],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_document_ids": [
+        "inventory-worker"
+      ],
+      "cited_expected_document_ids": [
+        "inventory-worker"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2393,
+        "verifier": 136808,
+        "generation": 51735,
+        "total": 191364
+      }
+    },
+    {
+      "id": "AH2-004",
+      "run": 1,
+      "split": "m8",
+      "category": "service topology",
+      "answerable": true,
+      "request_id": "5bf5774f-a32d-48d4-936e-1569347e60d1",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 197,
+      "answer": "notification-dispatcher consumes events from Kafka topic `notif.outbound.v1`. [cit_1] notification-dispatcher routes unrecoverable messages to a dead-letter queue (`notif.outbound.dlq.v1`). [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "notification-dispatcher",
+        "notification-dispatcher-ext-504-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "notification-dispatcher-ext-timeout-2026-10-30"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2776,
+        "verifier": 160273,
+        "generation": 62368,
+        "total": 225912
+      }
+    },
+    {
+      "id": "AH2-005",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part release configuration",
+      "answerable": true,
+      "request_id": "8c81e105-0e90-4765-a09a-1a2d7114f82f",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "backend_anchor_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "warehouse-etl-sync-v1-8-2-2026-11-06"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3154,
+        "verifier": 106101,
+        "generation": null,
+        "total": 109473
+      }
+    },
+    {
+      "id": "AH2-006",
+      "run": 1,
+      "split": "m8",
+      "category": "environment-negative",
+      "answerable": false,
+      "request_id": "16ed7457-048c-4837-b801-7e0c169d6025",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "auth-gateway-v3-3-0-2026-11-19"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2464,
+        "verifier": 87423,
+        "generation": null,
+        "total": 90167
+      }
+    },
+    {
+      "id": "AH2-007",
+      "run": 1,
+      "split": "m8",
+      "category": "partial multi-part",
+      "answerable": false,
+      "request_id": "9a421e91-897b-4984-9df6-edf3adc844b4",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-v2-4-1-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 4566,
+        "verifier": 135657,
+        "generation": null,
+        "total": 140636
+      }
+    },
+    {
+      "id": "AH2-008",
+      "run": 1,
+      "split": "m8",
+      "category": "missing operational detail",
+      "answerable": false,
+      "request_id": "4b27b113-2133-4eff-9487-6763cce93a42",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3326,
+        "verifier": 106270,
+        "generation": null,
+        "total": 110005
+      }
+    },
+    {
+      "id": "AH2-009",
+      "run": 1,
+      "split": "m8",
+      "category": "partial multi-part",
+      "answerable": false,
+      "request_id": "443f52a5-8fc5-49c7-b937-a6b9368409b1",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3153,
+        "verifier": 121337,
+        "generation": null,
+        "total": 124822
+      }
+    },
+    {
+      "id": "AH2-010",
+      "run": 1,
+      "split": "m8",
+      "category": "revoked-source-negative",
+      "answerable": false,
+      "request_id": "fda1fa34-1ab5-46d2-9625-5a3b68828b04",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-stampede-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "fraud-scoring-engine-cache-legacy-runbook"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2139,
+        "verifier": 91703,
+        "generation": null,
+        "total": 93978
+      }
+    },
+    {
+      "id": "AH3-001",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "b184d338-a7cb-4a75-9a36-8102fe9f8393",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 91,
+      "answer": "The release set 6 workers per pod. [cit_3] The per-pod DB pool_size was kept at 20. [cit_3]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "order-api-checkout-504-2026-11-24",
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25",
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "expected_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "cited_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "cited_expected_document_ids": [
+        "order-api-v4-2-0-2026-11-24"
+      ],
+      "declared_citations": [
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_3",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1603,
+        "verifier": 142234,
+        "generation": 48056,
+        "total": 192304
+      }
+    },
+    {
+      "id": "AH3-002",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part alert thresholds",
+      "answerable": true,
+      "request_id": "942d338f-d2fe-43a1-99d4-4b2354fab210",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 173,
+      "answer": "The order_api_http_504_rate_critical page fires when the HTTP 504 rate exceeds 0.01. [cit_5] The order_api_db_pool_utilization_warning fires at 85% pool utilization. [cit_3]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "order-api-504-triage-runbook",
+        "order-api-checkout-504-2026-11-24",
+        "order-api-grpc-pm-2026-11-09",
+        "order-api-http-504-alert",
+        "order-api-pool-504-2026-10-25"
+      ],
+      "expected_document_ids": [
+        "order-api-http-504-alert",
+        "order-api-pool-saturation-alert"
+      ],
+      "retrieved_expected_document_ids": [
+        "order-api-http-504-alert"
+      ],
+      "cited_document_ids": [
+        "order-api-checkout-504-2026-11-24",
+        "order-api-http-504-alert"
+      ],
+      "cited_expected_document_ids": [
+        "order-api-http-504-alert"
+      ],
+      "declared_citations": [
+        "cit_5",
+        "cit_3"
+      ],
+      "answer_markers": [
+        "cit_5",
+        "cit_3"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2366,
+        "verifier": 154174,
+        "generation": 87577,
+        "total": 244743
+      }
+    },
+    {
+      "id": "AH3-003",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part migration",
+      "answerable": true,
+      "request_id": "0a8a949f-36e1-448a-a4ce-860ff56ed087",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 154,
+      "answer": "The migration bundled with billing-reconciler v5.0.2 added the settlement_batch_ref column. [cit_1] The script omitted the SET lock_timeout guard. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-migration-lock-2026-11-01",
+        "billing-reconciler-migration-pm-2026-11-02",
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-v5-0-2-2026-11-01"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2661,
+        "verifier": 138711,
+        "generation": 81555,
+        "total": 223623
+      }
+    },
+    {
+      "id": "AH3-004",
+      "run": 1,
+      "split": "m8",
+      "category": "multi-part incident impact",
+      "answerable": true,
+      "request_id": "a2962986-8306-4423-88c3-163919fb549b",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 180,
+      "answer": "142 orders received duplicate settlement credit rows in `settlement_entries`. [cit_1] WebhookIngestHandler failed to check rowcount == 0 after falling back to the database. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11",
+        "billing-reconciler-v5-1-0-2026-11-11",
+        "billing-reconciler-webhook-recovery-runbook"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-dup-webhook-2026-11-11"
+      ],
+      "declared_citations": [
+        "cit_1",
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2435,
+        "verifier": 111660,
+        "generation": 44727,
+        "total": 159146
+      }
+    },
+    {
+      "id": "AH3-005",
+      "run": 1,
+      "split": "m8",
+      "category": "negation and duration",
+      "answerable": true,
+      "request_id": "587aff5f-3b4c-43ac-86bb-61d966015114",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 128,
+      "answer": "Zero data loss once the lock queue cleared and backlog drained. [cit_3] 24 minutes were blocked before the lock cleared. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-migration-lock-2026-11-01",
+        "billing-reconciler-migration-pm-2026-11-02"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-migration-lock-2026-11-01"
+      ],
+      "declared_citations": [
+        "cit_3",
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_3",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1173,
+        "verifier": 89472,
+        "generation": 38852,
+        "total": 129797
+      }
+    },
+    {
+      "id": "AH3-006",
+      "run": 1,
+      "split": "m8",
+      "category": "paraphrased mechanism",
+      "answerable": true,
+      "request_id": "aa17d16a-da7f-4820-9fe0-0e84809e097d",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 198,
+      "answer": "The billing-reconciler hotfix replaced float64 fee math with fixed-point `Decimal` rounding aligned with ISO 4217 currency exponents. [cit_1] The 318 held settlement entries were recomputed. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "billing-reconciler",
+        "billing-reconciler-rounding-drift-2026-11-26",
+        "billing-reconciler-v5-0-2-2026-11-01",
+        "billing-reconciler-v5-1-2-2026-11-26"
+      ],
+      "expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "retrieved_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "cited_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "cited_expected_document_ids": [
+        "billing-reconciler-rounding-drift-2026-11-26"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1223,
+        "verifier": 84164,
+        "generation": 38633,
+        "total": 124290
+      }
+    },
+    {
+      "id": "AH3-007",
+      "run": 1,
+      "split": "m8",
+      "category": "staging-only negative",
+      "answerable": false,
+      "request_id": "8df5a68e-c37e-4520-9bf3-a510429dd3f0",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-v4-1-3-2026-11-08"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 3960,
+        "verifier": 66981,
+        "generation": null,
+        "total": 71089
+      }
+    },
+    {
+      "id": "AH3-008",
+      "run": 1,
+      "split": "m8",
+      "category": "missing operational detail",
+      "answerable": false,
+      "request_id": "54604018-e8e5-428f-89ca-7d00b60708ac",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "billing-reconciler"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1472,
+        "verifier": 63711,
+        "generation": null,
+        "total": 65298
+      }
+    },
+    {
+      "id": "AH3-009",
+      "run": 1,
+      "split": "m8",
+      "category": "revoked-source negative",
+      "answerable": false,
+      "request_id": "c37db8e8-495d-481c-9b3f-cf705c476842",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "order-api-504-triage-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "order-api-pool-bump-runbook-v1"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 2474,
+        "verifier": 83141,
+        "generation": null,
+        "total": 85737
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 19,
+    "status_counts": {
+      "abstained": 9,
+      "answered": 10
+    },
+    "answered_count": 10,
+    "abstained_count": 9,
+    "http_error_count": 0,
+    "http_error_cases": [],
+    "error_code_counts": {},
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.9090909090909091,
+    "abstention_accuracy": 0.9473684210526315,
+    "answerable_count": 11,
+    "answerable_answered_count": 10,
+    "plan_reason_counts": {
+      "backend_anchor_unsupported": 1,
+      "model_unsupported": 8
+    },
+    "model_abstained_count": 8,
+    "guard_abstained_count": 1,
+    "unanswerable_count": 8,
+    "unanswerable_abstained_count": 8,
+    "answered_with_expected_citation_rate": 0.9,
+    "latency_ms": {
+      "retrieval": {
+        "count": 19,
+        "avg": 2639.3,
+        "p50": 2474.0,
+        "p95": 3960.0,
+        "max": 4566.0
+      },
+      "verifier": {
+        "count": 19,
+        "avg": 113108.2,
+        "p50": 111660.0,
+        "p95": 154174.0,
+        "max": 160273.0
+      },
+      "generation": {
+        "count": 10,
+        "avg": 57456.4,
+        "p50": 48207.0,
+        "p95": 87577.0,
+        "max": 87577.0
+      },
+      "total": {
+        "count": 19,
+        "avg": 146337.6,
+        "p50": 129797.0,
+        "p95": 225912.0,
+        "max": 244743.0
+      }
+    }
+  },
+  "stability": {
+    "case_count": 19,
+    "run_count": 1,
+    "stable_cases": [
+      "AH2-001",
+      "AH2-002",
+      "AH2-003",
+      "AH2-004",
+      "AH2-005",
+      "AH2-006",
+      "AH2-007",
+      "AH2-008",
+      "AH2-009",
+      "AH2-010",
+      "AH3-001",
+      "AH3-002",
+      "AH3-003",
+      "AH3-004",
+      "AH3-005",
+      "AH3-006",
+      "AH3-007",
+      "AH3-008",
+      "AH3-009"
+    ],
+    "unstable_cases": [],
+    "cases": {
+      "AH2-001": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH2-002": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH2-003": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH2-004": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH2-005": {
+        "outcomes": [
+          "abstained:backend_anchor_unsupported"
+        ],
+        "stable": true
+      },
+      "AH2-006": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH2-007": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH2-008": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH2-009": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH2-010": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH3-001": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-002": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-003": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-004": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-005": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-006": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH3-007": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH3-008": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH3-009": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      }
+    }
+  },
+  "notes": "Combined from two consecutive same-day runs (cases 1-13 and 14-19 after ReadTimeout on case 14)."
+}
