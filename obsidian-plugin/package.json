@@ -1,0 +1,17 @@
+{
+  "name": "opsbrain-obsidian-plugin",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "OpsBrain Obsidian desktop plugin (thin client for FastAPI)",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node --test tests/active-note.test.ts"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.8.0"
+  }
+}

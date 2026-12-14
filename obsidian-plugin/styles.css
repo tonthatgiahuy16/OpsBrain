@@ -1,0 +1,39 @@
+.opsbrain-modal {
+  padding: 4px 0;
+}
+
+.opsbrain-modal h2 {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.opsbrain-field {
+  margin-bottom: 12px;
+}
+
+.opsbrain-label {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.opsbrain-value {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  padding: 6px 8px;
+  border-radius: 4px;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  word-break: break-word;
+}
+
+.opsbrain-status-box {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+.opsbrain-status-box p {
+  margin: 4px 0 0;
+}

@@ -1,0 +1,9 @@
+{
+  "id": "opsbrain",
+  "name": "OpsBrain",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Thin Obsidian client for querying OpsBrain FastAPI from the active note.",
+  "author": "OpsBrain",
+  "isDesktopOnly": true
+}
