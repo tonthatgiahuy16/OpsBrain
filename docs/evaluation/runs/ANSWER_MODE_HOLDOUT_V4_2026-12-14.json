@@ -1,0 +1,516 @@
+{
+  "run_at": "2026-12-14T14:49:23.650423+00:00",
+  "dataset": "docs\\evaluation\\answer_mode_holdout_v4.jsonl",
+  "dataset_sha256": "fa9004bf5500e79138f4f7d77500fd0cd7bd78addddeabec8c2ffc92f66ebb96",
+  "dataset_version": "answer-mode-holdout-v4",
+  "split": "holdout",
+  "base_url": "http://127.0.0.1:18002",
+  "strategy": "hybrid",
+  "top_k": 5,
+  "response_mode": "answer",
+  "repeats": 1,
+  "audit_attribution": true,
+  "failure_evidence_capture": true,
+  "cases": [
+    {
+      "id": "AH4-001",
+      "run": 1,
+      "split": "holdout",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "820dae90-ad24-4ccb-ae88-56e48747a8ef",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 213,
+      "answer": "The scheduled model-bundle polling interval was set to 15-minute polling from artifact storage with in-process deserialization. [cit_1] The ensemble feature vector size increased from 64 to 112 dimensions. [cit_1]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "fraud-scoring-engine-model-504-2026-11-20",
+        "fraud-scoring-engine-model-pm-2026-11-21",
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "cited_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "cited_expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "declared_citations": [
+        "cit_1"
+      ],
+      "answer_markers": [
+        "cit_1",
+        "cit_1"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1356,
+        "verifier": 85218,
+        "generation": 34031,
+        "total": 120954
+      }
+    },
+    {
+      "id": "AH4-002",
+      "run": 1,
+      "split": "holdout",
+      "category": "multi-part deployment",
+      "answerable": true,
+      "request_id": "66bd504a-5134-47f7-9b14-6bda1d0e659c",
+      "http_status": 200,
+      "status": "answered",
+      "abstained": false,
+      "abstention_correct": true,
+      "abstention_reason": null,
+      "plan_reason": null,
+      "answer_present": true,
+      "answer_chars": 119,
+      "answer": "The worker_concurrency per pod was set to 64. [cit_2] The external provider read timeout was configured to 15s. [cit_2]",
+      "evidence_count": 5,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [
+        "notification-dispatcher",
+        "notification-dispatcher-ext-504-alert",
+        "notification-dispatcher-ext-pm-2026-10-31",
+        "notification-dispatcher-ext-timeout-2026-10-30",
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "expected_document_ids": [
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "retrieved_expected_document_ids": [
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "cited_document_ids": [
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "cited_expected_document_ids": [
+        "notification-dispatcher-v2-7-0-2026-10-30"
+      ],
+      "declared_citations": [
+        "cit_2"
+      ],
+      "answer_markers": [
+        "cit_2",
+        "cit_2"
+      ],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": "qwen2.5:7b",
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1927,
+        "verifier": 80074,
+        "generation": 30087,
+        "total": 112257
+      }
+    },
+    {
+      "id": "AH4-003",
+      "run": 1,
+      "split": "holdout",
+      "category": "multi-part incident",
+      "answerable": true,
+      "request_id": "051bc861-7fe1-400c-8414-463a3f4b3225",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker-deadlock-2026-10-28"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1509,
+        "verifier": 83615,
+        "generation": null,
+        "total": 85201
+      }
+    },
+    {
+      "id": "AH4-004",
+      "run": 1,
+      "split": "holdout",
+      "category": "multi-part alert",
+      "answerable": true,
+      "request_id": "f4c58242-451d-46fb-8201-db282c940a1d",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": false,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "notification-dispatcher-dlq-alert"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 864,
+        "verifier": 78300,
+        "generation": null,
+        "total": 79268
+      }
+    },
+    {
+      "id": "AH4-005",
+      "run": 1,
+      "split": "holdout",
+      "category": "explicitly unknown detail",
+      "answerable": false,
+      "request_id": "bee05804-2329-47d9-afd0-01d1aa694176",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "mart-gate-runner-timeout-2026-11-12"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 1035,
+        "verifier": 40193,
+        "generation": null,
+        "total": 41319
+      }
+    },
+    {
+      "id": "AH4-006",
+      "run": 1,
+      "split": "holdout",
+      "category": "revoked-source negative",
+      "answerable": false,
+      "request_id": "63f1aeed-3c9c-4d6a-9a60-a58832396175",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "inventory-worker-deadlock-runbook"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [
+        "inventory-worker-deadlock-legacy-runbook"
+      ],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 778,
+        "verifier": 50030,
+        "generation": null,
+        "total": 50900
+      }
+    },
+    {
+      "id": "AH4-007",
+      "run": 1,
+      "split": "holdout",
+      "category": "contradicted premise negative",
+      "answerable": false,
+      "request_id": "ff41d739-c56f-4122-952b-67b1dbb39b37",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "backend_anchor_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-model-504-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 977,
+        "verifier": 74692,
+        "generation": null,
+        "total": 75760
+      }
+    },
+    {
+      "id": "AH4-008",
+      "run": 1,
+      "split": "holdout",
+      "category": "missing operational detail",
+      "answerable": false,
+      "request_id": "2af1a3d6-1d8a-4780-9cb7-84988aad9711",
+      "http_status": 200,
+      "status": "abstained",
+      "abstained": true,
+      "abstention_correct": true,
+      "abstention_reason": "insufficient_evidence",
+      "plan_reason": "model_unsupported",
+      "answer_present": false,
+      "answer_chars": 0,
+      "answer": null,
+      "evidence_count": 0,
+      "evidence_source": "answer_response",
+      "evidence_document_ids": [],
+      "expected_document_ids": [
+        "fraud-scoring-engine-v3-1-0-2026-11-20"
+      ],
+      "retrieved_expected_document_ids": [],
+      "cited_document_ids": [],
+      "cited_expected_document_ids": [],
+      "declared_citations": [],
+      "answer_markers": [],
+      "unknown_citation_ids": [],
+      "citation_hallucination": false,
+      "forbidden_document_ids": [],
+      "forbidden_documents_disclosed": [],
+      "acl_leak": false,
+      "generator_model": null,
+      "error_code": null,
+      "error_detail": null,
+      "request_error": null,
+      "latency_ms": {
+        "retrieval": 905,
+        "verifier": 51503,
+        "generation": null,
+        "total": 52487
+      }
+    }
+  ],
+  "metrics": {
+    "case_count": 8,
+    "status_counts": {
+      "abstained": 6,
+      "answered": 2
+    },
+    "answered_count": 2,
+    "abstained_count": 6,
+    "http_error_count": 0,
+    "http_error_cases": [],
+    "error_code_counts": {},
+    "citation_hallucination_cases": [],
+    "acl_leak_cases": [],
+    "answerable_answered_rate": 0.5,
+    "abstention_accuracy": 0.75,
+    "answerable_count": 4,
+    "answerable_answered_count": 2,
+    "plan_reason_counts": {
+      "model_unsupported": 5,
+      "backend_anchor_unsupported": 1
+    },
+    "model_abstained_count": 5,
+    "guard_abstained_count": 1,
+    "unanswerable_count": 4,
+    "unanswerable_abstained_count": 4,
+    "answered_with_expected_citation_rate": 1.0,
+    "latency_ms": {
+      "retrieval": {
+        "count": 8,
+        "avg": 1168.9,
+        "p50": 1035.0,
+        "p95": 1927.0,
+        "max": 1927.0
+      },
+      "verifier": {
+        "count": 8,
+        "avg": 67953.1,
+        "p50": 78300.0,
+        "p95": 85218.0,
+        "max": 85218.0
+      },
+      "generation": {
+        "count": 2,
+        "avg": 32059.0,
+        "p50": 30087.0,
+        "p95": 34031.0,
+        "max": 34031.0
+      },
+      "total": {
+        "count": 8,
+        "avg": 77268.2,
+        "p50": 79268.0,
+        "p95": 120954.0,
+        "max": 120954.0
+      }
+    }
+  },
+  "stability": {
+    "case_count": 8,
+    "run_count": 1,
+    "stable_cases": [
+      "AH4-001",
+      "AH4-002",
+      "AH4-003",
+      "AH4-004",
+      "AH4-005",
+      "AH4-006",
+      "AH4-007",
+      "AH4-008"
+    ],
+    "unstable_cases": [],
+    "cases": {
+      "AH4-001": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH4-002": {
+        "outcomes": [
+          "answered"
+        ],
+        "stable": true
+      },
+      "AH4-003": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH4-004": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH4-005": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH4-006": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      },
+      "AH4-007": {
+        "outcomes": [
+          "abstained:backend_anchor_unsupported"
+        ],
+        "stable": true
+      },
+      "AH4-008": {
+        "outcomes": [
+          "abstained:model_unsupported"
+        ],
+        "stable": true
+      }
+    }
+  }
+}
