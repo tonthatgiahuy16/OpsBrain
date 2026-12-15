@@ -48,16 +48,20 @@ export function renderStatusPanel(options: {
   activeResolution: ActiveDocumentResolution;
   docStatus: DocStatusState;
   statusExpanded: boolean;
+  reindexActive?: boolean;
   onRefresh: (documentId: string) => void;
   onToggleDetails: () => void;
+  onRequestReindex?: (documentId: string) => void;
 }): void {
   const {
     el,
     activeResolution,
     docStatus,
     statusExpanded,
+    reindexActive = false,
     onRefresh,
     onToggleDetails,
+    onRequestReindex,
   } = options;
   el.empty();
 
@@ -113,8 +117,19 @@ export function renderStatusPanel(options: {
       text: activeResolution.documentType,
     });
   }
+  if (onRequestReindex) {
+    const reindexBtn = docRow.createEl("button", {
+      cls: "opsbrain-link-btn opsbrain-reindex-trigger",
+      text: "Reindex",
+    });
+    reindexBtn.disabled = reindexActive;
+    reindexBtn.addEventListener("click", () => {
+      onRequestReindex(activeResolution.documentId);
+    });
+  }
 
   if (docStatus.kind === "loading") {
+    el.createEl("div", { cls: "opsbrain-eyebrow", text: "Index status" });
     const badge = el.createDiv({ cls: "opsbrain-badge opsbrain-badge-muted" });
     const iconEl = badge.createSpan({ cls: "opsbrain-badge-icon" });
     setIcon(iconEl, "clock");
@@ -123,6 +138,7 @@ export function renderStatusPanel(options: {
   }
 
   if (docStatus.kind === "unavailable") {
+    el.createEl("div", { cls: "opsbrain-eyebrow", text: "Index status" });
     const badge = el.createDiv({ cls: "opsbrain-badge opsbrain-badge-muted" });
     const iconEl = badge.createSpan({ cls: "opsbrain-badge-icon" });
     setIcon(iconEl, "alert-triangle");
@@ -134,6 +150,7 @@ export function renderStatusPanel(options: {
     const doc = docStatus.document;
     const meta = statusBadgeMeta(doc);
 
+    el.createEl("div", { cls: "opsbrain-eyebrow", text: "Index status" });
     const statusBar = el.createDiv({ cls: "opsbrain-status-bar" });
     const badge = statusBar.createDiv({
       cls: `opsbrain-badge opsbrain-badge-${meta.tone}`,
@@ -145,11 +162,18 @@ export function renderStatusPanel(options: {
     const toggleBtn = statusBar.createEl("button", {
       cls: "opsbrain-link-btn",
       text: statusExpanded ? "Hide details" : "Details",
+      attr: {
+        "aria-expanded": statusExpanded ? "true" : "false",
+        "aria-controls": "opsbrain-doc-details",
+      },
     });
     toggleBtn.addEventListener("click", onToggleDetails);
 
     if (statusExpanded) {
-      const grid = el.createDiv({ cls: "opsbrain-kv-grid" });
+      const grid = el.createDiv({
+        cls: "opsbrain-kv-grid",
+        attr: { id: "opsbrain-doc-details" },
+      });
       renderKv(grid, "Document status", doc.document_status);
       renderKv(grid, "Review state", doc.review_state);
       renderKv(grid, "Version", String(doc.current_version));

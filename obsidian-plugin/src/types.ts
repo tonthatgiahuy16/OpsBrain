@@ -72,6 +72,74 @@ export interface DocumentStateResponse {
   document: DocumentState;
 }
 
+export type ReindexTarget =
+  | "chunks"
+  | "embeddings"
+  | "full_text"
+  | "relationships";
+
+export type ReindexJobStatus =
+  | "queued"
+  | "running"
+  | "completed"
+  | "completed_with_errors"
+  | "failed";
+
+export interface ReindexRequest {
+  scope: {
+    type: "documents";
+    document_ids: [string];
+  };
+  targets: [ReindexTarget];
+  reason: string;
+  configuration_id?: string;
+}
+
+export interface ReindexJobCreateResponse {
+  request_id: string;
+  job_id: string;
+  status: ReindexJobStatus;
+  scope_type: string;
+  requested_document_count: number;
+  targets: ReindexTarget[];
+  idempotency_replayed: boolean;
+  status_url: string;
+}
+
+export interface ReindexJobSummary {
+  requested: number;
+  rebuilt: number;
+  skipped: number;
+  failed: number;
+}
+
+export interface ReindexJobFailure {
+  document_id: string | null;
+  code: string;
+  message: string;
+}
+
+export interface ReindexJobConfiguration {
+  chunking_version: string;
+  embedding_model: string | null;
+  embedding_model_revision: string | null;
+  embedding_dimensions: number | null;
+}
+
+export interface ReindexJobStateResponse {
+  request_id: string;
+  job_id: string;
+  status: ReindexJobStatus;
+  scope_type: string;
+  targets: ReindexTarget[];
+  configuration: ReindexJobConfiguration | null;
+  summary: ReindexJobSummary;
+  failures: ReindexJobFailure[];
+  submitted_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
 export interface QueryResponse {
   request_id: string;
   query_id: string;

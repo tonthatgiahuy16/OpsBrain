@@ -1116,3 +1116,63 @@ async def test_get_reindex_job_returns_completed_empty_view_when_all_visible_ite
             app.dependency_overrides.clear()
             await session.close()
             await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_replay_after_all_items_revoked_hides_progress_status(
+    migration_database_engine,
+):
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        try:
+            principals, _, _ = await _seed_reindex_context(session)
+            admin = principals["admin"]
+            _configure_endpoint(session, principal=admin)
+            key = f"revoke-all-replay-{uuid4()}"
+            payload = {
+                "scope": {
+                    "type": "documents",
+                    "document_ids": ["restricted-allowed"],
+                },
+                "targets": ["chunks"],
+                "reason": "replay-hide-progress",
+            }
+            first = await _post_reindex(payload=payload, idempotency_key=key)
+            assert first.status_code == 202
+            job_id = UUID(first.json()["job_id"])
+
+            job = await session.get(ReindexJob, job_id)
+            job.status = "running"
+            job.started_at = datetime.now(timezone.utc)
+            await session.flush()
+
+            incident_role = await session.scalar(
+                select(Role).where(
+                    Role.organization_id == admin.organization_id,
+                    Role.role_key == "incident-reader",
+                )
+            )
+            membership = await session.scalar(
+                select(PrincipalRoleMembership).where(
+                    PrincipalRoleMembership.organization_id == admin.organization_id,
+                    PrincipalRoleMembership.principal_id == admin.id,
+                    PrincipalRoleMembership.role_id == incident_role.id,
+                )
+            )
+            membership.status = "revoked"
+            await session.flush()
+
+            replayed = await _post_reindex(payload=payload, idempotency_key=key)
+            assert replayed.status_code == 202
+            assert replayed.json()["idempotency_replayed"] is True
+            assert replayed.json()["requested_document_count"] == 0
+            assert replayed.json()["status"] == "completed"
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()

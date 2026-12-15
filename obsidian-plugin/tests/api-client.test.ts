@@ -339,3 +339,163 @@ test("hasApiOriginChanged detects scheme, host, or port changes", () => {
     true,
   );
 });
+
+test("R01/R04/R05/R08: createReindexJob sends POST /api/v1/reindex-jobs with Idempotency-Key and maps errors", async () => {
+  let captured: HttpRequest | undefined;
+  const client = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async (req) => {
+      captured = req;
+      return {
+        status: 202,
+        text: JSON.stringify({
+          request_id: "req_r1",
+          job_id: "job_123",
+          status: "queued",
+          scope_type: "documents",
+          requested_document_count: 1,
+          targets: ["chunks"],
+          idempotency_replayed: false,
+          status_url: "/api/v1/reindex-jobs/job_123",
+        }),
+      };
+    },
+  });
+
+  const payload = {
+    scope: { type: "documents" as const, document_ids: ["doc-1" ] as [string] },
+    targets: ["chunks" as const] as ["chunks"],
+    reason: "manual reindex",
+  };
+  const created = await client.createReindexJob(payload, "idem-key-1");
+  assert.equal(captured?.url, "http://127.0.0.1:8000/api/v1/reindex-jobs");
+  assert.equal(captured?.method, "POST");
+  assert.equal(captured?.headers.Authorization, "Bearer secret-token");
+  assert.equal(captured?.headers["Idempotency-Key"], "idem-key-1");
+  assert.equal(created.job_id, "job_123");
+
+  const missingTokenClient = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: " ",
+    transport: async () => {
+      throw new Error("should not call transport");
+    },
+  });
+  await assert.rejects(
+    () => missingTokenClient.createReindexJob(payload, "idem-key-1"),
+    (err: unknown) => err instanceof OpsBrainApiError && err.kind === "authentication",
+  );
+
+  for (const [status, code, kind] of [
+    [403, "reindex_forbidden", "permission"],
+    [404, "document_not_found", "not_found"],
+    [409, "idempotency_conflict", "conflict"],
+    [422, "invalid_target", "validation"],
+    [503, "configuration_unavailable", "unavailable"],
+  ] as const) {
+    const errClient = new OpsBrainApiClient({
+      baseUrl: "http://127.0.0.1:8000",
+      token: "secret-token",
+      transport: async () => ({
+        status,
+        text: JSON.stringify({ detail: code }),
+      }),
+    });
+    await assert.rejects(
+      () => errClient.createReindexJob(payload, "idem-key-1"),
+      (err: unknown) =>
+        err instanceof OpsBrainApiError &&
+        err.kind === kind &&
+        err.status === status &&
+        err.code === code,
+    );
+  }
+});
+
+test("getReindexJob fetches GET /api/v1/reindex-jobs/{job_id} and rejects mismatched job_id", async () => {
+  let captured: HttpRequest | undefined;
+  const client = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async (req) => {
+      captured = req;
+      return {
+        status: 200,
+        text: JSON.stringify({
+          request_id: "req_g1",
+          job_id: "job_123",
+          status: "completed",
+          scope_type: "documents",
+          targets: ["chunks"],
+          configuration: null,
+          summary: { requested: 1, rebuilt: 0, skipped: 1, failed: 0 },
+          failures: [],
+          submitted_at: null,
+          started_at: null,
+          completed_at: null,
+        }),
+      };
+    },
+  });
+
+  const job = await client.getReindexJob("job_123");
+  assert.equal(captured?.url, "http://127.0.0.1:8000/api/v1/reindex-jobs/job_123");
+  assert.equal(captured?.method, "GET");
+  assert.equal(job.summary.skipped, 1);
+
+  const mismatchClient = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async () => ({
+      status: 200,
+      text: JSON.stringify({
+        request_id: "req_g2",
+        job_id: "job_other",
+        status: "queued",
+        scope_type: "documents",
+        targets: ["chunks"],
+        configuration: null,
+        summary: { requested: 1, rebuilt: 0, skipped: 0, failed: 0 },
+        failures: [],
+        submitted_at: null,
+        started_at: null,
+        completed_at: null,
+      }),
+    }),
+  });
+  await assert.rejects(
+    () => mismatchClient.getReindexJob("job_123"),
+    (err: unknown) => err instanceof OpsBrainApiError && err.kind === "contract",
+  );
+
+  const targetMismatchClient = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async () => ({
+      status: 202,
+      text: JSON.stringify({
+        request_id: "req_tm",
+        job_id: "job_123",
+        status: "queued",
+        scope_type: "documents",
+        requested_document_count: 1,
+        targets: ["chunks"],
+        idempotency_replayed: false,
+        status_url: "/api/v1/reindex-jobs/job_123",
+      }),
+    }),
+  });
+  await assert.rejects(
+    () =>
+      targetMismatchClient.createReindexJob(
+        {
+          scope: { type: "documents", document_ids: ["doc-1"] },
+          targets: ["embeddings"],
+          reason: "target mismatch",
+        },
+        "idem-key-2",
+      ),
+    (err: unknown) => err instanceof OpsBrainApiError && err.kind === "contract",
+  );
+});
