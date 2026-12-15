@@ -238,12 +238,12 @@ export function parseQueryResponse(payload: unknown): QueryResponse {
 }
 
 /**
- * Build a validated QueryRequest for active-note queries.
+ * Build a validated QueryRequest, attaching active_document_id context only when available.
  */
-export function buildActiveNoteQueryRequest(params: {
+export function buildQueryRequest(params: {
   question: string;
   responseMode: ResponseMode;
-  activeDocumentId: string | null | undefined;
+  activeDocumentId?: string | null;
   strategy?: RetrievalStrategy;
   topK?: number;
 }): QueryRequest {
@@ -253,19 +253,34 @@ export function buildActiveNoteQueryRequest(params: {
   }
 
   const activeDocumentId = params.activeDocumentId?.trim() ?? "";
-  if (activeDocumentId.length === 0) {
-    throw new Error("Active note must define a valid document_id.");
-  }
-
-  return {
+  const request: QueryRequest = {
     question,
     response_mode: params.responseMode,
-    context: {
-      active_document_id: activeDocumentId,
-    },
     retrieval: {
       strategy: params.strategy ?? "hybrid",
       top_k: params.topK ?? 5,
     },
   };
+  if (activeDocumentId.length > 0) {
+    request.context = { active_document_id: activeDocumentId };
+  }
+  return request;
+}
+
+/**
+ * Build a validated QueryRequest for active-note queries.
+ */
+export function buildActiveNoteQueryRequest(params: {
+  question: string;
+  responseMode: ResponseMode;
+  activeDocumentId: string | null | undefined;
+  strategy?: RetrievalStrategy;
+  topK?: number;
+}): QueryRequest {
+  const activeDocumentId = params.activeDocumentId?.trim() ?? "";
+  if (activeDocumentId.length === 0) {
+    throw new Error("Active note must define a valid document_id.");
+  }
+
+  return buildQueryRequest(params);
 }

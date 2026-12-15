@@ -1,19 +1,19 @@
 import { MarkdownView, Modal, Plugin, requestUrl } from "obsidian";
-import type { App } from "obsidian";
+import type { App, WorkspaceLeaf } from "obsidian";
 
-import { resolveActiveDocument } from "./active-note";
-import type { ActiveDocumentResolution } from "./active-note";
-import { OpsBrainApiClient } from "./api-client";
-import type { HttpRequest, HttpResponse } from "./api-client";
-import { QueryModal } from "./query-modal";
-import { OpsBrainSettingTab } from "./settings";
-import { DEFAULT_SETTINGS } from "./types";
+import { resolveActiveDocument } from "./active-note.ts";
+import type { ActiveDocumentResolution } from "./active-note.ts";
+import { OpsBrainApiClient } from "./api-client.ts";
+import type { HttpRequest, HttpResponse } from "./api-client.ts";
+import { OpsBrainView, VIEW_TYPE_OPSBRAIN } from "./opsbrain-view.ts";
+import { OpsBrainSettingTab } from "./settings.ts";
+import { DEFAULT_SETTINGS } from "./types.ts";
 import type { OpsBrainPluginSettings, ResponseMode } from "./types";
 
 function readActiveDocumentFromApp(app: App): ActiveDocumentResolution {
   const activeView = app.workspace.getActiveViewOfType(MarkdownView);
-  const file = activeView?.file ?? null;
-  if (!file) {
+  const file = activeView?.file ?? app.workspace.getActiveFile();
+  if (!file || file.extension !== "md") {
     return resolveActiveDocument(null, null);
   }
 
@@ -99,6 +99,32 @@ export default class OpsBrainPlugin extends Plugin {
     await this.loadPersistedSettings();
     this.addSettingTab(new OpsBrainSettingTab(this.app, this));
 
+    this.registerView(
+      VIEW_TYPE_OPSBRAIN,
+      (leaf) =>
+        new OpsBrainView(leaf, {
+          getSettings: () => this.settings,
+          createClient: () =>
+            new OpsBrainApiClient({
+              baseUrl: this.settings.apiBaseUrl,
+              token: this.settings.apiToken,
+              transport: obsidianHttpTransport,
+            }),
+        }),
+    );
+
+    this.addRibbonIcon("brain-circuit", "Open OpsBrain sidebar", () => {
+      void this.activateView();
+    });
+
+    this.addCommand({
+      id: "open-sidebar",
+      name: "Open sidebar",
+      callback: () => {
+        void this.activateView();
+      },
+    });
+
     this.addCommand({
       id: "show-active-document",
       name: "Show active document",
@@ -112,7 +138,7 @@ export default class OpsBrainPlugin extends Plugin {
       id: "search-evidence",
       name: "Search evidence",
       callback: () => {
-        this.openQueryModal("evidence_only");
+        void this.activateView("evidence_only");
       },
     });
 
@@ -120,7 +146,7 @@ export default class OpsBrainPlugin extends Plugin {
       id: "ask-opsbrain",
       name: "Ask OpsBrain",
       callback: () => {
-        this.openQueryModal("answer");
+        void this.activateView("answer");
       },
     });
   }
@@ -139,18 +165,31 @@ export default class OpsBrainPlugin extends Plugin {
     await this.saveData(nonSecretSettings);
   }
 
-  private openQueryModal(initialMode: ResponseMode): void {
-    const resolution = readActiveDocumentFromApp(this.app);
-    const apiClient = new OpsBrainApiClient({
-      baseUrl: this.settings.apiBaseUrl,
-      token: this.settings.apiToken,
-      transport: obsidianHttpTransport,
-    });
-    new QueryModal(this.app, {
-      resolution,
-      apiClient,
-      settings: this.settings,
-      initialMode,
-    }).open();
+  notifyConnectionConfigChanged(): void {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_OPSBRAIN)) {
+      if (leaf.view instanceof OpsBrainView) {
+        leaf.view.resetSessionState();
+      }
+    }
+  }
+
+  private async activateView(mode?: ResponseMode): Promise<void> {
+    const { workspace } = this.app;
+    let leaf: WorkspaceLeaf | null =
+      workspace.getLeavesOfType(VIEW_TYPE_OPSBRAIN)[0] ?? null;
+
+    if (!leaf) {
+      leaf = workspace.getRightLeaf(false);
+      if (leaf) {
+        await leaf.setViewState({ type: VIEW_TYPE_OPSBRAIN, active: true });
+      }
+    }
+
+    if (leaf) {
+      await workspace.revealLeaf(leaf);
+      if (mode && leaf.view instanceof OpsBrainView) {
+        leaf.view.setMode(mode);
+      }
+    }
   }
 }

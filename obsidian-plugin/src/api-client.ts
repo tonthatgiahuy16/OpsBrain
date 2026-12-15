@@ -1,5 +1,10 @@
+import { parseDocumentStateResponse } from "./document-state.ts";
 import { ContractValidationError, parseQueryResponse } from "./query-response.ts";
-import type { QueryRequest, QueryResponse } from "./types";
+import type {
+  DocumentStateResponse,
+  QueryRequest,
+  QueryResponse,
+} from "./types";
 
 export interface HttpRequest {
   url: string;
@@ -60,6 +65,22 @@ function normalizeBaseUrl(rawUrl: string): string {
     throw new OpsBrainApiError("validation", "API base URL is not configured.");
   }
   return trimmed;
+}
+
+/**
+ * Return true when two API base URLs differ in origin (scheme, host, or port).
+ */
+export function hasApiOriginChanged(previousUrl: string, nextUrl: string): boolean {
+  const prev = previousUrl.trim().replace(/\/+$/, "");
+  const next = nextUrl.trim().replace(/\/+$/, "");
+  if (prev === next) {
+    return false;
+  }
+  try {
+    return new URL(prev).origin !== new URL(next).origin;
+  } catch {
+    return true;
+  }
 }
 
 function extractErrorMeta(parsed: unknown): {
@@ -166,6 +187,68 @@ export class OpsBrainApiClient {
     request: QueryRequest,
     options?: { timeoutMs?: number },
   ): Promise<QueryResponse> {
+    const parsedBody = await this.sendJson(
+      {
+        path: "/api/v1/queries",
+        method: "POST",
+        body: JSON.stringify(request),
+      },
+      options?.timeoutMs ?? 30_000,
+    );
+
+    try {
+      const parsed = parseQueryResponse(parsedBody);
+      if (parsed.response_mode !== request.response_mode) {
+        throw new ContractValidationError(
+          `Response mode "${parsed.response_mode}" does not match requested "${request.response_mode}"`,
+        );
+      }
+      return parsed;
+    } catch (err) {
+      if (err instanceof ContractValidationError) {
+        throw new OpsBrainApiError("contract", err.message);
+      }
+      throw err;
+    }
+  }
+
+  async getDocumentState(
+    documentId: string,
+    options?: { timeoutMs?: number },
+  ): Promise<DocumentStateResponse> {
+    const trimmedId = documentId.trim();
+    if (trimmedId.length === 0) {
+      throw new OpsBrainApiError("validation", "Document ID must not be empty.");
+    }
+
+    const parsedBody = await this.sendJson(
+      {
+        path: `/api/v1/documents/${encodeURIComponent(trimmedId)}`,
+        method: "GET",
+      },
+      options?.timeoutMs ?? 15_000,
+    );
+
+    try {
+      const parsed = parseDocumentStateResponse(parsedBody);
+      if (parsed.document.document_id !== trimmedId) {
+        throw new ContractValidationError(
+          `Document ID "${parsed.document.document_id}" does not match requested "${trimmedId}"`,
+        );
+      }
+      return parsed;
+    } catch (err) {
+      if (err instanceof ContractValidationError) {
+        throw new OpsBrainApiError("contract", err.message);
+      }
+      throw err;
+    }
+  }
+
+  private async sendJson(
+    req: { path: string; method: "POST" | "GET"; body?: string },
+    timeoutMs: number,
+  ): Promise<unknown> {
     const baseUrl = normalizeBaseUrl(this.config.baseUrl);
     const token = this.config.token.trim();
     if (token.length === 0) {
@@ -175,15 +258,18 @@ export class OpsBrainApiClient {
       );
     }
 
-    const timeoutMs = options?.timeoutMs ?? 30_000;
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+    };
+    if (req.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+
     const httpRequest: HttpRequest = {
-      url: `${baseUrl}/api/v1/queries`,
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(request),
+      url: `${baseUrl}${req.path}`,
+      method: req.method,
+      headers,
+      body: req.body,
     };
 
     let timerId: ReturnType<typeof setTimeout> | undefined;
@@ -233,21 +319,6 @@ export class OpsBrainApiClient {
       throw mapHttpError(response.status, parsedBody);
     }
 
-    try {
-      const parsed = parseQueryResponse(parsedBody);
-      if (parsed.response_mode !== request.response_mode) {
-        throw new ContractValidationError(
-          `Response mode "${parsed.response_mode}" does not match requested "${request.response_mode}"`,
-        );
-      }
-      return parsed;
-    } catch (err) {
-      if (err instanceof ContractValidationError) {
-        throw new OpsBrainApiError("contract", err.message, {
-          status: response.status,
-        });
-      }
-      throw err;
-    }
+    return parsedBody;
   }
 }

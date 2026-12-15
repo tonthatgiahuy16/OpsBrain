@@ -133,3 +133,45 @@ export function verifySourceDocumentId(
   }
   return { ok: true };
 }
+
+/**
+ * Find the 0-based line number in Markdown content matching a retrieved excerpt.
+ */
+export function findExcerptLineNumber(
+  content: string,
+  excerpt: string,
+): number | null {
+  const normalizedExcerpt = excerpt.replace(/\r\n/g, "\n").trim();
+  if (normalizedExcerpt.length === 0) {
+    return null;
+  }
+
+  const normalizedContent = content.replace(/\r\n/g, "\n");
+  const exactIdx = normalizedContent.indexOf(normalizedExcerpt);
+  if (exactIdx !== -1) {
+    return normalizedContent.slice(0, exactIdx).split("\n").length - 1;
+  }
+
+  const contentLines = normalizedContent.split("\n");
+  const excerptLines = normalizedExcerpt
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length >= 12);
+
+  for (const candidate of excerptLines) {
+    const lineIdx = contentLines.findIndex((line) => line.includes(candidate));
+    if (lineIdx !== -1) {
+      return lineIdx;
+    }
+  }
+
+  const prefix = normalizedExcerpt.slice(0, 60).trim();
+  if (prefix.length >= 12) {
+    const lineIdx = contentLines.findIndex((line) => line.includes(prefix));
+    if (lineIdx !== -1) {
+      return lineIdx;
+    }
+  }
+
+  return null;
+}

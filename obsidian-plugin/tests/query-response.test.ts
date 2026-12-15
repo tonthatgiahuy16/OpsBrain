@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildActiveNoteQueryRequest,
+  buildQueryRequest,
   ContractValidationError,
   parseQueryResponse,
 } from "../src/query-response.ts";
@@ -33,6 +34,24 @@ test("E03/E04: buildActiveNoteQueryRequest rejects blank question and missing do
   assert.equal(req.context?.active_document_id, "doc-1");
   assert.equal(req.retrieval.strategy, "hybrid");
   assert.equal(req.retrieval.top_k, 5);
+});
+
+test("buildQueryRequest omits context when activeDocumentId is absent", () => {
+  const globalReq = buildQueryRequest({
+    question: "  What caused HTTP 504?  ",
+    responseMode: "answer",
+  });
+  assert.equal(globalReq.question, "What caused HTTP 504?");
+  assert.equal(globalReq.context, undefined);
+
+  const scopedReq = buildQueryRequest({
+    question: "What caused HTTP 504?",
+    responseMode: "evidence_only",
+    activeDocumentId: "  order-api-checkout-504  ",
+  });
+  assert.deepEqual(scopedReq.context, {
+    active_document_id: "order-api-checkout-504",
+  });
 });
 
 test("parseQueryResponse rejects answered response without answer text", () => {
