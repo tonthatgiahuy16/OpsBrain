@@ -26,11 +26,15 @@ temporary directory outside the repository for the evaluator flags.
 import argparse
 import asyncio
 import json
+import os
+import secrets
 import tempfile
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID, uuid4
+
+os.environ.pop("DATABASE_URL", None)
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -43,18 +47,21 @@ from src.ingestion.lifecycle import ingest_validated_document
 from src.ingestion.review import submit_review_decision
 from src.models.storage import (
     DerivedConfiguration,
+    DerivedSet,
     DocumentVersion,
     Organization,
     Principal,
     PrincipalRoleMembership,
     PrincipalTeamMembership,
+    ReindexJob,
+    ReindexJobItem,
     Role,
     RoleCapability,
     Team,
 )
 
 
-ORGANIZATION_KEY = "acl-eval-org"
+DEFAULT_ORGANIZATION_KEY = "acl-eval-org"
 FIXTURE_ROOT = Path(__file__).parents[1] / "tests" / "fixtures"
 DOCUMENTS = (
     "restricted-allowed",
@@ -65,33 +72,29 @@ DOCUMENTS = (
     "v3-restricted-team",
 )
 
-# principal_role in the gold dataset -> (principal_key, opaque token)
-TOKEN_PRINCIPALS = {
-    "incident-reader": ("acl-incident-reader", "acl-eval-incident-reader"),
-    "incident-reader (revoked)": (
-        "acl-incident-reader-revoked",
-        "acl-eval-incident-reader-revoked",
-    ),
-    "incident-response-member": (
-        "acl-incident-response-member",
-        "acl-eval-incident-response-member",
-    ),
-    "risk-platform-member": (
-        "acl-risk-platform-member",
-        "acl-eval-risk-platform-member",
-    ),
+# principal_role in the gold dataset -> principal_key
+ROLE_PRINCIPALS = {
+    "incident-reader": "acl-incident-reader",
+    "incident-reader (revoked)": "acl-incident-reader-revoked",
+    "incident-response-member": "acl-incident-response-member",
+    "risk-platform-member": "acl-risk-platform-member",
 }
 
 
-async def _organization(session) -> Organization:
+async def _organization(session, *, organization_key: str) -> Organization:
     organization = await session.scalar(
-        select(Organization).where(Organization.organization_key == ORGANIZATION_KEY)
+        select(Organization).where(Organization.organization_key == organization_key)
     )
     if organization is None:
+        display_name = (
+            "ACL Evaluation Organization (Full-Text)"
+            if organization_key == "acl-eval-ft-org"
+            else "ACL Evaluation Organization"
+        )
         organization = Organization(
             id=uuid4(),
-            organization_key=ORGANIZATION_KEY,
-            display_name="ACL Evaluation Organization",
+            organization_key=organization_key,
+            display_name=display_name,
             status="active",
         )
         session.add(organization)
@@ -239,9 +242,22 @@ async def _grant(
 
 
 async def _configuration(
-    session, *, organization_id: UUID, principal_id: UUID, dimensions: int,
+    session,
+    *,
+    organization_id: UUID,
+    organization_key: str,
+    principal_id: UUID,
+    dimensions: int,
+    full_text_configuration: str | None,
 ) -> DerivedConfiguration:
-    key = "acl-eval-nomic-embed-text-v1"
+    key = (
+        f"{organization_key}-nomic-embed-text-ft-v1"
+        if full_text_configuration == "english"
+        else f"{organization_key}-nomic-embed-text-v1"
+    )
+    if organization_key == DEFAULT_ORGANIZATION_KEY and full_text_configuration is None:
+        key = "acl-eval-nomic-embed-text-v1"
+
     configuration = await session.scalar(
         select(DerivedConfiguration).where(
             DerivedConfiguration.organization_id == organization_id,
@@ -257,6 +273,7 @@ async def _configuration(
             chunking_version=CHUNKING_VERSION,
             embedding_model="nomic-embed-text",
             embedding_dimensions=dimensions,
+            full_text_configuration=full_text_configuration,
             configuration_payload=payload,
             configuration_hash=sha256(
                 repr(sorted(payload.items())).encode()
@@ -269,20 +286,28 @@ async def _configuration(
     elif (
         configuration.embedding_model != "nomic-embed-text"
         or configuration.embedding_dimensions != dimensions
+        or configuration.full_text_configuration != full_text_configuration
     ):
         raise ValueError(
             "acl-eval configuration conflicts with requested embedding "
-            "model or dimensions"
+            "model, dimensions, or full-text configuration"
         )
     return configuration
 
 
-async def _seed_identities(*, dimensions: int) -> dict[str, UUID]:
+async def _seed_identities(
+    *,
+    organization_key: str,
+    dimensions: int,
+    full_text_configuration: str | None,
+) -> dict[str, UUID]:
     """Create organization, subjects, memberships, capabilities, configuration."""
     engine = create_async_engine(get_settings().MIGRATION_DATABASE_URL)
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
-            organization = await _organization(session)
+            organization = await _organization(
+                session, organization_key=organization_key
+            )
             author = await _principal(
                 session, organization_id=organization.id, key="acl-eval-author"
             )
@@ -349,7 +374,7 @@ async def _seed_identities(*, dimensions: int) -> dict[str, UUID]:
             )
 
             principals: dict[str, Principal] = {}
-            for principal_key, _token in TOKEN_PRINCIPALS.values():
+            for principal_key in ROLE_PRINCIPALS.values():
                 principals[principal_key] = await _principal(
                     session, organization_id=organization.id, key=principal_key
                 )
@@ -386,7 +411,9 @@ async def _seed_identities(*, dimensions: int) -> dict[str, UUID]:
 
             configuration = await _configuration(
                 session, organization_id=organization.id,
+                organization_key=organization_key,
                 principal_id=author.id, dimensions=dimensions,
+                full_text_configuration=full_text_configuration,
             )
             await session.commit()
 
@@ -404,15 +431,15 @@ async def _seed_identities(*, dimensions: int) -> dict[str, UUID]:
         await engine.dispose()
 
 
-async def _seed_documents(*, seeded: dict[str, UUID]) -> int:
-    """Ingest and approve the three fixtures through the worker connection."""
+async def _seed_documents(*, seeded: dict[str, UUID], organization_key: str) -> int:
+    """Ingest and approve the six fixtures through the worker connection."""
     approved = 0
     async with WorkerAsyncSessionLocal() as session:
         for document_id in DOCUMENTS:
             path = FIXTURE_ROOT / f"{document_id}.md"
             parsed = validate_markdown_document(
                 path.read_text(encoding="utf-8"),
-                source_uri=f"obsidian://acl-eval/{document_id}.md",
+                source_uri=f"obsidian://{organization_key}/{document_id}.md",
             )
             source = parsed.model_copy(
                 update={
@@ -444,34 +471,111 @@ async def _seed_documents(*, seeded: dict[str, UUID]) -> int:
                     reviewer_principal_id=seeded["reviewer_id"],
                     decision="approve",
                     reason="Bootstrap ACL-sensitive evaluation fixtures",
-                    request_id=f"acl-eval:{document_id}",
-                    idempotency_key=f"acl-eval:{document_id}:{ingested.content_hash}",
+                    request_id=f"{organization_key}:{document_id}",
+                    idempotency_key=f"{organization_key}:{document_id}:{ingested.content_hash}",
                     selected_configuration_id=seeded["configuration_id"],
                 )
+            else:
+                active_set = await session.scalar(
+                    select(DerivedSet.id).where(
+                        DerivedSet.organization_id == seeded["organization_id"],
+                        DerivedSet.document_pk == ingested.document_pk,
+                        DerivedSet.document_version_id == version.id,
+                        DerivedSet.configuration_id == seeded["configuration_id"],
+                        DerivedSet.is_active.is_(True),
+                    )
+                )
+                if active_set is None:
+                    pending_item = await session.scalar(
+                        select(ReindexJobItem.id)
+                        .join(ReindexJob, ReindexJob.id == ReindexJobItem.reindex_job_id)
+                        .where(
+                            ReindexJob.organization_id == seeded["organization_id"],
+                            ReindexJob.configuration_id == seeded["configuration_id"],
+                            ReindexJob.targets == ["chunks"],
+                            ReindexJobItem.document_pk == ingested.document_pk,
+                            ReindexJobItem.source_document_version_id == version.id,
+                            ReindexJobItem.processing_status.in_(["queued", "running"]),
+                        )
+                    )
+                    if pending_item is None:
+                        idem_seed = (
+                            f"acl-eval-reconfig:{document_id}:{version.id}:{seeded['configuration_id']}"
+                        )
+                        job = ReindexJob(
+                            organization_id=seeded["organization_id"],
+                            request_id=f"acl-eval-reconfig:{document_id}",
+                            idempotency_key_hash=sha256(idem_seed.encode("utf-8")).hexdigest(),
+                            request_payload_hash=sha256(
+                                json.dumps({"document_id": document_id}, sort_keys=True).encode("utf-8")
+                            ).hexdigest(),
+                            submitted_by_principal_id=seeded["reviewer_id"],
+                            scope_type="documents",
+                            targets=["chunks"],
+                            reason="configuration_updated",
+                            configuration_id=seeded["configuration_id"],
+                            requested_document_count=1,
+                            status="queued",
+                        )
+                        session.add(job)
+                        await session.flush()
+                        session.add(
+                            ReindexJobItem(
+                                organization_id=seeded["organization_id"],
+                                reindex_job_id=job.id,
+                                document_pk=ingested.document_pk,
+                                source_document_version_id=version.id,
+                                processing_status="queued",
+                            )
+                        )
+                        await session.flush()
             approved += 1
         await session.commit()
     return approved
 
 
-async def load_acl_eval_vault(*, dimensions: int, token_dir: Path) -> dict[str, str]:
+async def load_acl_eval_vault(
+    *,
+    organization_key: str,
+    dimensions: int,
+    full_text_configuration: str | None,
+    token_dir: Path,
+) -> dict[str, str]:
     """Seed the ACL evaluation organization and write local token files."""
-    seeded = await _seed_identities(dimensions=dimensions)
-    approved = await _seed_documents(seeded=seeded)
+    seeded = await _seed_identities(
+        organization_key=organization_key,
+        dimensions=dimensions,
+        full_text_configuration=full_text_configuration,
+    )
+    approved = await _seed_documents(seeded=seeded, organization_key=organization_key)
 
     token_dir.mkdir(parents=True, exist_ok=True)
+    tokens_path = token_dir / "tokens.json"
+    existing_tokens: dict[str, str] = {}
+    if tokens_path.exists():
+        try:
+            loaded = json.loads(tokens_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                existing_tokens = {
+                    k: v for k, v in loaded.items() if isinstance(v, str) and v
+                }
+        except (OSError, json.JSONDecodeError):
+            existing_tokens = {}
+
     tokens_by_role: dict[str, str] = {}
     token_map: dict[str, str] = {}
-    for principal_role, (principal_key, token) in TOKEN_PRINCIPALS.items():
+    for principal_role, principal_key in ROLE_PRINCIPALS.items():
+        token = existing_tokens.get(principal_role) or secrets.token_urlsafe(32)
         tokens_by_role[principal_role] = token
         token_map[token] = str(seeded[principal_key])
-    (token_dir / "tokens.json").write_text(
+    tokens_path.write_text(
         json.dumps(tokens_by_role, indent=2) + "\n", encoding="utf-8"
     )
     (token_dir / "token_map.json").write_text(
         json.dumps(token_map) + "\n", encoding="utf-8"
     )
     print(
-        f"organization={ORGANIZATION_KEY} documents={approved} "
+        f"organization={organization_key} documents={approved} "
         f"tokens_dir={token_dir}"
     )
     return token_map
@@ -479,7 +583,16 @@ async def load_acl_eval_vault(*, dimensions: int, token_dir: Path) -> dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--organization-key",
+        default=DEFAULT_ORGANIZATION_KEY,
+    )
     parser.add_argument("--dimensions", type=int, default=768)
+    parser.add_argument(
+        "--full-text-configuration",
+        choices=("english", "none"),
+        default="none",
+    )
     parser.add_argument(
         "--token-dir",
         type=Path,
@@ -488,9 +601,13 @@ def main() -> None:
     args = parser.parse_args()
     if args.dimensions < 1:
         parser.error("--dimensions must be positive")
+    ft_config = None if args.full_text_configuration == "none" else args.full_text_configuration
     asyncio.run(
         load_acl_eval_vault(
-            dimensions=args.dimensions, token_dir=args.token_dir
+            organization_key=args.organization_key,
+            dimensions=args.dimensions,
+            full_text_configuration=ft_config,
+            token_dir=args.token_dir,
         )
     )
 
