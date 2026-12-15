@@ -388,6 +388,15 @@ async def _resolve_readable_or_503(
                 )
             )
             if context_doc is None or context_doc.id not in allowed_document_pks:
+                await _record_query_audit(
+                    session,
+                    principal=principal,
+                    request_id=request_id,
+                    event_type="query.denied",
+                    outcome="denied",
+                    reason_code="context_document_not_found",
+                    details={"reason": "context_document_not_found"},
+                )
                 raise HTTPException(
                     status.HTTP_404_NOT_FOUND, "context_document_not_found"
                 )

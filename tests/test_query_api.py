@@ -1162,3 +1162,126 @@ async def test_hybrid_query_places_fts_only_hit_into_top_5_when_vector_returns_2
             app.dependency_overrides.clear()
             await session.close()
             await transaction.rollback()
+
+
+@pytest.mark.asyncio
+async def test_query_active_document_404_emits_neutral_query_denied_audit(
+    migration_database_engine,
+):
+    from pathlib import Path
+    from uuid import uuid4
+    from sqlalchemy import select
+    from src.ingestion.frontmatter import validate_markdown_document
+    from src.ingestion.lifecycle import ingest_validated_document
+    from src.models.storage import AuditEvent, Role
+
+    async with migration_database_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            allowed = await _seed_embedded_document(
+                session,
+                vector_for_chunk=lambda _c: [1.0] + [0.0] * 383,
+            )
+            org_id = allowed["organization_id"]
+            principal_id = allowed["configuration"].created_by_principal_id
+            session.add(
+                Role(
+                    id=uuid4(),
+                    organization_id=org_id,
+                    role_key="payments-admin",
+                    display_name="payments-admin",
+                    status="active",
+                )
+            )
+            await session.flush()
+            restricted_path = Path(__file__).parent / "fixtures" / "restricted-blocked.md"
+            restricted_doc = validate_markdown_document(
+                restricted_path.read_text(encoding="utf-8"),
+                source_uri=restricted_path.as_uri(),
+            )
+            await ingest_validated_document(
+                session,
+                organization_id=org_id,
+                actor_principal_id=principal_id,
+                document=restricted_doc,
+            )
+            await grant_capability(
+                session,
+                organization_id=org_id,
+                principal_id=principal_id,
+                capability="query:execute",
+            )
+
+            async def _override_db():
+                yield session
+
+            async def _override_principal():
+                return AuthenticatedPrincipal(id=principal_id, organization_id=org_id)
+
+            app.dependency_overrides[get_db] = _override_db
+            app.dependency_overrides[get_authenticated_principal] = _override_principal
+
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                forbidden_resp = await client.post(
+                    "/api/v1/queries",
+                    headers={
+                        "Authorization": "Bearer ignored",
+                        "X-Request-Id": "req-ctx-forbidden-1",
+                    },
+                    json={
+                        "question": "What is in this doc?",
+                        "context": {"active_document_id": "restricted-blocked"},
+                        "retrieval": {"strategy": "vector", "top_k": 5},
+                    },
+                )
+                missing_resp = await client.post(
+                    "/api/v1/queries",
+                    headers={
+                        "Authorization": "Bearer ignored",
+                        "X-Request-Id": "req-ctx-missing-1",
+                    },
+                    json={
+                        "question": "What is in this doc?",
+                        "context": {"active_document_id": "nonexistent-ctx-audit-doc"},
+                        "retrieval": {"strategy": "vector", "top_k": 5},
+                    },
+                )
+
+            assert forbidden_resp.status_code == 404
+            assert missing_resp.status_code == 404
+            assert forbidden_resp.json()["error"] == missing_resp.json()["error"]
+            assert forbidden_resp.json()["error"]["code"] == "context_document_not_found"
+
+            audits = list(
+                (
+                    await session.scalars(
+                        select(AuditEvent)
+                        .where(
+                            AuditEvent.organization_id == org_id,
+                            AuditEvent.request_id.in_(
+                                ["req-ctx-forbidden-1", "req-ctx-missing-1"]
+                            ),
+                        )
+                        .order_by(AuditEvent.occurred_at.asc())
+                    )
+                ).all()
+            )
+            assert len(audits) == 2
+            by_req = {a.request_id: a for a in audits}
+            assert set(by_req) == {"req-ctx-forbidden-1", "req-ctx-missing-1"}
+            for req_id, audit in by_req.items():
+                assert audit.event_type == "query.denied", req_id
+                assert audit.outcome == "denied", req_id
+                assert audit.reason_code == "context_document_not_found", req_id
+                assert audit.actor_principal_id == principal_id, req_id
+                assert audit.details == {"reason": "context_document_not_found"}, req_id
+            assert (
+                by_req["req-ctx-forbidden-1"].details
+                == by_req["req-ctx-missing-1"].details
+            )
+        finally:
+            app.dependency_overrides.clear()
+            await session.close()
+            await transaction.rollback()
