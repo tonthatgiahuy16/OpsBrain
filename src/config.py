@@ -7,10 +7,13 @@ class Settings(BaseSettings):
 
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
+    LOG_FORMAT: str = "json"
+    SQLALCHEMY_ECHO: bool = False
 
     # API Server
-    API_HOST: str = "0.0.0.0"
+    API_HOST: str = "127.0.0.1"
     API_PORT: int = 8000
+    API_MAX_REQUEST_BYTES: int = 1_048_576
 
     # PostgreSQL runtime and migration connections
     DATABASE_URL: str = (
@@ -21,10 +24,7 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://opsbrain_owner:"
         "opsbrain_owner_password@localhost:5432/opsbrain"
     )
-    WORKER_DATABASE_URL: str = (
-        "postgresql+asyncpg://opsbrain_worker:"
-        "opsbrain_worker_password@localhost:5432/opsbrain"
-    )
+    WORKER_DATABASE_URL: str | None = None
 
     # Ollama Local Configuration (Milestone 2+)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     OLLAMA_VERIFIER_TIMEOUT_SECONDS: float = 240.0
     OLLAMA_GENERATION_TIMEOUT_SECONDS: float = 300.0
     OLLAMA_GENERATION_NUM_PREDICT: int = 400
+    OLLAMA_MAX_CONCURRENT_REQUESTS: int = 2
+    OLLAMA_READINESS_TIMEOUT_SECONDS: float = 2.0
+    OLLAMA_EMBED_RETRY_ATTEMPTS: int = 2
+    OLLAMA_RETRY_BACKOFF_SECONDS: float = 0.5
 
     # Development-only opaque token -> principal UUID mapping for the minimal
     # query endpoint. Keep this in local environment configuration, never Git.

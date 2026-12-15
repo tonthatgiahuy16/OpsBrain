@@ -1,5 +1,6 @@
 """Narrow Ollama `/api/embed` client for derived embedding work."""
 
+import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
@@ -74,18 +75,32 @@ class OllamaEmbeddingClient:
         http_client: httpx.AsyncClient,
         payload: dict[str, object],
     ) -> httpx.Response:
-        try:
-            response = await http_client.post("/api/embed", json=payload)
-        except httpx.RequestError as error:
-            raise OllamaEmbeddingError(
-                "ollama_transport_failed", retryable=True,
-            ) from error
+        settings = get_settings()
+        max_attempts = max(1, int(settings.OLLAMA_EMBED_RETRY_ATTEMPTS))
+        backoff = max(0.0, float(settings.OLLAMA_RETRY_BACKOFF_SECONDS))
+        last_error: OllamaEmbeddingError | None = None
 
-        if response.status_code == 429 or response.status_code >= 500:
-            raise OllamaEmbeddingError("ollama_unavailable", retryable=True)
-        if response.status_code >= 400:
-            raise OllamaEmbeddingError("ollama_request_rejected", retryable=False)
-        return response
+        for attempt in range(1, max_attempts + 1):
+            try:
+                response = await http_client.post("/api/embed", json=payload)
+            except httpx.RequestError as error:
+                last_error = OllamaEmbeddingError(
+                    "ollama_transport_failed", retryable=True,
+                )
+                last_error.__cause__ = error
+            else:
+                if response.status_code == 429 or response.status_code >= 500:
+                    last_error = OllamaEmbeddingError("ollama_unavailable", retryable=True)
+                elif response.status_code >= 400:
+                    raise OllamaEmbeddingError("ollama_request_rejected", retryable=False)
+                else:
+                    return response
+
+            if attempt < max_attempts and backoff > 0.0:
+                await asyncio.sleep(backoff * attempt)
+
+        assert last_error is not None
+        raise last_error
 
     def _validate_response(
         self,
