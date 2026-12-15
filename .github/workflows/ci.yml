@@ -84,3 +84,35 @@ jobs:
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             git diff --check HEAD^..HEAD
           fi
+
+      - name: Check Python dependency consistency
+        run: python -m pip check
+
+  obsidian-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: obsidian-plugin/package-lock.json
+
+      - name: Install plugin dependencies
+        run: npm --prefix obsidian-plugin ci
+
+      - name: Run plugin tests
+        run: npm --prefix obsidian-plugin test
+
+      - name: Build plugin bundle
+        run: npm --prefix obsidian-plugin run build
+
+      - name: Verify plugin makes no direct database or Ollama connections
+        run: |
+          if grep -rnE "5432|5433|11434|postgresql|asyncpg|pgvector" obsidian-plugin/src/ | grep -v "local Ollama"; then
+            echo "Unexpected direct DB/Ollama reference in obsidian-plugin/src/"
+            exit 1
+          fi

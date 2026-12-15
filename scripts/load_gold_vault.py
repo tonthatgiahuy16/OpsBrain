@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
+import secrets
 import tempfile
 from uuid import UUID, uuid4
 
@@ -86,20 +87,20 @@ ALL_ACL_USERS = (
     "staff-db-02",
 )
 
-# principal_key -> (role_key, team_keys, opaque_token)
-QUERY_PRINCIPALS: dict[str, tuple[str, tuple[str, ...], str]] = {
-    "gold-eval-reader": ("viewer", (), "gold-eval-default-reader"),
-    "pay-dev-04": ("junior-developer", ("payments-platform",), "gold-eval-pay-dev-04"),
-    "plat-analyst-02": ("data-analyst", ("platform-engineering",), "gold-eval-plat-analyst-02"),
-    "risk-support-07": ("support-engineer", ("risk-platform",), "gold-eval-risk-support-07"),
-    "ext-viewer-11": ("viewer", ("platform-engineering",), "gold-eval-ext-viewer-11"),
-    "pay-qa-03": ("qa-engineer", ("payments-platform",), "gold-eval-pay-qa-03"),
-    "oncall-lead-01": ("incident-commander", ("incident-response",), "gold-eval-oncall-lead-01"),
-    "risk-lead-03": ("staff-engineer", ("risk-platform",), "gold-eval-risk-lead-03"),
-    "plat-sre-05": ("sre-engineer", ("platform-engineering",), "gold-eval-plat-sre-05"),
-    "risk-analyst-08": ("risk-analyst", ("risk-platform",), "gold-eval-risk-analyst-08"),
-    "pay-eng-03": ("backend-engineer", ("payments-platform",), "gold-eval-pay-eng-03"),
-    "payments-lead-01": ("staff-engineer", ("payments-platform",), "gold-eval-payments-lead-01"),
+# principal_key -> (role_key, team_keys)
+QUERY_PRINCIPALS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "gold-eval-reader": ("viewer", ()),
+    "pay-dev-04": ("junior-developer", ("payments-platform",)),
+    "plat-analyst-02": ("data-analyst", ("platform-engineering",)),
+    "risk-support-07": ("support-engineer", ("risk-platform",)),
+    "ext-viewer-11": ("viewer", ("platform-engineering",)),
+    "pay-qa-03": ("qa-engineer", ("payments-platform",)),
+    "oncall-lead-01": ("incident-commander", ("incident-response",)),
+    "risk-lead-03": ("staff-engineer", ("risk-platform",)),
+    "plat-sre-05": ("sre-engineer", ("platform-engineering",)),
+    "risk-analyst-08": ("risk-analyst", ("risk-platform",)),
+    "pay-eng-03": ("backend-engineer", ("payments-platform",)),
+    "payments-lead-01": ("staff-engineer", ("payments-platform",)),
 }
 
 
@@ -384,7 +385,7 @@ async def _seed_identities(
             for key in ALL_ACL_USERS:
                 principals[key] = await _principal(session, organization_id=organization.id, key=key)
 
-            for key, (role_key, team_keys, _token) in QUERY_PRINCIPALS.items():
+            for key, (role_key, team_keys) in QUERY_PRINCIPALS.items():
                 principal = principals.get(key) or await _principal(
                     session, organization_id=organization.id, key=key
                 )
@@ -510,12 +511,29 @@ async def _seed_documents(*, seeded: dict[str, UUID]) -> tuple[int, int]:
     return approved, queued
 
 
+def _load_or_generate_tokens(token_dir: Path, *, rotate_tokens: bool) -> dict[str, str]:
+    """Load existing local tokens or generate fresh random tokens."""
+    tokens_path = token_dir / "tokens.json"
+    existing: dict[str, str] = {}
+    if not rotate_tokens and tokens_path.exists():
+        raw = json.loads(tokens_path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            existing = {
+                str(k): str(v) for k, v in raw.items() if isinstance(v, str) and v
+            }
+    return {
+        principal_key: existing.get(principal_key) or secrets.token_urlsafe(32)
+        for principal_key in QUERY_PRINCIPALS
+    }
+
+
 async def load_gold_vault(
     *,
     dimensions: int,
     full_text_configuration: str | None,
     relationship_extractor_version: str | None,
     token_dir: Path,
+    rotate_tokens: bool = False,
 ) -> dict[str, str]:
     """Seed the M8 evaluation organization and write local token files."""
     seeded = await _seed_identities(
@@ -526,11 +544,11 @@ async def load_gold_vault(
     approved, queued = await _seed_documents(seeded=seeded)
 
     token_dir.mkdir(parents=True, exist_ok=True)
-    tokens_by_subject: dict[str, str] = {}
-    token_map: dict[str, str] = {}
-    for principal_key, (_role_key, _teams, token) in QUERY_PRINCIPALS.items():
-        tokens_by_subject[principal_key] = token
-        token_map[token] = str(seeded[principal_key])
+    tokens_by_subject = _load_or_generate_tokens(token_dir, rotate_tokens=rotate_tokens)
+    token_map = {
+        token: str(seeded[principal_key])
+        for principal_key, token in tokens_by_subject.items()
+    }
 
     (token_dir / "tokens.json").write_text(
         json.dumps(tokens_by_subject, indent=2) + "\n", encoding="utf-8"
@@ -563,6 +581,11 @@ def main() -> None:
         type=Path,
         default=Path(tempfile.gettempdir()) / "opsbrain-gold-eval",
     )
+    parser.add_argument(
+        "--rotate-tokens",
+        action="store_true",
+        help="Regenerate random tokens instead of reusing tokens.json.",
+    )
     args = parser.parse_args()
     if args.dimensions < 1:
         parser.error("--dimensions must be positive")
@@ -572,6 +595,7 @@ def main() -> None:
             full_text_configuration=args.full_text_configuration,
             relationship_extractor_version=args.relationship_extractor_version,
             token_dir=args.token_dir,
+            rotate_tokens=args.rotate_tokens,
         )
     )
 
