@@ -278,4 +278,3 @@ def test_backup_and_restore_safety_guards(tmp_path: Path, monkeypatch) -> None:
                 "restricted_visible_without_rls_context": 2,
             }
         )
-
