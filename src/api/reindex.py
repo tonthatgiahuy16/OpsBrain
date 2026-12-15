@@ -282,7 +282,7 @@ async def create_reindex_job(
         return {
             "request_id": request_id,
             "job_id": str(existing.id),
-            "status": existing.status,
+            "status": _visible_job_status(visible_items),
             "scope_type": existing.scope_type,
             "requested_document_count": len(visible_items),
             "targets": existing.targets,

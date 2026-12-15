@@ -1,9 +1,17 @@
 import { parseDocumentStateResponse } from "./document-state.ts";
 import { ContractValidationError, parseQueryResponse } from "./query-response.ts";
+import {
+  parseReindexJobCreateResponse,
+  parseReindexJobStateResponse,
+} from "./reindex-job.ts";
 import type {
   DocumentStateResponse,
   QueryRequest,
   QueryResponse,
+  ReindexJobCreateResponse,
+  ReindexJobStateResponse,
+  ReindexRequest,
+  ReindexTarget,
 } from "./types";
 
 export interface HttpRequest {
@@ -245,8 +253,115 @@ export class OpsBrainApiClient {
     }
   }
 
+  async createReindexJob(
+    request: ReindexRequest,
+    idempotencyKey: string,
+    options?: { timeoutMs?: number },
+  ): Promise<ReindexJobCreateResponse> {
+    const trimmedKey = idempotencyKey.trim();
+    if (trimmedKey.length === 0) {
+      throw new OpsBrainApiError(
+        "validation",
+        "Idempotency-Key must not be empty.",
+      );
+    }
+
+    const parsedBody = await this.sendJson(
+      {
+        path: "/api/v1/reindex-jobs",
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+          "Idempotency-Key": trimmedKey,
+        },
+      },
+      options?.timeoutMs ?? 15_000,
+    );
+
+    try {
+      const parsed = parseReindexJobCreateResponse(parsedBody);
+      if (parsed.scope_type !== request.scope.type) {
+        throw new ContractValidationError(
+          `Scope type "${parsed.scope_type}" does not match requested "${request.scope.type}"`,
+        );
+      }
+      if (
+        parsed.targets.length !== request.targets.length ||
+        parsed.targets[0] !== request.targets[0]
+      ) {
+        throw new ContractValidationError(
+          `Targets "${parsed.targets.join(",")}" do not match requested "${request.targets.join(",")}"`,
+        );
+      }
+      return parsed;
+    } catch (err) {
+      if (err instanceof ContractValidationError) {
+        throw new OpsBrainApiError("contract", err.message);
+      }
+      throw err;
+    }
+  }
+
+  async getReindexJob(
+    jobId: string,
+    options?: {
+      timeoutMs?: number;
+      expectedScopeType?: string;
+      expectedTarget?: ReindexTarget;
+    },
+  ): Promise<ReindexJobStateResponse> {
+    const trimmedId = jobId.trim();
+    if (trimmedId.length === 0) {
+      throw new OpsBrainApiError("validation", "Job ID must not be empty.");
+    }
+
+    const parsedBody = await this.sendJson(
+      {
+        path: `/api/v1/reindex-jobs/${encodeURIComponent(trimmedId)}`,
+        method: "GET",
+      },
+      options?.timeoutMs ?? 15_000,
+    );
+
+    try {
+      const parsed = parseReindexJobStateResponse(parsedBody);
+      if (parsed.job_id !== trimmedId) {
+        throw new ContractValidationError(
+          `Job ID "${parsed.job_id}" does not match requested "${trimmedId}"`,
+        );
+      }
+      if (
+        options?.expectedScopeType !== undefined &&
+        parsed.scope_type !== options.expectedScopeType
+      ) {
+        throw new ContractValidationError(
+          `Scope type "${parsed.scope_type}" does not match expected "${options.expectedScopeType}"`,
+        );
+      }
+      if (
+        options?.expectedTarget !== undefined &&
+        (parsed.targets.length !== 1 || parsed.targets[0] !== options.expectedTarget)
+      ) {
+        throw new ContractValidationError(
+          `Targets "${parsed.targets.join(",")}" do not match expected "${options.expectedTarget}"`,
+        );
+      }
+      return parsed;
+    } catch (err) {
+      if (err instanceof ContractValidationError) {
+        throw new OpsBrainApiError("contract", err.message);
+      }
+      throw err;
+    }
+  }
+
   private async sendJson(
-    req: { path: string; method: "POST" | "GET"; body?: string },
+    req: {
+      path: string;
+      method: "POST" | "GET";
+      body?: string;
+      headers?: Record<string, string>;
+    },
     timeoutMs: number,
   ): Promise<unknown> {
     const baseUrl = normalizeBaseUrl(this.config.baseUrl);
@@ -260,6 +375,7 @@ export class OpsBrainApiClient {
 
     const headers: Record<string, string> = {
       Authorization: `Bearer ${token}`,
+      ...req.headers,
     };
     if (req.body !== undefined) {
       headers["Content-Type"] = "application/json";

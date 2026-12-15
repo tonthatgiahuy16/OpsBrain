@@ -14,6 +14,8 @@ import {
   buildQueryRequest,
   ContractValidationError,
 } from "./query-response.ts";
+import { ReindexController } from "./reindex-controller.ts";
+import { renderReindexPanel } from "./reindex-panel.ts";
 import { renderStatusPanel } from "./status-panel.ts";
 import type { DocStatusState } from "./status-panel.ts";
 import type {
@@ -37,6 +39,22 @@ function formatElapsed(ms: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function formatAbstentionReason(reason: string | null): string {
+  switch (reason) {
+    case "no_eligible_evidence":
+      return "No eligible evidence matched your query.";
+    case "insufficient_evidence":
+      return "Available evidence does not support a complete answer.";
+    case "model_unsupported":
+    case "backend_anchor_unsupported":
+      return "Answer verification could not confirm all required evidence.";
+    default:
+      return reason
+        ? `Reason: ${reason}`
+        : "Available evidence does not support a complete answer.";
+  }
 }
 
 function readActiveDocumentFromApp(app: App): ActiveDocumentResolution {
@@ -67,9 +85,12 @@ export class OpsBrainView extends ItemView {
   private statusRequestToken = 0;
   private queryRequestToken = 0;
   private timerInterval: ReturnType<typeof setInterval> | null = null;
+  private reindexTimerInterval: ReturnType<typeof setInterval> | null = null;
   private isViewOpen = false;
+  private readonly reindexController: ReindexController;
 
   private statusSectionEl!: HTMLElement;
+  private reindexSectionEl!: HTMLElement;
   private querySectionEl!: HTMLElement;
   private contextBannerEl!: HTMLElement;
   private resultSectionEl!: HTMLElement;
@@ -84,6 +105,25 @@ export class OpsBrainView extends ItemView {
     super(leaf);
     this.getSettings = options.getSettings;
     this.createClient = options.createClient;
+    this.reindexController = new ReindexController({
+      getClient: () => this.createClient(),
+      hasToken: () => this.getSettings().apiToken.trim().length > 0,
+      onStateChange: () => {
+        if (this.isViewOpen) {
+          this.renderStatusSection();
+          this.renderReindexSection();
+        }
+      },
+      onJobTerminal: (documentId) => {
+        if (
+          this.isViewOpen &&
+          this.activeResolution.kind === "ok" &&
+          this.activeResolution.documentId === documentId
+        ) {
+          void this.fetchDocumentStatus(documentId);
+        }
+      },
+    });
   }
 
   getViewType(): string {
@@ -114,10 +154,13 @@ export class OpsBrainView extends ItemView {
     this.statusRequestToken += 1;
     this.queryRequestToken += 1;
     this.clearLoadingTimer();
+    this.clearReindexTimer();
+    this.reindexController.resetSession();
     this.questionText = "";
     this.queryState = { kind: "idle" };
     this.docStatus = { kind: "none" };
     if (this.isViewOpen) {
+      this.renderReindexSection();
       this.renderQuerySection();
       this.renderContextBanner();
       this.renderResultSection();
@@ -132,11 +175,11 @@ export class OpsBrainView extends ItemView {
     container.addClass("opsbrain-sidebar");
 
     this.statusSectionEl = container.createDiv({ cls: "opsbrain-section opsbrain-section-fixed" });
+    this.reindexSectionEl = container.createDiv({ cls: "opsbrain-section-fixed" });
     this.querySectionEl = container.createDiv({ cls: "opsbrain-section opsbrain-section-fixed" });
     this.contextBannerEl = container.createDiv({ cls: "opsbrain-section-fixed" });
     this.resultSectionEl = container.createDiv({
       cls: "opsbrain-section opsbrain-section-scroll",
-      attr: { role: "status", "aria-atomic": "true" },
     });
 
     this.registerEvent(
@@ -168,6 +211,8 @@ export class OpsBrainView extends ItemView {
     this.statusRequestToken += 1;
     this.queryRequestToken += 1;
     this.clearLoadingTimer();
+    this.clearReindexTimer();
+    this.reindexController.dispose();
     this.contentEl.empty();
   }
 
@@ -175,6 +220,13 @@ export class OpsBrainView extends ItemView {
     if (this.timerInterval !== null) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
+    }
+  }
+
+  private clearReindexTimer(): void {
+    if (this.reindexTimerInterval !== null) {
+      clearInterval(this.reindexTimerInterval);
+      this.reindexTimerInterval = null;
     }
   }
 
@@ -208,7 +260,11 @@ export class OpsBrainView extends ItemView {
     }
 
     this.activeResolution = next;
+    this.reindexController.setActiveDocument(
+      next.kind === "ok" ? next.documentId : null,
+    );
     this.renderStatusSection();
+    this.renderReindexSection();
     this.renderQuerySection();
     this.renderContextBanner();
 
@@ -228,11 +284,13 @@ export class OpsBrainView extends ItemView {
   }
 
   private renderStatusSection(): void {
+    const reindexKind = this.reindexController.getState().kind;
     renderStatusPanel({
       el: this.statusSectionEl,
       activeResolution: this.activeResolution,
       docStatus: this.docStatus,
       statusExpanded: this.statusExpanded,
+      reindexActive: reindexKind === "submitting" || reindexKind === "tracking",
       onRefresh: (documentId) => {
         void this.fetchDocumentStatus(documentId);
       },
@@ -240,7 +298,54 @@ export class OpsBrainView extends ItemView {
         this.statusExpanded = !this.statusExpanded;
         this.renderStatusSection();
       },
+      onRequestReindex: (documentId) => {
+        this.reindexController.openConfirm(documentId);
+      },
     });
+  }
+
+  private renderReindexSection(): void {
+    const state = this.reindexController.getState();
+    this.clearReindexTimer();
+    renderReindexPanel({
+      el: this.reindexSectionEl,
+      state,
+      onUpdateDraft: (target, reason) => {
+        this.reindexController.updateDraft(target, reason);
+      },
+      onSubmit: (target, reason) => {
+        void this.reindexController.submit({ target, reason });
+      },
+      onCancel: () => {
+        this.reindexController.cancelConfirm();
+      },
+      onRetry: () => {
+        void this.reindexController.retryLastSubmit();
+      },
+      onRefreshTracking: () => {
+        void this.reindexController.refreshTrackingNow();
+      },
+      onStopTracking: () => {
+        this.reindexController.stopTracking();
+      },
+      onDismiss: () => {
+        this.reindexController.dismiss();
+      },
+    });
+
+    if (state.kind === "tracking" && state.pauseReason !== "status_fetch_failed") {
+      const startedAt = state.startedAt;
+      const timerEl = this.reindexSectionEl.querySelector(".opsbrain-reindex-timer");
+      this.reindexTimerInterval = setInterval(() => {
+        if (!this.isViewOpen || this.reindexController.getState().kind !== "tracking") {
+          this.clearReindexTimer();
+          return;
+        }
+        if (timerEl instanceof HTMLElement) {
+          timerEl.setText(formatElapsed(Date.now() - startedAt));
+        }
+      }, 1000);
+    }
   }
 
   private renderContextBanner(): void {
@@ -334,7 +439,13 @@ export class OpsBrainView extends ItemView {
     const modeBar = el.createDiv({ cls: "opsbrain-mode-bar" });
     const evidenceBtn = modeBar.createEl("button", {
       text: "Search evidence",
-      cls: this.mode === "evidence_only" ? "mod-cta" : "",
+      cls:
+        this.mode === "evidence_only"
+          ? "opsbrain-mode-btn opsbrain-mode-btn-active"
+          : "opsbrain-mode-btn",
+      attr: {
+        "aria-pressed": this.mode === "evidence_only" ? "true" : "false",
+      },
     });
     evidenceBtn.disabled = isLoading;
     evidenceBtn.addEventListener("click", () => {
@@ -343,7 +454,13 @@ export class OpsBrainView extends ItemView {
 
     const answerBtn = modeBar.createEl("button", {
       text: "Ask OpsBrain",
-      cls: this.mode === "answer" ? "mod-cta" : "",
+      cls:
+        this.mode === "answer"
+          ? "opsbrain-mode-btn opsbrain-mode-btn-active"
+          : "opsbrain-mode-btn",
+      attr: {
+        "aria-pressed": this.mode === "answer" ? "true" : "false",
+      },
     });
     answerBtn.disabled = isLoading;
     answerBtn.addEventListener("click", () => {
@@ -403,7 +520,10 @@ export class OpsBrainView extends ItemView {
 
     if (this.queryState.kind === "loading") {
       const box = el.createDiv({ cls: "opsbrain-status-box" });
-      const head = box.createDiv({ cls: "opsbrain-inline-status" });
+      const head = box.createDiv({
+        cls: "opsbrain-inline-status",
+        attr: { role: "status", "aria-live": "polite" },
+      });
       const iconEl = head.createSpan({ cls: "opsbrain-badge-icon" });
       setIcon(iconEl, "clock");
       head.createSpan({
@@ -416,6 +536,7 @@ export class OpsBrainView extends ItemView {
       const timerEl = box.createEl("div", {
         cls: "opsbrain-timer",
         text: formatElapsed(Date.now() - this.queryState.startedAt),
+        attr: { "aria-hidden": "true", "aria-live": "off" },
       });
       this.clearLoadingTimer();
       const startedAt = this.queryState.startedAt;
@@ -442,7 +563,10 @@ export class OpsBrainView extends ItemView {
     if (this.queryState.kind === "error") {
       const failedRequest = this.queryState.request;
       const box = el.createDiv({ cls: "opsbrain-status-box opsbrain-error" });
-      const head = box.createDiv({ cls: "opsbrain-inline-status" });
+      const head = box.createDiv({
+        cls: "opsbrain-inline-status",
+        attr: { role: "status", "aria-live": "polite" },
+      });
       const iconEl = head.createSpan({ cls: "opsbrain-badge-icon" });
       setIcon(iconEl, "x-circle");
       head.createSpan({ text: "Request failed" });
@@ -465,12 +589,15 @@ export class OpsBrainView extends ItemView {
     if (this.queryState.kind === "abstained") {
       const { response, request: submittedRequest } = this.queryState;
       const box = el.createDiv({ cls: "opsbrain-status-box opsbrain-abstained" });
-      const head = box.createDiv({ cls: "opsbrain-inline-status" });
+      const head = box.createDiv({
+        cls: "opsbrain-inline-status",
+        attr: { role: "status", "aria-live": "polite" },
+      });
       const iconEl = head.createSpan({ cls: "opsbrain-badge-icon" });
       setIcon(iconEl, "alert-triangle");
-      head.createSpan({ text: "Chưa đủ bằng chứng để trả lời." });
+      head.createSpan({ text: "Insufficient evidence to answer safely." });
       box.createEl("p", {
-        text: `Reason: ${response.abstention_reason ?? "insufficient_evidence"}`,
+        text: formatAbstentionReason(response.abstention_reason),
       });
       const btns = box.createDiv({ cls: "opsbrain-mode-bar" });
       if (response.response_mode === "answer") {
@@ -514,7 +641,10 @@ export class OpsBrainView extends ItemView {
           err instanceof ContractValidationError
             ? err.message
             : "Invalid citation mapping in backend response.";
-        const box = el.createDiv({ cls: "opsbrain-status-box opsbrain-error" });
+        const box = el.createDiv({
+          cls: "opsbrain-status-box opsbrain-error",
+          attr: { role: "alert" },
+        });
         box.createEl("div", { cls: "opsbrain-label", text: "Blocked invalid answer" });
         box.createEl("p", { text: msg });
       }

@@ -79,9 +79,15 @@ export function renderAnswerWithCitationChips(
     });
     chip.addEventListener("click", () => {
       const cards = resultContainer.querySelectorAll(".opsbrain-card");
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       for (const card of Array.from(cards)) {
         if (card.getAttribute("data-citation-id") === citationId) {
-          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          card.scrollIntoView({
+            behavior: prefersReduced ? "auto" : "smooth",
+            block: "nearest",
+          });
           card.addClass("opsbrain-card-highlight");
           setTimeout(() => card.removeClass("opsbrain-card-highlight"), 1200);
           break;
@@ -123,7 +129,31 @@ export function renderEvidenceList(options: {
       cls: "opsbrain-card-title",
       text: `[${item.citation_id}] ${item.title}`,
     });
-    card.createEl("p", { cls: "opsbrain-excerpt", text: item.excerpt });
+    const isLongExcerpt =
+      item.excerpt.length > 260 || item.excerpt.split(/\r?\n/).length > 5;
+    const excerptEl = card.createEl("p", {
+      cls: isLongExcerpt
+        ? "opsbrain-excerpt opsbrain-excerpt-clamped"
+        : "opsbrain-excerpt",
+      text: item.excerpt,
+    });
+    if (isLongExcerpt) {
+      let expanded = false;
+      const toggleExcerptBtn = card.createEl("button", {
+        cls: "opsbrain-link-btn opsbrain-excerpt-toggle",
+        text: "Show more",
+        attr: { "aria-expanded": "false" },
+      });
+      toggleExcerptBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        excerptEl.toggleClass("opsbrain-excerpt-clamped", !expanded);
+        toggleExcerptBtn.setText(expanded ? "Show less" : "Show more");
+        toggleExcerptBtn.setAttribute(
+          "aria-expanded",
+          expanded ? "true" : "false",
+        );
+      });
+    }
 
     const footer = card.createDiv({ cls: "opsbrain-card-footer" });
     footer.createEl("span", {
