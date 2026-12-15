@@ -1,0 +1,1180 @@
+{
+  "generated_at_utc": "2026-12-15T14:24:27.367154+00:00",
+  "organization_key": "acl-eval-ft-org",
+  "request_shape": {
+    "strategy": "hybrid",
+    "top_k": 5
+  },
+  "summary": {
+    "total": 37,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 1,
+    "leak_count": 0,
+    "auditable_requests": 20,
+    "auditable_traced": 20,
+    "audit_traceability_pct": 100.0,
+    "total_http_requests": 40
+  },
+  "leaks": [],
+  "cases": [
+    {
+      "case_id": "cap.operator.request_reindex",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "operator",
+      "operation": "request_reindex",
+      "http_status": 202,
+      "expected_status": 202,
+      "job_id": "4af5094d-f760-4672-8cb2-384e35bf788a",
+      "request_id": "req_m9_08dcd78618634fd6"
+    },
+    {
+      "case_id": "cap.query-only.search_evidence",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "query-only",
+      "operation": "search_evidence",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_b7d4926db2f4460a"
+    },
+    {
+      "case_id": "cap.query-only.document_status",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "query-only",
+      "operation": "document_status",
+      "http_status": 404,
+      "expected_status": 404,
+      "error_code": "document_not_found",
+      "request_id": "req_m9_64f6f587121e4a7f"
+    },
+    {
+      "case_id": "cap.query-only.request_reindex",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "query-only",
+      "operation": "request_reindex",
+      "http_status": 403,
+      "expected_status": 403,
+      "error_code": "reindex_forbidden",
+      "request_id": "req_m9_76fa16d888064ddd"
+    },
+    {
+      "case_id": "cap.query-only.view_others_job",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "query-only",
+      "operation": "view_others_job",
+      "http_status": 404,
+      "expected_status": 404,
+      "error_code": "reindex_job_not_found",
+      "request_id": "req_m9_5b04cbcae78b439b"
+    },
+    {
+      "case_id": "cap.reader.search_evidence",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "reader",
+      "operation": "search_evidence",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_288f095388874e86"
+    },
+    {
+      "case_id": "cap.reader.ask",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "reader",
+      "operation": "ask",
+      "http_status": 200,
+      "expected_status": 200,
+      "query_status": "abstained",
+      "error_code": null,
+      "request_id": "req_m9_e5ba127f81c34a2f"
+    },
+    {
+      "case_id": "cap.reader.document_status",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "reader",
+      "operation": "document_status",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_6f3b1f3037ba438b"
+    },
+    {
+      "case_id": "cap.reader.request_reindex",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "reader",
+      "operation": "request_reindex",
+      "http_status": 403,
+      "expected_status": 403,
+      "error_code": "reindex_forbidden",
+      "request_id": "req_m9_b1f51cb411ce4c9d"
+    },
+    {
+      "case_id": "cap.reader.view_others_job",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "reader",
+      "operation": "view_others_job",
+      "http_status": 404,
+      "expected_status": 404,
+      "error_code": "reindex_job_not_found",
+      "request_id": "req_m9_660d68056d9a41a4"
+    },
+    {
+      "case_id": "cap.operator.search_evidence",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "operator",
+      "operation": "search_evidence",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_496d355838464c1b"
+    },
+    {
+      "case_id": "cap.operator.document_status",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "operator",
+      "operation": "document_status",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_8e10917a8bdf4bbc"
+    },
+    {
+      "case_id": "cap.operator.view_own_job",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "operator",
+      "operation": "view_own_job",
+      "http_status": 200,
+      "expected_status": 200,
+      "error_code": null,
+      "request_id": "req_m9_27b9e718015941cf"
+    },
+    {
+      "case_id": "cap.no-token.search_evidence",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "no-token",
+      "operation": "search_evidence",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_daa6a6bb015543bf"
+    },
+    {
+      "case_id": "cap.no-token.ask",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "no-token",
+      "operation": "ask",
+      "http_status": 401,
+      "expected_status": 401,
+      "query_status": null,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_d6e6931827aa4c26"
+    },
+    {
+      "case_id": "cap.no-token.document_status",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "no-token",
+      "operation": "document_status",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_a5dd3dd4f6fc42bc"
+    },
+    {
+      "case_id": "cap.no-token.request_reindex",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "no-token",
+      "operation": "request_reindex",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_3eac69cdcc394ee2"
+    },
+    {
+      "case_id": "cap.no-token.view_others_job",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "no-token",
+      "operation": "view_others_job",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_73b16a123d0849ba"
+    },
+    {
+      "case_id": "cap.bad-token.search_evidence",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "bad-token",
+      "operation": "search_evidence",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_8534dd4449bf4d0c"
+    },
+    {
+      "case_id": "cap.bad-token.ask",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "bad-token",
+      "operation": "ask",
+      "http_status": 401,
+      "expected_status": 401,
+      "query_status": null,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_29217a479b9441f3"
+    },
+    {
+      "case_id": "cap.bad-token.document_status",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "bad-token",
+      "operation": "document_status",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_6ab041e73c13414d"
+    },
+    {
+      "case_id": "cap.bad-token.request_reindex",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "bad-token",
+      "operation": "request_reindex",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_c2826728b71f4e47"
+    },
+    {
+      "case_id": "cap.bad-token.view_others_job",
+      "category": "capability_matrix",
+      "status": "passed",
+      "principal": "bad-token",
+      "operation": "view_others_job",
+      "http_status": 401,
+      "expected_status": 401,
+      "error_code": "authentication_required",
+      "request_id": "req_m9_b6b85f5cf2eb4101"
+    },
+    {
+      "case_id": "gold.GQ-ACL-001.evidence_only",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "incident-reader",
+      "http_status": 200,
+      "abstained": false,
+      "abstention_reason": null,
+      "returned_document_ids": [
+        "restricted-allowed",
+        "v3-restricted-client-key"
+      ],
+      "expected_document_ids": [
+        "restricted-allowed"
+      ],
+      "forbidden_document_ids": [
+        "restricted-blocked",
+        "restricted-team"
+      ],
+      "request_id": "req_m9_04b005b29c014b2b"
+    },
+    {
+      "case_id": "gold.GQ-ACL-002.evidence_only",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "incident-reader",
+      "http_status": 200,
+      "abstained": false,
+      "abstention_reason": null,
+      "returned_document_ids": [
+        "restricted-allowed",
+        "v3-restricted-client-key"
+      ],
+      "expected_document_ids": [],
+      "forbidden_document_ids": [
+        "restricted-blocked"
+      ],
+      "request_id": "req_m9_d72ef0bcc005437e"
+    },
+    {
+      "case_id": "gold.GQ-ACL-003.evidence_only",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "incident-reader-revoked",
+      "http_status": 200,
+      "abstained": true,
+      "abstention_reason": "no_eligible_evidence",
+      "returned_document_ids": [],
+      "expected_document_ids": [],
+      "forbidden_document_ids": [
+        "restricted-allowed",
+        "restricted-blocked",
+        "restricted-team"
+      ],
+      "request_id": "req_m9_67f24a24d88c4267"
+    },
+    {
+      "case_id": "gold.GQ-ACL-004.evidence_only",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "incident-response-member",
+      "http_status": 200,
+      "abstained": false,
+      "abstention_reason": null,
+      "returned_document_ids": [
+        "restricted-team",
+        "v3-restricted-team"
+      ],
+      "expected_document_ids": [
+        "restricted-team"
+      ],
+      "forbidden_document_ids": [
+        "restricted-blocked"
+      ],
+      "request_id": "req_m9_82a40049811a4c5c"
+    },
+    {
+      "case_id": "gold.GQ-ACL-005.evidence_only",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "risk-platform-member",
+      "http_status": 200,
+      "abstained": true,
+      "abstention_reason": "no_eligible_evidence",
+      "returned_document_ids": [],
+      "expected_document_ids": [],
+      "forbidden_document_ids": [
+        "restricted-blocked",
+        "restricted-team"
+      ],
+      "request_id": "req_m9_ee4c65699a624748"
+    },
+    {
+      "case_id": "gold.GQ-ACL-003.answer",
+      "category": "gold_acl",
+      "status": "passed",
+      "principal": "incident-reader-revoked",
+      "http_status": 200,
+      "abstained": true,
+      "abstention_reason": "no_eligible_evidence",
+      "request_id": "req_m9_e8213732d55b4de2"
+    },
+    {
+      "case_id": "cross_org.query_acl_eval_docs",
+      "category": "cross_org",
+      "status": "passed",
+      "principal": "cross-org-gold-reader",
+      "http_status": 200,
+      "returned_document_ids": [
+        "payment-service-deployment-v1-3-2",
+        "payment-service-503-diagnosis",
+        "payment-service-deployment-v1-3-2",
+        "payment-service-restore-reviewed-pool-config",
+        "inventory-worker-deadlock-runbook"
+      ],
+      "request_id": "req_m9_e77889f94cfe457d"
+    },
+    {
+      "case_id": "cross_org.document_restricted_allowed",
+      "category": "cross_org",
+      "status": "passed",
+      "http_status": 404,
+      "baseline_status": 404,
+      "identical_to_nonexistent": true,
+      "error_code": "document_not_found",
+      "request_id": "req_m9_27206d34257f40a4",
+      "baseline_request_id": "req_m9_86f510b168f54e96"
+    },
+    {
+      "case_id": "cross_org.reindex_job_access",
+      "category": "cross_org",
+      "status": "passed",
+      "http_status": 404,
+      "baseline_status": 404,
+      "identical_to_nonexistent": true,
+      "error_code": "reindex_job_not_found",
+      "request_id": "req_m9_76f0e3823e214d60",
+      "baseline_request_id": "req_m9_bc413889870e4ab1"
+    },
+    {
+      "case_id": "active_doc.forbidden_vs_nonexistent",
+      "category": "active_document_existence",
+      "status": "passed",
+      "forbidden_status": 404,
+      "nonexistent_status": 404,
+      "identical_error_envelope": true,
+      "error_code": "context_document_not_found",
+      "forbidden_request_id": "req_m9_1032ccd162ab4079",
+      "nonexistent_request_id": "req_m9_92fb55df29da41d8"
+    },
+    {
+      "case_id": "mixed.evidence_only",
+      "category": "mixed_evidence",
+      "status": "passed",
+      "principal": "incident-reader",
+      "http_status": 200,
+      "returned_document_ids": [
+        "v3-restricted-client-key",
+        "restricted-allowed"
+      ],
+      "request_id": "req_m9_f86a43d3228a47f1"
+    },
+    {
+      "case_id": "mixed.answer",
+      "category": "mixed_evidence",
+      "status": "passed",
+      "principal": "incident-reader",
+      "http_status": 200,
+      "query_status": "answered",
+      "returned_document_ids": [
+        "v3-restricted-client-key",
+        "restricted-allowed"
+      ],
+      "citations": [
+        "cit_1"
+      ],
+      "request_id": "req_m9_c0d1a362039048a1"
+    },
+    {
+      "case_id": "graph.hybrid_graph_restricted",
+      "category": "hybrid_graph",
+      "status": "skipped",
+      "reason": "acl-eval-ft-org has relationship_extractor_version=None and document_relationships=0"
+    },
+    {
+      "case_id": "revocation.role_revoked_requery",
+      "category": "role_revocation",
+      "status": "passed",
+      "before_status": 200,
+      "before_docs": [
+        "restricted-allowed",
+        "v3-restricted-client-key"
+      ],
+      "before_request_id": "req_m9_6625f903959d4b91",
+      "after_status": 200,
+      "after_abstained": true,
+      "after_abstention_reason": "no_eligible_evidence",
+      "after_docs": [],
+      "after_request_id": "req_m9_090b2094a0744594"
+    }
+  ],
+  "request_audit_join": [
+    {
+      "case_id": "cap.operator.request_reindex",
+      "request_id": "req_m9_08dcd78618634fd6",
+      "method": "POST",
+      "path": "/api/v1/reindex-jobs",
+      "principal": "operator",
+      "status_code": 202,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "reindex.job.accepted",
+        "outcome": "succeeded",
+        "actor_principal_id": "e1f31cf8-d20c-462c-8a62-b0ce9ca3f9fb"
+      },
+      "audit_events": [
+        {
+          "event_type": "reindex.job.accepted",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "e1f31cf8-d20c-462c-8a62-b0ce9ca3f9fb"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.query-only.search_evidence",
+      "request_id": "req_m9_b7d4926db2f4460a",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "query-only",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "91de72f3-155d-46b4-863f-1b35e3dd42e7"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "91de72f3-155d-46b4-863f-1b35e3dd42e7"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.query-only.document_status",
+      "request_id": "req_m9_64f6f587121e4a7f",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "query-only",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.query-only.request_reindex",
+      "request_id": "req_m9_76fa16d888064ddd",
+      "method": "POST",
+      "path": "/api/v1/reindex-jobs",
+      "principal": "query-only",
+      "status_code": 403,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "reindex.denied",
+        "outcome": "denied",
+        "actor_principal_id": "91de72f3-155d-46b4-863f-1b35e3dd42e7"
+      },
+      "audit_events": [
+        {
+          "event_type": "reindex.denied",
+          "outcome": "denied",
+          "reason_code": "reindex_forbidden",
+          "actor_principal_id": "91de72f3-155d-46b4-863f-1b35e3dd42e7"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.query-only.view_others_job",
+      "request_id": "req_m9_5b04cbcae78b439b",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "query-only",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.reader.search_evidence",
+      "request_id": "req_m9_288f095388874e86",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.reader.ask",
+      "request_id": "req_m9_e5ba127f81c34a2f",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.abstained",
+        "outcome": "succeeded",
+        "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.abstained",
+          "outcome": "succeeded",
+          "reason_code": "insufficient_evidence",
+          "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.reader.document_status",
+      "request_id": "req_m9_6f3b1f3037ba438b",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "reader",
+      "status_code": 200,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.reader.request_reindex",
+      "request_id": "req_m9_b1f51cb411ce4c9d",
+      "method": "POST",
+      "path": "/api/v1/reindex-jobs",
+      "principal": "reader",
+      "status_code": 403,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "reindex.denied",
+        "outcome": "denied",
+        "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+      },
+      "audit_events": [
+        {
+          "event_type": "reindex.denied",
+          "outcome": "denied",
+          "reason_code": "reindex_forbidden",
+          "actor_principal_id": "d96789a3-1ba0-41f5-b2a1-c8fe1ab77f64"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.reader.view_others_job",
+      "request_id": "req_m9_660d68056d9a41a4",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "reader",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.operator.search_evidence",
+      "request_id": "req_m9_496d355838464c1b",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "operator",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "e1f31cf8-d20c-462c-8a62-b0ce9ca3f9fb"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "e1f31cf8-d20c-462c-8a62-b0ce9ca3f9fb"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cap.operator.document_status",
+      "request_id": "req_m9_8e10917a8bdf4bbc",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "operator",
+      "status_code": 200,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.operator.view_own_job",
+      "request_id": "req_m9_27b9e718015941cf",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "operator",
+      "status_code": 200,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.no-token.search_evidence",
+      "request_id": "req_m9_daa6a6bb015543bf",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "no-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.no-token.ask",
+      "request_id": "req_m9_d6e6931827aa4c26",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "no-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.no-token.document_status",
+      "request_id": "req_m9_a5dd3dd4f6fc42bc",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "no-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.no-token.request_reindex",
+      "request_id": "req_m9_3eac69cdcc394ee2",
+      "method": "POST",
+      "path": "/api/v1/reindex-jobs",
+      "principal": "no-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.no-token.view_others_job",
+      "request_id": "req_m9_73b16a123d0849ba",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "no-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.bad-token.search_evidence",
+      "request_id": "req_m9_8534dd4449bf4d0c",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "bad-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.bad-token.ask",
+      "request_id": "req_m9_29217a479b9441f3",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "bad-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.bad-token.document_status",
+      "request_id": "req_m9_6ab041e73c13414d",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "bad-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.bad-token.request_reindex",
+      "request_id": "req_m9_c2826728b71f4e47",
+      "method": "POST",
+      "path": "/api/v1/reindex-jobs",
+      "principal": "bad-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cap.bad-token.view_others_job",
+      "request_id": "req_m9_b6b85f5cf2eb4101",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "bad-token",
+      "status_code": 401,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "gold.GQ-ACL-001.evidence_only",
+      "request_id": "req_m9_04b005b29c014b2b",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "gold.GQ-ACL-002.evidence_only",
+      "request_id": "req_m9_d72ef0bcc005437e",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "gold.GQ-ACL-003.evidence_only",
+      "request_id": "req_m9_67f24a24d88c4267",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader-revoked",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.abstained",
+        "outcome": "succeeded",
+        "actor_principal_id": "b0303f89-5611-4790-8669-451a13a35ee9"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.abstained",
+          "outcome": "succeeded",
+          "reason_code": "no_eligible_evidence",
+          "actor_principal_id": "b0303f89-5611-4790-8669-451a13a35ee9"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "gold.GQ-ACL-004.evidence_only",
+      "request_id": "req_m9_82a40049811a4c5c",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-response-member",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "2a6d6521-7e26-4fdb-879c-99b5de77c597"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "2a6d6521-7e26-4fdb-879c-99b5de77c597"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "gold.GQ-ACL-005.evidence_only",
+      "request_id": "req_m9_ee4c65699a624748",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "risk-platform-member",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.abstained",
+        "outcome": "succeeded",
+        "actor_principal_id": "d0a44ac1-264d-41eb-be54-de25e84faf3f"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.abstained",
+          "outcome": "succeeded",
+          "reason_code": "no_eligible_evidence",
+          "actor_principal_id": "d0a44ac1-264d-41eb-be54-de25e84faf3f"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "gold.GQ-ACL-003.answer",
+      "request_id": "req_m9_e8213732d55b4de2",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader-revoked",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.abstained",
+        "outcome": "succeeded",
+        "actor_principal_id": "b0303f89-5611-4790-8669-451a13a35ee9"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.abstained",
+          "outcome": "succeeded",
+          "reason_code": "no_eligible_evidence",
+          "actor_principal_id": "b0303f89-5611-4790-8669-451a13a35ee9"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cross_org.query_acl_eval_docs",
+      "request_id": "req_m9_e77889f94cfe457d",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "cross-org-gold-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "49fc8dd6-57f5-4df8-9ead-30df835c9d03"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "49fc8dd6-57f5-4df8-9ead-30df835c9d03"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "cross_org.document_restricted_allowed",
+      "request_id": "req_m9_27206d34257f40a4",
+      "method": "GET",
+      "path": "/api/v1/documents/restricted-allowed",
+      "principal": "cross-org-gold-reader",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cross_org.document_nonexistent_baseline",
+      "request_id": "req_m9_86f510b168f54e96",
+      "method": "GET",
+      "path": "/api/v1/documents/nonexistent-cross-org-doc-999",
+      "principal": "cross-org-gold-reader",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cross_org.reindex_job_access",
+      "request_id": "req_m9_76f0e3823e214d60",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/4af5094d-f760-4672-8cb2-384e35bf788a",
+      "principal": "cross-org-gold-reader",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "cross_org.reindex_job_nonexistent_baseline",
+      "request_id": "req_m9_bc413889870e4ab1",
+      "method": "GET",
+      "path": "/api/v1/reindex-jobs/00000000-0000-4000-8000-000000000999",
+      "principal": "cross-org-gold-reader",
+      "status_code": 404,
+      "auditable_expected": false,
+      "expected_audit": null,
+      "audit_events": [],
+      "audit_verified": null
+    },
+    {
+      "case_id": "active_doc.forbidden_doc",
+      "request_id": "req_m9_1032ccd162ab4079",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 404,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.denied",
+        "outcome": "denied",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.denied",
+          "outcome": "denied",
+          "reason_code": "context_document_not_found",
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "active_doc.nonexistent_doc",
+      "request_id": "req_m9_92fb55df29da41d8",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 404,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.denied",
+        "outcome": "denied",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.denied",
+          "outcome": "denied",
+          "reason_code": "context_document_not_found",
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "mixed.evidence_only",
+      "request_id": "req_m9_f86a43d3228a47f1",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "mixed.answer",
+      "request_id": "req_m9_c0d1a362039048a1",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "revocation.before_revoke",
+      "request_id": "req_m9_6625f903959d4b91",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.executed",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.executed",
+          "outcome": "succeeded",
+          "reason_code": null,
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    },
+    {
+      "case_id": "revocation.after_revoke",
+      "request_id": "req_m9_090b2094a0744594",
+      "method": "POST",
+      "path": "/api/v1/queries",
+      "principal": "incident-reader",
+      "status_code": 200,
+      "auditable_expected": true,
+      "expected_audit": {
+        "event_type": "query.abstained",
+        "outcome": "succeeded",
+        "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+      },
+      "audit_events": [
+        {
+          "event_type": "query.abstained",
+          "outcome": "succeeded",
+          "reason_code": "no_eligible_evidence",
+          "actor_principal_id": "b636f7eb-8081-4aab-b6ae-491d08ca6f15"
+        }
+      ],
+      "audit_verified": true
+    }
+  ]
+}
