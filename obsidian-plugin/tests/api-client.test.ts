@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { OpsBrainApiClient, OpsBrainApiError } from "../src/api-client.ts";
+import {
+  hasApiOriginChanged,
+  OpsBrainApiClient,
+  OpsBrainApiError,
+} from "../src/api-client.ts";
 import type { HttpRequest, HttpResponse } from "../src/api-client.ts";
 import type { QueryRequest } from "../src/types.ts";
 
@@ -224,5 +228,114 @@ test("rejects response whose response_mode mismatches request.response_mode", as
   await assert.rejects(
     () => client.query(SAMPLE_REQUEST),
     (err: unknown) => err instanceof OpsBrainApiError && err.kind === "contract",
+  );
+});
+
+test("getDocumentState fetches GET /api/v1/documents/{id} and maps 404", async () => {
+  let capturedUrl = "";
+  let capturedMethod = "";
+  const client = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async (req) => {
+      capturedUrl = req.url;
+      capturedMethod = req.method;
+      return {
+        status: 200,
+        text: JSON.stringify({
+          request_id: "req_doc",
+          document: {
+            document_id: "order-api-pool-saturation-alert",
+            document_type: "alert",
+            title: "Alert",
+            document_status: "active",
+            review_state: "approved",
+            current_version: 2,
+            retrieval_eligible: true,
+            ineligibility_reasons: [],
+            query_ready: true,
+            index_status: "ready",
+            latest_ingestion_job_id: null,
+          },
+        }),
+      };
+    },
+  });
+
+  const res = await client.getDocumentState("order-api-pool-saturation-alert");
+  assert.equal(capturedMethod, "GET");
+  assert.equal(
+    capturedUrl,
+    "http://127.0.0.1:8000/api/v1/documents/order-api-pool-saturation-alert",
+  );
+  assert.equal(res.document.query_ready, true);
+
+  const notFoundClient = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async () => ({
+      status: 404,
+      text: JSON.stringify({ detail: "document_not_found" }),
+    }),
+  });
+
+  await assert.rejects(
+    () => notFoundClient.getDocumentState("missing-doc"),
+    (err: unknown) =>
+      err instanceof OpsBrainApiError &&
+      err.kind === "not_found" &&
+      err.status === 404,
+  );
+
+  const mismatchClient = new OpsBrainApiClient({
+    baseUrl: "http://127.0.0.1:8000",
+    token: "secret-token",
+    transport: async () => ({
+      status: 200,
+      text: JSON.stringify({
+        request_id: "req_mismatch",
+        document: {
+          document_id: "different-doc",
+          document_type: "alert",
+          title: "Alert",
+          document_status: "active",
+          review_state: "approved",
+          current_version: 1,
+          retrieval_eligible: true,
+          ineligibility_reasons: [],
+          query_ready: true,
+          index_status: "ready",
+          latest_ingestion_job_id: null,
+        },
+      }),
+    }),
+  });
+
+  await assert.rejects(
+    () => mismatchClient.getDocumentState("requested-doc"),
+    (err: unknown) => err instanceof OpsBrainApiError && err.kind === "contract",
+  );
+});
+
+test("hasApiOriginChanged detects scheme, host, or port changes", () => {
+  assert.equal(
+    hasApiOriginChanged("http://127.0.0.1:8000", "http://127.0.0.1:8000/"),
+    false,
+  );
+  assert.equal(
+    hasApiOriginChanged("http://127.0.0.1:8000/v1", "http://127.0.0.1:8000/v2"),
+    false,
+  );
+  assert.equal(
+    hasApiOriginChanged("https://old.invalid", "https://new.invalid"),
+    true,
+  );
+  assert.equal(
+    hasApiOriginChanged("http://127.0.0.1:8000", "http://127.0.0.1:18000"),
+    true,
+  );
+  assert.equal(
+    hasApiOriginChanged("http://127.0.0.1:8000", "https://127.0.0.1:8000"),
+    true,
   );
 });

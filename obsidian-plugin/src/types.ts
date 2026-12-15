@@ -46,6 +46,32 @@ export interface QueryConfigurationSummary {
   generator_model?: string | null;
 }
 
+export type DocumentIndexStatus =
+  | "not_eligible"
+  | "pending"
+  | "ready"
+  | "stale"
+  | "failed";
+
+export interface DocumentState {
+  document_id: string;
+  document_type: string;
+  title: string;
+  document_status: string;
+  review_state: string;
+  current_version: number;
+  retrieval_eligible: boolean;
+  ineligibility_reasons: string[];
+  query_ready: boolean;
+  index_status: DocumentIndexStatus;
+  latest_ingestion_job_id: string | null;
+}
+
+export interface DocumentStateResponse {
+  request_id: string;
+  document: DocumentState;
+}
+
 export interface QueryResponse {
   request_id: string;
   query_id: string;

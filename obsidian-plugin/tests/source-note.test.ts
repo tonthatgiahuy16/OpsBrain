@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  findExcerptLineNumber,
   parseSourceUri,
   resolveSourceNoteTarget,
   verifySourceDocumentId,
@@ -67,4 +68,36 @@ test("A13: verifies frontmatter document_id matches expected citation document_i
 
   const missing = verifySourceDocumentId("expected-doc", undefined);
   assert.equal(missing.ok, false);
+});
+
+test("findExcerptLineNumber locates exact, CRLF, and truncated excerpts", () => {
+  const noteContent = [
+    "---",
+    "document_id: order-api-alert",
+    "---",
+    "",
+    "# Summary",
+    "Early-warning alert fired when pool utilization exceeds 85% for 5 minutes.",
+    "",
+    "## Action",
+    "Inspect db_pool_checkout_wait_seconds p95.",
+  ].join("\r\n");
+
+  assert.equal(
+    findExcerptLineNumber(
+      noteContent,
+      "Early-warning alert fired when pool utilization exceeds 85% for 5 minutes.",
+    ),
+    5,
+  );
+
+  assert.equal(
+    findExcerptLineNumber(
+      noteContent,
+      "Inspect db_pool_checkout_wait_seconds p95.\nExtra trailing line not in file",
+    ),
+    8,
+  );
+
+  assert.equal(findExcerptLineNumber(noteContent, "Non-existent text"), null);
 });
