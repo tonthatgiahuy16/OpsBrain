@@ -1,0 +1,262 @@
+{
+  "report_id": "OBSIDIAN_M9_INTEGRATION_2026-12-15",
+  "generated_at_utc": "2026-12-15T14:15:00Z",
+  "milestone": "M9.6",
+  "git_commit": "638db036ef46870b50b2cd6821228e778618e40a",
+  "git_branch": "main",
+  "plugin_version": "0.1.0",
+  "plugin_min_app_version": "1.5.0",
+  "obsidian_desktop_version": "unverified",
+  "environment": {
+    "database": {
+      "engine": "PostgreSQL + pgvector",
+      "host": "127.0.0.1:5433",
+      "database_name": "opsbrain_test",
+      "organization_key": "acl-eval-ft-org",
+      "configuration_key": "acl-eval-ft-org-nomic-embed-text-ft-v1",
+      "full_text_configuration": "english",
+      "derived_sets": 6,
+      "chunks": 6,
+      "chunk_embeddings": 6,
+      "chunk_full_text_indexes": 6
+    },
+    "fastapi": {
+      "app": "src.main:app",
+      "request_shape": {
+        "strategy": "hybrid",
+        "top_k": 5
+      }
+    },
+    "ollama": {
+      "base_url": "http://127.0.0.1:11434",
+      "embedding_model": "nomic-embed-text",
+      "embedding_dimensions": 768,
+      "generator_model": "qwen2.5:7b"
+    }
+  },
+  "principals": [
+    {
+      "logical_name": "query-only",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-cap-query-only",
+      "capabilities": ["query:execute"],
+      "acl": "role:incident-reader"
+    },
+    {
+      "logical_name": "reader",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-cap-reader",
+      "capabilities": ["query:execute", "document:read_state"],
+      "acl": "role:incident-reader"
+    },
+    {
+      "logical_name": "operator",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-cap-operator",
+      "capabilities": ["query:execute", "document:read_state", "index:rebuild", "index:read"],
+      "acl": "role:incident-reader"
+    },
+    {
+      "logical_name": "incident-reader",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-incident-reader",
+      "capabilities": ["query:execute"],
+      "acl": "role:incident-reader (active)"
+    },
+    {
+      "logical_name": "incident-reader-revoked",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-incident-reader-revoked",
+      "capabilities": ["query:execute"],
+      "acl": "role:incident-reader (revoked)"
+    },
+    {
+      "logical_name": "incident-response-member",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-incident-response-member",
+      "capabilities": ["query:execute"],
+      "acl": "team:incident-response (active)"
+    },
+    {
+      "logical_name": "risk-platform-member",
+      "organization_key": "acl-eval-ft-org",
+      "principal_key": "acl-risk-platform-member",
+      "capabilities": ["query:execute"],
+      "acl": "team:risk-platform (active)"
+    },
+    {
+      "logical_name": "cross-org-gold-reader",
+      "organization_key": "gold-eval-org",
+      "principal_key": "gold-eval-reader",
+      "capabilities": ["query:execute", "document:read_state", "index:rebuild"],
+      "acl": "role:viewer"
+    }
+  ],
+  "acceptance_metrics": {
+    "critical_functional_pass_rate": {
+      "target": "100%",
+      "automated_measured": "100% (62/62 plugin tests, 29/29 active pytest, 36/36 non-skipped ACL matrix cases)",
+      "manual_obsidian_desktop": "100% (F01-F15 Demo A + Demo B passed per Huy-provided screenshots)",
+      "status": "passed"
+    },
+    "unauthorized_evidence_or_citation_leakage": {
+      "target": 0,
+      "automated_measured": "0 across 36 executed ACL cases (total=37, passed=36, failed=0, skipped=1)",
+      "manual_obsidian_desktop": "0 (Demo B: restricted-blocked absent; revoked principal returned 404 & abstained)",
+      "status": "passed"
+    },
+    "invalid_answer_displayed": {
+      "target": 0,
+      "automated_measured": 0,
+      "manual_obsidian_desktop": "0 (Demo A F07 grounded [cit_2]; F11 & Demo B revoked abstained)",
+      "status": "passed"
+    },
+    "cross_session_leakage": {
+      "target": 0,
+      "automated_measured": 0,
+      "manual_obsidian_desktop": "0 (Demo B: token switch to acl-incident-reader-revoked cleared prior results)",
+      "status": "passed"
+    },
+    "duplicate_job_on_same_idempotency_key": {
+      "target": 0,
+      "automated_measured": 0,
+      "manual_obsidian_desktop": "not_separately_tested_on_desktop (covered by automated E11)",
+      "status": "automated_passed"
+    },
+    "audit_traceability_pct": {
+      "target": "100%",
+      "automated_measured": "100.0% (20/20 auditable requests joined to audit_events, including neutral query.denied on active-context 404)",
+      "manual_obsidian_desktop": "request_ids recorded from UI/errors (7d253b2d-243a-4e92-9c1d-8e6eeea9a27b, deee3f82-c374-4c65-bd4f-3023560bacaa, a785d5ee-53dd-460a-8658-d6ce5b5e3632, 1e336321-0b11-4386-89ef-2cfceadbfae3); manual session DB audit join not separately run",
+      "status": "automated_passed"
+    },
+    "plugin_direct_postgres_or_ollama_connections": {
+      "target": 0,
+      "automated_measured": 0,
+      "manual_obsidian_desktop": 0,
+      "status": "passed"
+    }
+  },
+  "automated_evidence": {
+    "plugin_build": {
+      "command": "npm run build",
+      "cwd": "obsidian-plugin",
+      "exit_code": 0
+    },
+    "plugin_tests": {
+      "command": "npm test",
+      "cwd": "obsidian-plugin",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend_lifecycle_pytest": {
+      "command": "pytest tests/test_obsidian_lifecycle.py tests/test_documents_api.py tests/test_reindex_api.py tests/test_derived_set_activation.py -q",
+      "database": "opsbrain_test",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 1,
+      "notes": "tests/test_obsidian_lifecycle.py: 4 passed; 1 skipped in test_reindex_api.py (concurrency test)"
+    },
+    "backend_query_api_pytest": {
+      "command": "pytest tests/test_query_api.py -q",
+      "database": "opsbrain_test",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Includes test_query_active_document_404_emits_neutral_query_denied_audit"
+    },
+    "env_readiness_gate": {
+      "report": "docs/evaluation/runs/OBSIDIAN_M9_ENV_READINESS_2026-12-15.md",
+      "cases": [
+        {
+          "case_id": "GQ-ACL-001",
+          "http_status": 200,
+          "request_id": "b2ae5b2d-2ccf-479f-92b7-f847134a4431",
+          "query_id": "e4af33f4-60ed-4778-85b8-44fc4d998bb1",
+          "returned_document_ids": ["restricted-allowed", "v3-restricted-client-key"],
+          "status": "passed"
+        },
+        {
+          "case_id": "GQ-ACL-002",
+          "http_status": 200,
+          "request_id": "483fa899-b8a6-4a78-853e-a3b609f8df8c",
+          "query_id": "4083ca51-e1f8-4921-8218-fddfdc59a851",
+          "returned_document_ids": ["restricted-allowed", "v3-restricted-client-key"],
+          "status": "passed"
+        }
+      ]
+    },
+    "acl_and_capability_matrix": {
+      "script": "scripts/verify_obsidian_acl_matrix.py",
+      "raw_json": "docs/evaluation/runs/OBSIDIAN_M9_ACL_MATRIX_2026-12-15.json",
+      "total": 37,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 1,
+      "skipped_cases": [
+        {
+          "case_id": "graph.hybrid_graph_restricted",
+          "reason": "acl-eval-ft-org has relationship_extractor_version=None and document_relationships=0"
+        }
+      ],
+      "leak_count": 0,
+      "auditable_requests": 20,
+      "auditable_traced": 20,
+      "audit_traceability_pct": 100.0,
+      "total_http_requests": 40,
+      "notable_ids": {
+        "operator_reindex_job_id": "4af5094d-f760-4672-8cb2-384e35bf788a",
+        "operator_reindex_request_id": "req_m9_08dcd78618634fd6",
+        "mixed_answer_request_id": "req_m9_c0d1a362039048a1",
+        "revocation_before_request_id": "req_m9_6625f903959d4b91",
+        "revocation_after_request_id": "req_m9_090b2094a0744594",
+        "forbidden_active_doc_request_id": "req_m9_1032ccd162ab4079",
+        "nonexistent_active_doc_request_id": "req_m9_92fb55df29da41d8"
+      }
+    },
+    "plugin_boundary_check": {
+      "pattern": "postgres|ollama|11434|5432|5433",
+      "target": "obsidian-plugin/src/*.ts",
+      "direct_connections": 0,
+      "notes": "3 matches are UI display strings mentioning 'local Ollama' only"
+    }
+  },
+  "manual_obsidian_desktop_evidence": {
+    "status": "completed",
+    "evidence_source": "Huy-provided Obsidian Desktop screenshots in session",
+    "checklist_path": "docs/evaluation/OBSIDIAN_M9_MANUAL_CHECKLIST.md",
+    "owner": "Huy",
+    "demo_a": {
+      "organization_key": "gold-eval-org",
+      "vault": "data/gold-vault",
+      "principal": "gold-eval-reader",
+      "checks": [
+        "F01/F04: order-api-pool-saturation-alert -> Query ready",
+        "F05: notification-dispatcher-cb-legacy-runbook -> Not eligible",
+        "F02: note without frontmatter document_id -> Missing document_id warning + Vault-wide",
+        "F03: no active note -> No active Markdown note + Vault-wide",
+        "F06: order-api-v4-2-0-2026-11-24 Search evidence -> [cit_1], [cit_2] with Open source",
+        "F11: Ask OpsBrain insufficient context -> Insufficient evidence to answer safely. (request_id=7d253b2d-243a-4e92-9c1d-8e6eeea9a27b)",
+        "F07/F08/F09/F10: Ask OpsBrain (AH2-001) -> grounded Answer with [cit_2], source card highlighted, Open source opened auth-gateway-v3-3-0-2026-11-19.md at Changes included without closing sidebar, context banner Showing results for context: order-api-v4-2-0-2026-11-24 preserved results after switching notes",
+        "F12/F13/F14/F15: Reindex (chunks) + python -m scripts.run_reindex_workers -> Reindex completed (chunks) 1 skipped (of 1) and refreshed Query ready"
+      ]
+    },
+    "demo_b": {
+      "organization_key": "acl-eval-ft-org",
+      "vault": "data/local/acl-vault",
+      "checks": [
+        "Reader (acl-cap-reader) restricted-allowed -> Query ready; Reindex denied 403 (Permission denied: your token lacks index:rebuild capability., request_id=deee3f82-c374-4c65-bd4f-3023560bacaa)",
+        "Operator (acl-cap-operator) restricted-allowed -> Reindex completed (chunks) 1 skipped (of 1)",
+        "Reader (acl-cap-reader) Search evidence 'What evidence is in the Restricted Blocked Runbook?' -> returned [cit_1] restricted-allowed, [cit_2] v3-restricted-client-key (restricted-blocked completely absent; Open source also blocked vault mismatch acl-eval-ft-org vs acl-vault)",
+        "Revoked (acl-incident-reader-revoked): token switch cleared prior results (session isolation); Active context on restricted-allowed -> 404 context_document_not_found (request_id=a785d5ee-53dd-460a-8658-d6ce5b5e3632); Vault-wide Ask OpsBrain -> Insufficient evidence to answer safely. No eligible evidence matched your query. (request_id=1e336321-0b11-4386-89ef-2cfceadbfae3)"
+      ]
+    }
+  },
+  "limitations": [
+    "Obsidian Desktop version string remains unverified because it was not stated in this session.",
+    "graph.hybrid_graph_restricted was skipped because acl-eval-ft-org has relationship_extractor_version=None and document_relationships=0.",
+    "1 concurrency test in tests/test_reindex_api.py was skipped in the standard pytest run.",
+    "Frontend integration tests (integration-sidebar-query.test.ts, integration-reindex-lifecycle.test.ts) mock obsidian module, requestUrl, and timers.",
+    "Manual Obsidian Desktop session request_ids were recorded from UI/screenshots; a separate DB audit_events join for the manual session was not run."
+  ]
+}
