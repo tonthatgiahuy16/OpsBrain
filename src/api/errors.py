@@ -47,18 +47,21 @@ _ERROR_MESSAGES: dict[str, str] = {
 }
 
 
+def normalize_request_id(header_value: str | None) -> str:
+    """Validate an incoming X-Request-Id header or generate a fresh UUID."""
+    if header_value and _SAFE_REQUEST_ID_PATTERN.fullmatch(header_value):
+        return header_value
+    return str(uuid4())
+
+
 def resolve_request_id(request: Request) -> str:
     """Return existing request_id from request.state, header, or generate one."""
     existing = getattr(request.state, "request_id", None)
     if isinstance(existing, str) and existing:
         return existing
-    header_value = request.headers.get("X-Request-Id", "")
-    if header_value and _SAFE_REQUEST_ID_PATTERN.fullmatch(header_value):
-        request.state.request_id = header_value
-        return header_value
-    generated = str(uuid4())
-    request.state.request_id = generated
-    return generated
+    resolved = normalize_request_id(request.headers.get("X-Request-Id", ""))
+    request.state.request_id = resolved
+    return resolved
 
 
 def _format_loc(loc: tuple[Any, ...]) -> str:
@@ -180,7 +183,19 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception):
         request_id = resolve_request_id(request)
-        logger.exception("Unhandled exception [request_id=%s]", request_id)
+        # Never log raw exception messages or tracebacks on unhandled errors:
+        # driver/HTTP exceptions can carry credentials or SQL parameters.
+        logger.error(
+            "Unhandled exception [request_id=%s] exc_type=%s",
+            request_id,
+            type(exc).__name__,
+            extra={
+                "request_id": request_id,
+                "event": "unhandled_exception",
+                "error_code": "internal_error",
+                "exception_type": type(exc).__name__,
+            },
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=_error_payload(

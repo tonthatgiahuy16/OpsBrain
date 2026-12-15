@@ -10,6 +10,7 @@ import httpx
 
 from src.config import Settings, get_settings
 from src.retrieval.generation import _THOUSANDS_SEPARATOR, _identifier_tokens
+from src.retrieval.ollama_guard import ollama_inference_slot
 from src.retrieval.sufficiency import SufficiencyUnavailable
 
 
@@ -332,15 +333,16 @@ async def _post_plan(
     settings: Settings,
 ) -> object:
     try:
-        if http_client is None:
-            async with httpx.AsyncClient(
-                base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
-                timeout=settings.OLLAMA_VERIFIER_TIMEOUT_SECONDS,
-                trust_env=False,
-            ) as client:
-                response = await client.post("/api/generate", json=payload)
-        else:
-            response = await http_client.post("/api/generate", json=payload)
+        async with ollama_inference_slot():
+            if http_client is None:
+                async with httpx.AsyncClient(
+                    base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
+                    timeout=settings.OLLAMA_VERIFIER_TIMEOUT_SECONDS,
+                    trust_env=False,
+                ) as client:
+                    response = await client.post("/api/generate", json=payload)
+            else:
+                response = await http_client.post("/api/generate", json=payload)
         response.raise_for_status()
     except httpx.HTTPError as error:
         raise SufficiencyUnavailable("answer_plan_unavailable") from error

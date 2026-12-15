@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 import httpx
 
 from src.config import get_settings
+from src.retrieval.ollama_guard import ollama_inference_slot
 
 
 if TYPE_CHECKING:
@@ -293,15 +294,16 @@ async def generate_answer(
         prompt, model=configured_model, citation_ids=[item["citation_id"] for item in context],
     )
     try:
-        if http_client is None:
-            async with httpx.AsyncClient(
-                base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
-                timeout=settings.OLLAMA_GENERATION_TIMEOUT_SECONDS,
-                trust_env=False,
-            ) as client:
-                response = await client.post("/api/generate", json=payload)
-        else:
-            response = await http_client.post("/api/generate", json=payload)
+        async with ollama_inference_slot():
+            if http_client is None:
+                async with httpx.AsyncClient(
+                    base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
+                    timeout=settings.OLLAMA_GENERATION_TIMEOUT_SECONDS,
+                    trust_env=False,
+                ) as client:
+                    response = await client.post("/api/generate", json=payload)
+            else:
+                response = await http_client.post("/api/generate", json=payload)
         response.raise_for_status()
         body = response.json()
         decision = json.loads(body["response"])

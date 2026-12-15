@@ -44,6 +44,7 @@ Run the commands below from the repository root. The quick start brings up the A
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edit .env to replace the example database passwords before running beyond local dev.
 docker compose up -d --build --wait db
 docker compose up -d --build api
 docker compose ps
@@ -161,7 +162,7 @@ The test databases persist in the local Docker volume and can be reused on later
 - Answer generation can take tens of seconds per stage on CPU. Citation and identifier checks cannot prove that a passage supports every claim. Review the linked excerpts before acting on an answer.
 - Retrieval can return related material that does not answer the question. In the [M8 retrieval benchmark](docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md), all three strategies returned evidence on all 19 scored questions requiring abstention. The later answer-mode evaluation above measures a separate decision about whether the evidence supports an answer.
 - Results are specific to the synthetic corpus, permissions, models and configurations in each report. The [earlier graph evaluation](docs/evaluation/runs/GRAPH_M7_GOLD_V1_3_2026-12-09.md) showed a multi-hop gain on a smaller corpus.
-- The plugin is desktop-only. Production deployment, worker heartbeats, recovery from external side effects and backup/restore remain future work.
+- The plugin is desktop-only. Local prototype auth uses static token maps over loopback HTTP; production deployment, OIDC/TLS, worker heartbeats and external side-effect recovery remain future work. Backup/restore scripts and a local restore drill are documented in [the M10 release report](docs/evaluation/runs/OPS_BRAIN_M10_RELEASE_REPORT_2026-12-15.md).
 
 ## Documentation
 
@@ -169,6 +170,8 @@ The test databases persist in the local Docker volume and can be reused on later
 - [Minimal API contract](docs/contracts/minimal-api.md)
 - [Document frontmatter contract](docs/contracts/document-frontmatter.md)
 - [Storage schema contract](docs/contracts/storage-schema.md)
+- [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [M10 reliability & release report](docs/evaluation/runs/OPS_BRAIN_M10_RELEASE_REPORT_2026-12-15.md)
 - [Obsidian integration results](docs/evaluation/runs/OBSIDIAN_M9_INTEGRATION_2026-12-15.md)
 - [Evaluation datasets and reports](docs/evaluation/README.md)
 - [Script order and purpose](scripts/README.md)

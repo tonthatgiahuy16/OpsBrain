@@ -16,7 +16,7 @@ settings = get_settings()
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=(settings.LOG_LEVEL.upper() == "DEBUG"),
+    echo=settings.SQLALCHEMY_ECHO,
     pool_pre_ping=True,
 )
 
@@ -29,21 +29,55 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 # Workers process jobs for every organization and must not inherit the request
-# role.  The connection string is intentionally separate so production can
-# grant this role only the DML required by worker code, plus BYPASSRLS.
-worker_engine = create_async_engine(
-    settings.WORKER_DATABASE_URL,
-    echo=(settings.LOG_LEVEL.upper() == "DEBUG"),
-    pool_pre_ping=True,
-)
+# role.  The connection string is intentionally separate and lazily initialized
+# so the API process never needs or opens a BYPASSRLS worker connection.
+_worker_engine = None
+_worker_session_factory = None
 
-WorkerAsyncSessionLocal = async_sessionmaker(
-    bind=worker_engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autocommit=False,
-    autoflush=False,
-)
+
+def get_worker_engine():
+    """Lazily initialize and return the dedicated worker engine."""
+    global _worker_engine
+    if _worker_engine is None:
+        worker_url = get_settings().WORKER_DATABASE_URL
+        if not worker_url:
+            raise RuntimeError(
+                "WORKER_DATABASE_URL must be configured for worker sessions"
+            )
+        _worker_engine = create_async_engine(
+            worker_url,
+            echo=get_settings().SQLALCHEMY_ECHO,
+            pool_pre_ping=True,
+        )
+    return _worker_engine
+
+
+class _LazyWorkerEngineProxy:
+    """Proxy so tests/conftest can dispose worker_engine without API startup init."""
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_worker_engine(), name)
+
+    async def dispose(self) -> None:
+        if _worker_engine is not None:
+            await _worker_engine.dispose()
+
+
+worker_engine = _LazyWorkerEngineProxy()
+
+
+def WorkerAsyncSessionLocal() -> AsyncSession:
+    """Return a new AsyncSession bound to the dedicated worker engine."""
+    global _worker_session_factory
+    if _worker_session_factory is None:
+        _worker_session_factory = async_sessionmaker(
+            bind=get_worker_engine(),
+            class_=AsyncSession,
+            expire_on_commit=False,
+            autocommit=False,
+            autoflush=False,
+        )
+    return _worker_session_factory()
 
 NAMING_CONVENTION = {
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",
