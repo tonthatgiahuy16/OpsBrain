@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111315">
+  <title>OpsBrain — Technical Architecture &amp; Verification Brief</title>
+  <meta name="description" content="OpsBrain: an incident knowledge base that only answers from notes you are allowed to read. PostgreSQL Row-Level Security, pre-ranking ACL, strict citation validation, Obsidian thin client.">
+
+  <!-- Link preview (Zalo / LinkedIn / Facebook). Add og:image and og:url after deploying, e.g.:
+  <meta property="og:image" content="https://YOUR-DOMAIN/preview.png">
+  <meta property="og:url" content="https://YOUR-DOMAIN/">
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpsBrain — incident knowledge base with database-enforced access control">
+  <meta property="og:description" content="Local-first RAG for IT incidents: PostgreSQL RLS, pre-ranking ACL, strict citations, and abstention when evidence is missing. Built by Tôn Thất Gia Huy.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OpsBrain — incident knowledge base with database-enforced access control">
+  <meta name="twitter:description" content="Local-first RAG for IT incidents: PostgreSQL RLS, pre-ranking ACL, strict citations, and abstention when evidence is missing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111315'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%236EE7B7'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #111315;
+      --bg-elevated: #171A1E;
+      --bg-hover: rgba(255, 255, 255, 0.025);
+      --bg-code: #0B0D0F;
+      --rule: #262B31;
+      --rule-strong: #3C434C;
+      --ink: #F0F2F5;
+      --ink-2: #B8C0CA;
+      --ink-3: #9AA3AF;
+      --accent: #6EE7B7;
+      --accent-soft: rgba(110, 231, 183, 0.1);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.1);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.1);
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --measure: 980px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 3px;
+      transition: color 140ms ease, text-decoration-color 140ms ease;
+    }
+    a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .wrap { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Sticky masthead ---------- */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 19, 21, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      padding: 12px 0;
+      font-size: 14px;
+    }
+    .masthead-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+    }
+    .masthead-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 4px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .masthead-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .masthead-nav {
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .masthead-nav::-webkit-scrollbar { display: none; }
+    .masthead-nav a {
+      color: var(--ink-3);
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 4px;
+      border-bottom: 2px solid transparent;
+    }
+    .masthead-nav a:hover { color: var(--ink); }
+    .masthead-nav a.active { color: var(--ink); background: var(--bg-elevated); border-bottom-color: var(--accent); }
+
+    /* ---------- Document header ---------- */
+    .doc-header { padding: 56px 0 40px; border-bottom: 1px solid var(--rule); }
+
+    .doc-kicker {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      margin: 0 0 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .doc-header h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+      max-width: 800px;
+    }
+
+    .plain {
+      margin: 0 0 14px;
+      max-width: 740px;
+      font-size: 17.5px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .doc-abstract {
+      margin: 0 0 28px;
+      max-width: 740px;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+
+    .glossary {
+      margin: 0 0 32px;
+      padding: 16px 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 28px;
+    }
+    .glossary-title {
+      grid-column: 1 / -1;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin: 0;
+    }
+    .glossary div { min-width: 0; }
+    .glossary dt { font-weight: 600; font-size: 14px; color: var(--ink); }
+    .glossary dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent);
+    }
+    .meta-cell { padding: 14px 16px 14px 0; min-width: 0; }
+    .meta-cell + .meta-cell { padding-left: 16px; border-left: 1px solid var(--rule); }
+    .meta-key {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .meta-val { font-size: 14px; color: var(--ink); }
+
+    .action-links { margin-top: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-weight: 500;
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .btn-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 231, 183, 0.05); }
+    .btn-link-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+    .btn-link-primary:hover { background: var(--accent); border-color: var(--accent); color: #06281E; }
+
+    /* ---------- Sections ---------- */
+    #top { scroll-margin-top: 84px; }
+    section { padding: 52px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 56px; }
+
+    .sec-head { margin-bottom: 22px; }
+    .sec-num {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.45rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; max-width: 760px; }
+
+    .prose { max-width: 740px; color: var(--ink-2); }
+    .prose p { margin: 0 0 14px; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .constraint-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .constraint-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .constraint-card h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .constraint-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .compare-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .compare-panel.is-safe { border-color: rgba(110, 231, 183, 0.4); }
+    .compare-panel h3 { margin: 8px 0 8px; font-size: 15.5px; color: var(--ink); }
+    .compare-panel p { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+    .compare-panel ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+    .compare-panel li + li { margin-top: 5px; }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .case-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .case-panel h3 { margin: 8px 0 10px; font-size: 15.5px; color: var(--ink); }
+    .case-panel p { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+    .case-panel p:last-child { margin-bottom: 0; }
+
+    /* ---------- Demo ---------- */
+    .demo-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start; }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 20% 20%, rgba(110, 231, 183, 0.06), transparent 55%), var(--bg-code);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .demo-caption { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+    .video-standby { max-width: 390px; text-align: center; }
+    .play-ring {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-elevated);
+      display: inline-grid; place-items: center;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .video-standby strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 6px; }
+    .video-standby p { margin: 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.5; }
+
+    .chapter-list { border-top: 1px solid var(--rule); }
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      border-bottom: 1px solid var(--rule);
+      min-height: 44px;
+      padding: 12px 12px 12px 10px;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .chapter-btn:hover { background: var(--bg-hover); color: var(--ink); }
+    .chapter-btn[aria-selected="true"] { background: var(--bg-elevated); border-left-color: var(--accent); color: var(--ink); }
+    .chapter-btn[aria-selected="true"] .chapter-ts { color: var(--accent); }
+    .chapter-ts { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+    .chapter-title { font-size: 14.5px; font-weight: 500; }
+
+    .chapter-detail {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .chapter-detail ul { margin: 0; padding-left: 18px; }
+    .chapter-detail li + li { margin-top: 6px; }
+
+    /* ---------- Architecture ---------- */
+    .diagram-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
+    .diagram-tab {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      padding: 10px 0;
+      margin-bottom: -1px;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .diagram-tab:hover { color: var(--ink); }
+    .diagram-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+    /* Pipeline flow (responsive, replaces ASCII art) */
+    .flow { display: grid; margin: 0; padding: 0; list-style: none; }
+    .flow > * + * { position: relative; margin-top: 24px; }
+    .flow > * + *::before {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: -25px;
+      height: 24px;
+      border-left: 1px solid var(--rule-strong);
+    }
+    .flow-step {
+      background: var(--bg-elevated);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .flow-step.is-core { border-color: rgba(110, 231, 183, 0.4); }
+    .flow-title { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--ink); }
+    .flow-meta { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-3); }
+    .flow-list { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
+    .flow-list li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 4px 0; }
+    .flow-list li + li { border-top: 1px dashed var(--rule); }
+    .flow-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+    .pill {
+      display: inline-block;
+      max-width: 100%;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-2);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .pill-ok { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .pill-warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+    .pill-err { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+    /* Role & trade-off cards */
+    .roles, .tradeoffs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .role-card, .tradeoff-card { background: var(--bg-elevated); border: 1px solid var(--rule); border-radius: 4px; padding: 16px; min-width: 0; }
+    .tradeoff-card h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.35; color: var(--ink); }
+    .tradeoff-dl { margin: 0; display: grid; gap: 10px; }
+    .tradeoff-dl dt {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .tradeoff-dl dd { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .role-process { font-weight: 600; font-size: 15px; margin: 0 0 2px; }
+    .role-pg { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin: 0 0 12px; overflow-wrap: anywhere; }
+    .role-mode { margin: 0 0 10px; }
+    .role-desc { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+    /* ---------- Tables ---------- */
+    .table-scroll { overflow-x: auto; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+    th, td { padding: 12px 16px 12px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    tbody tr { transition: background-color 120ms ease; }
+    tbody tr:hover { background: var(--bg-hover); }
+    tr:last-child td { border-bottom: 0; }
+
+    .tag-ok, .tag-note {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.03em;
+      vertical-align: baseline;
+    }
+    .tag-ok { color: var(--accent); background: var(--accent-soft); }
+    .tag-note { color: var(--warn); background: var(--warn-soft); }
+    .nowrap { white-space: nowrap; }
+
+    /* ---------- Limitations ---------- */
+    .limit-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+    .limit-list li {
+      display: grid;
+      grid-template-columns: 44px 190px 1fr;
+      gap: 16px;
+      padding: 16px 8px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14.5px;
+      color: var(--ink-2);
+      transition: background-color 120ms ease;
+    }
+    .limit-list li:hover { background: var(--bg-hover); }
+    .limit-idx { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); padding-top: 2px; }
+    .limit-name { font-weight: 600; color: var(--ink); }
+
+    /* ---------- Contact ---------- */
+    .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      padding: 28px 0 52px;
+      font-size: 13px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ---------- Tablet / mobile ---------- */
+    @media (max-width: 820px) {
+      .wrap { padding: 0 18px; }
+      .doc-header { padding: 36px 0 32px; }
+      section { padding: 40px 0; }
+
+      .masthead-title { font-size: 12.5px; }
+
+      .glossary { grid-template-columns: 1fr; }
+
+      .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta-cell, .meta-cell + .meta-cell { padding: 14px 12px 14px 0; border-left: 0; border-top: 0; }
+      .meta-cell:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--rule); }
+      .meta-cell:nth-child(n+3) { border-top: 1px solid var(--rule); }
+
+      .compare-grid, .case-grid, .constraint-grid { grid-template-columns: 1fr; }
+
+      .demo-grid { grid-template-columns: 1fr; }
+      .flow-split, .roles, .tradeoffs { grid-template-columns: 1fr; }
+      .limit-list li { grid-template-columns: 1fr; gap: 6px; }
+
+      /* Tables become stacked cards */
+      .table-scroll { overflow-x: visible; border-top: 0; border-bottom: 0; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tbody tr {
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--bg-elevated);
+        padding: 4px 14px;
+        margin-bottom: 12px;
+      }
+      td { border-bottom: 1px dashed var(--rule); padding: 10px 0; }
+      tr:last-child td { border-bottom: 1px dashed var(--rule); }
+      td:last-child, tr:last-child td:last-child { border-bottom: 0; }
+      td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-3);
+        margin-bottom: 3px;
+      }
+      .nowrap { white-space: normal; }
+    }
+
+    @media (max-width: 420px) {
+      .chapter-btn { grid-template-columns: 1fr; gap: 2px; }
+      .btn-link { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="masthead-title" href="#top">
+        <span class="masthead-dot" aria-hidden="true"></span>
+        <span>opsbrain / technical-brief</span>
+      </a>
+      <nav class="masthead-nav" aria-label="Document sections">
+        <a href="#problem">01 Why ACL-First</a>
+        <a href="#demo">02 Demo</a>
+        <a href="#architecture">03 Architecture</a>
+        <a href="#security">04 Security</a>
+        <a href="#evidence">05 Failure Cases</a>
+        <a href="#upgrade">06 Upgrade Path</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <header class="doc-header">
+      <p class="doc-kicker">Architecture &amp; Verification Dossier &middot; Evidence updated 2026-12-16</p>
+      <h1>OpsBrain: an incident knowledge base that only answers from notes you are allowed to read.</h1>
+
+      <p class="plain">
+        When an IT incident hits, engineers dig through old runbooks and postmortems. OpsBrain lets them ask a question over those notes and get an answer with clickable citations. Access rules are enforced by the database itself, and when the evidence is not good enough, it says so instead of guessing.
+      </p>
+      <p class="doc-abstract">
+        Technically: a local-first system where PostgreSQL stores versioned Markdown notes and enforces Row-Level Security; FastAPI authorizes candidates before ranking and re-checks access after local Ollama inference; an Obsidian Desktop plugin acts strictly as a thin HTTP client.
+      </p>
+
+      <dl class="glossary" aria-label="Terms used on this page">
+        <p class="glossary-title">Terms on this page</p>
+        <div><dt>RLS (Row-Level Security)</dt><dd>With the API role and transaction identity set, PostgreSQL enforces row visibility alongside application checks.</dd></div>
+        <div><dt>ACL (access control)</dt><dd>The rules for who may read which note: organization, role, team, lifecycle, validity dates.</dd></div>
+        <div><dt>RAG</dt><dd>Retrieval-augmented generation: notes are retrieved before a language model drafts an answer.</dd></div>
+        <div><dt>RRF</dt><dd>Reciprocal Rank Fusion: merges vector and full-text rankings. Bounded graph expansion follows the hybrid seed.</dd></div>
+        <div><dt>Abstention</dt><dd>The system declines to answer when no authorized, supporting evidence remains.</dd></div>
+        <div><dt>Thin client</dt><dd>The Obsidian plugin handles UI state and a session token; it calls FastAPI for backend data and inference.</dd></div>
+      </dl>
+
+      <div class="meta-strip">
+        <div class="meta-cell">
+          <span class="meta-key">Author</span>
+          <span class="meta-val">Tôn Thất Gia Huy</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-key">Core Stack</span>
+          <span class="meta-val">Python 3.11, FastAPI, PG 16 + pgvector</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-key">Local Models</span>
+          <span class="meta-val">nomic-embed-text, qwen2.5:7b</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-key">Scope</span>
+          <span class="meta-val">Local Prototype (M1&ndash;M10)</span>
+        </div>
+      </div>
+
+      <div class="action-links">
+        <a class="btn-link btn-link-primary" href="https://github.com/tonthatgiahuy16/OpsBrain" target="_blank" rel="noopener noreferrer">
+          View Repository &nearr;
+        </a>
+        <a class="btn-link" href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/architecture/SYSTEM_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">
+          SYSTEM_ARCHITECTURE.md &nearr;
+        </a>
+        <a class="btn-link" href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/OPS_BRAIN_M10_RELEASE_REPORT_2026-12-15.md" target="_blank" rel="noopener noreferrer">
+          M10 Release Report &nearr;
+        </a>
+        <a class="btn-link" href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/CLEAN_START_2026-12-16.md" target="_blank" rel="noopener noreferrer">
+          Windows Clean-Start Evidence &nearr;
+        </a>
+      </div>
+    </header>
+
+    <section id="problem">
+      <div class="sec-head">
+        <span class="sec-num">01 / When Access Checks Are Late</span>
+        <h2>Authorization belongs inside retrieval, not after generation</h2>
+      </div>
+      <div class="prose">
+        <p>
+          If a system filters only the model's final output, restricted documents may already have influenced ranking or entered its context. Access can also change while a long-running answer is being generated.
+        </p>
+      </div>
+
+      <div class="constraint-grid" aria-label="Core design constraints">
+        <article class="constraint-card">
+          <h3>Constraint 1: Database-enforced ACL</h3>
+          <p>Restricted notes must never affect candidate scoring or prompt context; PostgreSQL RLS and pre-ranking filters enforce visibility before ranking.</p>
+        </article>
+        <article class="constraint-card">
+          <h3>Constraint 2: Local-only execution</h3>
+          <p>Incident notes stay on the local machine with zero cloud LLM APIs; embeddings and generation run on local CPU via Ollama.</p>
+        </article>
+        <article class="constraint-card">
+          <h3>Constraint 3: Rebuildable derived state</h3>
+          <p>PostgreSQL stores versioned Markdown as the system of record; chunks, embeddings, full-text rows, and graph edges can be rebuilt.</p>
+        </article>
+        <article class="constraint-card">
+          <h3>Constraint 4: Thin-client boundary</h3>
+          <p>Obsidian Desktop acts strictly as an HTTP client to FastAPI and never connects directly to PostgreSQL or Ollama.</p>
+        </article>
+      </div>
+
+      <div class="compare-grid" aria-label="Late filtering compared with OpsBrain authorization flow">
+        <article class="compare-panel">
+          <span class="pill pill-err">Post-generation filter (illustrative)</span>
+          <h3>Where late checks can expose information</h3>
+          <p><code>Query &rarr; Vector/FTS Top-K &rarr; Prompt &rarr; LLM &rarr; Filter output</code></p>
+          <ul>
+            <li>If restricted chunks enter token statistics or <code>top_k</code>, they can alter scores and displace authorized documents.</li>
+            <li>Unauthorized text can enter the model context before an output filter runs.</li>
+            <li>Without a later access check, a mid-request revocation can leave stale citations in the response.</li>
+          </ul>
+        </article>
+
+        <article class="compare-panel is-safe">
+          <span class="pill pill-ok">Pre-ranking ACL + Revalidation (OpsBrain)</span>
+          <h3>Database-enforced boundary before and after inference</h3>
+          <p><code>Auth + RLS &rarr; Filter before ranking &rarr; Ollama &rarr; New-tx recheck</code></p>
+          <ul>
+            <li>PostgreSQL RLS plus organization, role, team, lifecycle, and validity gates run before candidate scoring.</li>
+            <li>Forbidden or missing <code>active_document_id</code> returns an identical <code>404</code> with neutral <code>query.denied</code> audit.</li>
+            <li>After Ollama finishes, a fresh DB transaction re-verifies access and version before returning citations.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="sec-head">
+        <span class="sec-num">02 / Walkthrough</span>
+        <h2>Obsidian Desktop &amp; CLI Verification</h2>
+      </div>
+      <div class="demo-grid">
+        <div>
+          <div class="video-box" style="padding: 0; background: #000;">
+            <video id="walkthrough-video" controls preload="metadata" playsinline style="position: absolute; inset: 0; width: 100%; height: 100%; background: #000;">
+              <source src="https://github.com/tonthatgiahuy16/OpsBrain/releases/download/v0.1.0-m10/opsbrain-walkthrough.mp4" type="video/mp4">
+              <p>Your browser cannot play inline MP4 video.</p>
+            </video>
+          </div>
+          <p class="demo-caption">Animated reconstruction based on the <a href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/OBSIDIAN_M9_INTEGRATION_2026-12-15.md" target="_blank" rel="noopener noreferrer">recorded M9 desktop verification</a>; this is not a live screen recording. Timing is condensed. <a href="https://github.com/tonthatgiahuy16/OpsBrain/releases/download/v0.1.0-m10/opsbrain-walkthrough.mp4" target="_blank" rel="noopener noreferrer">Download the MP4</a> if inline playback fails.</p>
+        </div>
+
+        <div>
+          <div class="chapter-list" role="tablist" aria-label="Walkthrough chapters">
+            <button class="chapter-btn" role="tab" aria-selected="true" tabindex="0" aria-controls="ch-1" id="tab-ch-1" data-seek="7" type="button">
+              <span class="chapter-ts">00:07&ndash;00:32</span>
+              <span class="chapter-title">Demo A: Grounded citation &amp; source jump</span>
+            </button>
+            <button class="chapter-btn" role="tab" aria-selected="false" tabindex="-1" aria-controls="ch-2" id="tab-ch-2" data-seek="32" type="button">
+              <span class="chapter-ts">00:32&ndash;01:00</span>
+              <span class="chapter-title">Demo A: Abstention &amp; worker reindex</span>
+            </button>
+            <button class="chapter-btn" role="tab" aria-selected="false" tabindex="-1" aria-controls="ch-3" id="tab-ch-3" data-seek="60" type="button">
+              <span class="chapter-ts">01:00&ndash;01:46</span>
+              <span class="chapter-title">Demo B: Capability 403, ACL &amp; revocation</span>
+            </button>
+            <button class="chapter-btn" role="tab" aria-selected="false" tabindex="-1" aria-controls="ch-4" id="tab-ch-4" data-seek="106" type="button">
+              <span class="chapter-ts">01:46&ndash;02:13</span>
+              <span class="chapter-title">M10: Redacted logs &amp; restore drill</span>
+            </button>
+          </div>
+
+          <div class="chapter-detail" role="tabpanel" id="ch-1" aria-labelledby="tab-ch-1">
+            <ul>
+              <li>Open <code>auth-gateway-v3-3-0-2026-11-19.md</code> &rarr; <code>Query ready</code>.</li>
+              <li>Run <code>Ask OpsBrain</code> on <code>AH2-001</code> &rarr; grounded answer with <code>[cit_2]</code>.</li>
+              <li>Click chip to highlight card; <code>Open source</code> jumps to the excerpt line without closing the sidebar.</li>
+            </ul>
+          </div>
+          <div class="chapter-detail" role="tabpanel" id="ch-2" aria-labelledby="tab-ch-2" hidden>
+            <ul>
+              <li>Switch to deprecated runbook &rarr; <code>Not eligible</code>.</li>
+              <li>Insufficient context query &rarr; <code>Insufficient evidence to answer safely.</code> (<code>7d253b2d...</code>).</li>
+              <li>Submit <code>Reindex (chunks)</code>, run worker CLI &rarr; polls <code>queued &rarr; running &rarr; completed (1 skipped)</code>.</li>
+            </ul>
+          </div>
+          <div class="chapter-detail" role="tabpanel" id="ch-3" aria-labelledby="tab-ch-3" hidden>
+            <ul>
+              <li><code>acl-cap-reader</code> attempts <code>Reindex</code> &rarr; HTTP <code>403</code> (<code>deee3f82...</code>).</li>
+              <li>Querying <code>Restricted Blocked Runbook</code> never surfaces <code>restricted-blocked</code>.</li>
+              <li>Switch to <code>acl-incident-reader-revoked</code> &rarr; session cache clears; active context returns neutral <code>404</code> (<code>a785d5ee...</code>), vault-wide abstains (<code>1e336321...</code>).</li>
+            </ul>
+          </div>
+          <div class="chapter-detail" role="tabpanel" id="ch-4" aria-labelledby="tab-ch-4" hidden>
+            <ul>
+              <li>Trigger unhandled exception with fake DSN/Bearer token &rarr; JSON log masks secret.</li>
+              <li>Run <code>backup_opsbrain.py</code> and <code>restore_opsbrain.py --drop-after-verify</code> &rarr; all 4 RLS flags <code>True</code>, <code>restricted_without_ctx=0</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="sec-head">
+        <span class="sec-num">03 / Architecture</span>
+        <h2>Request Flow &amp; Least-Privilege Roles</h2>
+      </div>
+
+      <div class="diagram-tabs" role="tablist" aria-label="Architecture diagrams">
+        <button class="diagram-tab" role="tab" aria-selected="true" tabindex="0" aria-controls="arch-flow" id="tab-arch-flow" type="button">Query pipeline</button>
+        <button class="diagram-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="arch-roles" id="tab-arch-roles" type="button">Role isolation</button>
+        <button class="diagram-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="arch-tradeoffs" id="tab-arch-tradeoffs" type="button">Design trade-offs</button>
+      </div>
+
+      <div role="tabpanel" id="arch-flow" aria-labelledby="tab-arch-flow">
+        <ol class="flow">
+          <li class="flow-step">
+            <h3 class="flow-title">1. Obsidian thin client</h3>
+            <p class="flow-meta">In-memory token, talks to FastAPI only</p>
+            <ul class="flow-list">
+              <li><code>POST /api/v1/queries</code> <span class="pill">strategy=hybrid</span> <span class="pill">top_k=5</span></li>
+            </ul>
+          </li>
+
+          <li class="flow-step">
+            <h3 class="flow-title">2. FastAPI outer ASGI guard</h3>
+            <p class="flow-meta">Rejects or authorizes before any retrieval work</p>
+            <ul class="flow-list">
+              <li><span>Stream &gt; 1 MB (Content-Length or chunked)</span> <span class="pill pill-err">413 request_too_large</span></li>
+              <li><span>Auth + capability <code>query:execute</code> + transaction-local</span> <span class="pill pill-ok">RLS</span></li>
+              <li><span>Forbidden or missing <code>active_document_id</code> &rarr; audit <code>query.denied</code></span> <span class="pill pill-err">404 context_document_not_found</span></li>
+            </ul>
+          </li>
+
+          <li class="flow-step is-core">
+            <h3 class="flow-title">3. Authorized context &rarr; retrieval</h3>
+            <p class="flow-meta">The ACL runs before ranking, so restricted rows never enter scoring</p>
+            <ul class="flow-list">
+              <li><span>Ollama embed (bounded retry)</span></li>
+              <li><span>Pre-ranking ACL + lifecycle + temporal filter</span> <span class="pill pill-ok">before ranking</span></li>
+              <li><span>Reciprocal Rank Fusion</span> <span class="pill">k=60</span></li>
+            </ul>
+          </li>
+
+          <li class="flow-split">
+            <div class="flow-step">
+              <h3 class="flow-title">evidence_only</h3>
+              <ul class="flow-list">
+                <li><span>Write <code>query.executed</code> / <code>abstained</code></span></li>
+                <li><span class="pill pill-ok">200 OK</span></li>
+              </ul>
+            </div>
+            <div class="flow-step">
+              <h3 class="flow-title">answer</h3>
+              <ul class="flow-list">
+                <li><span>Ollama Planner v4 + Synthesis</span> <span class="pill">concurrency cap = 2</span></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="flow-step is-core">
+            <h3 class="flow-title">4. New DB transaction: revalidate</h3>
+            <p class="flow-meta">Access may have changed while the model was running</p>
+            <ul class="flow-list">
+              <li><span>Revalidate ACL, version &amp; DerivedSet</span></li>
+              <li><span>Strict citation validator</span></li>
+              <li><span>Write terminal audit</span> <span class="pill pill-ok">200 OK</span> <span class="pill pill-warn">or Abstain</span></li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div role="tabpanel" id="arch-roles" aria-labelledby="tab-arch-roles" hidden>
+        <div class="roles">
+          <div class="role-card">
+            <p class="role-process">FastAPI</p>
+            <p class="role-pg"><code>src/main.py</code> &middot; opsbrain_app</p>
+            <p class="role-mode"><span class="pill pill-ok">RLS enforced</span></p>
+            <p class="role-desc">Query, status, and job APIs. Never initializes <code>worker_engine</code>.</p>
+          </div>
+          <div class="role-card">
+            <p class="role-process">Workers</p>
+            <p class="role-pg"><code>run_*_workers.py</code> &middot; opsbrain_worker</p>
+            <p class="role-mode"><span class="pill pill-warn">BYPASSRLS, no DDL</span></p>
+            <p class="role-desc">Cross-organization chunk, embed, and FTS jobs.</p>
+          </div>
+          <div class="role-card">
+            <p class="role-process">Migrations &amp; backup CLI</p>
+            <p class="role-pg">opsbrain_owner</p>
+            <p class="role-mode"><span class="pill pill-warn">Owner</span></p>
+            <p class="role-desc">Alembic, <code>pg_dump</code>, <code>pg_restore</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="arch-tradeoffs" aria-labelledby="tab-arch-tradeoffs" hidden>
+        <div class="tradeoffs">
+          <article class="tradeoff-card">
+            <h3>PostgreSQL + pgvector + RLS</h3>
+            <dl class="tradeoff-dl">
+              <div>
+                <dt>Constraint</dt>
+                <dd>Pre-ranking ACL, versioned notes, and vector/FTS retrieval must stay transactionally consistent.</dd>
+              </div>
+              <div>
+                <dt>Decision</dt>
+                <dd>Keep source documents and derived indexes in one PostgreSQL 16 instance with RLS instead of a separate vector store.</dd>
+              </div>
+              <div>
+                <dt>Cost / Trade-off</dt>
+                <dd>This local prototype runs on a single PostgreSQL instance (horizontal or multi-node scaling has not been tested) and requires strict role separation (<code>opsbrain_worker</code> uses <code>BYPASSRLS</code> without DDL).</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="tradeoff-card">
+            <h3>Obsidian thin HTTP client</h3>
+            <dl class="tradeoff-dl">
+              <div>
+                <dt>Constraint</dt>
+                <dd>The prototype targets a Markdown-first workflow in Obsidian, while the client cannot hold database credentials or enforce ACLs.</dd>
+              </div>
+              <div>
+                <dt>Decision</dt>
+                <dd>Build a TypeScript sidebar plugin that talks only to FastAPI with a session-only Bearer token.</dd>
+              </div>
+              <div>
+                <dt>Cost / Trade-off</dt>
+                <dd>Desktop-only workflow with no multi-user web UI; all queries depend on the local FastAPI process running.</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="tradeoff-card">
+            <h3>Local CPU Ollama inference</h3>
+            <dl class="tradeoff-dl">
+              <div>
+                <dt>Constraint</dt>
+                <dd>Prototype incident data and evaluation must run locally with zero external API cost.</dd>
+              </div>
+              <div>
+                <dt>Decision</dt>
+                <dd>Run <code>nomic-embed-text</code> and <code>qwen2.5:7b</code> locally via Ollama with concurrency capped at 2.</dd>
+              </div>
+              <div>
+                <dt>Cost / Trade-off</dt>
+                <dd>High CPU latency (<code>hybrid_graph</code> API p50 ~129.8s) and occasional 7B planner false-negative abstentions (<code>AH4-003</code>, <code>AH4-004</code>).</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="sec-head">
+        <span class="sec-num">04 / Security</span>
+        <h2>Verified Controls &amp; M10 Hardening</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Control Surface</th>
+              <th>Implementation</th>
+              <th>Verification Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Active-context 404 audit</td>
+              <td data-label="Implementation"><code>src/api/queries.py</code> logs neutral <code>query.denied</code> before raising <code>404</code></td>
+              <td data-label="Verification"><span class="tag-ok">PASS</span> &middot; <code>tests/test_query_api.py</code> (<code>assert len(audits) == 2</code>)</td>
+            </tr>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Job replay ACL</td>
+              <td data-label="Implementation"><code>_visible_job_status</code> derives status solely from readable job items</td>
+              <td data-label="Verification"><span class="tag-ok">PASS</span> &middot; <code>tests/test_reindex_api.py</code></td>
+            </tr>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Error &amp; SQL log hygiene</td>
+              <td data-label="Implementation"><code>src/api/errors.py</code> drops raw tracebacks; <code>SensitiveDataFilter</code> masks DSNs/tokens; <code>SQLALCHEMY_ECHO=False</code></td>
+              <td data-label="Verification"><span class="tag-ok">PASS</span> &middot; <code>tests/test_m10_reliability.py</code></td>
+            </tr>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Stream DoS &amp; header reflection</td>
+              <td data-label="Implementation">Outer ASGI middleware enforces 1 MB stream cap and normalizes <code>X-Request-Id</code></td>
+              <td data-label="Verification"><span class="tag-ok">PASS</span> &middot; chunked 1,048,577-byte &amp; Bearer-header tests</td>
+            </tr>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Backup &amp; restore safety</td>
+              <td data-label="Implementation"><code>restore_opsbrain.py</code> validates <code>^[a-z][a-z0-9_]{0,62}$</code>, refuses existing DBs, passes <code>PGPASSWORD</code> via env</td>
+              <td data-label="Verification"><span class="tag-ok">PASS</span> &middot; live drill on <code>opsbrain_restore_drill_v2</code></td>
+            </tr>
+            <tr>
+              <td class="nowrap" data-label="Control surface">Container &amp; Compose</td>
+              <td data-label="Implementation">Non-root <code>appuser</code> in <code>Dockerfile</code>; <code>127.0.0.1</code> port binds &amp; <code>.env</code> required in <code>docker-compose.yml</code></td>
+              <td data-label="Verification"><span class="tag-ok">LOCAL RUN</span> &middot; <a href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/CLEAN_START_2026-12-16.md" target="_blank" rel="noopener noreferrer">Windows clean-start, 2026-12-16</a>; updated CI run not recorded here</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <div class="sec-head">
+        <span class="sec-num">05 / Concrete Failure &amp; Edge Cases</span>
+        <h2>Why metrics look the way they do in M8 runs</h2>
+      </div>
+      <div class="case-grid">
+        <article class="case-panel">
+          <span class="pill pill-warn">Retrieval trade-off &middot; M8 (65 queries, top_k=5)</span>
+          <h3>Observed <code>hybrid_graph</code> (0.772) vs. <code>vector</code> (0.823)</h3>
+          <p>
+            On the 65-question synthetic M8 run at <code>top_k=5</code>, graph expansion lowered overall document recall, although an earlier smaller evaluation showed a multi-hop gain. The reports do not establish one general cause for the difference.
+          </p>
+          <p>
+            <strong>Observed example (<code>AH3-002</code>):</strong> graph expansion promoted <code>order-api-grpc-pm-2026-11-09</code> into top-5, displacing the expected <code>order-api-pool-saturation-alert</code> document. See <a href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/M8_GOLD_V2_REPORT_2026-12-10_RERUN.md" target="_blank" rel="noopener noreferrer">M8 Report &nearr;</a> and <a href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/ANSWER_MODE_M8_CLOSURE_2026-12-14.md" target="_blank" rel="noopener noreferrer">M8 Closure &nearr;</a>.
+          </p>
+        </article>
+
+        <article class="case-panel">
+          <span class="pill pill-err">Abstention gate &middot; M8 Closure (qwen2.5:7b)</span>
+          <h3>How strict validators force real abstentions</h3>
+          <p>
+            <strong>Cross-citation anchor mismatch (<code>AH2-005</code>):</strong> <code>qwen2.5:7b</code> selected <code>cit_2</code> in the plan but copied the anchor string from <code>cit_1</code>. <code>_validate_anchor()</code> in <code>src/retrieval/answer_plan.py</code> rejected the plan (<code>backend_anchor_unsupported</code> / <code>answer_plan_invalid_anchor_value_not_standalone</code>), returning HTTP <code>200 abstained</code> instead of showing a misattributed citation.
+          </p>
+          <p>
+            <strong>Planner false-negative abstention (<code>AH4-003</code>, <code>AH4-004</code>):</strong> on Holdout v4, two answerable questions abstained as <code>model_unsupported</code> when the 7B planner judged excerpts insufficient. Those questions remained unanswered in this run.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="upgrade">
+      <div class="sec-head">
+        <span class="sec-num">06 / Production Upgrade Path</span>
+        <h2>Four components to swap before leaving localhost</h2>
+      </div>
+      <ul class="limit-list">
+        <li>
+          <span class="limit-idx">01</span>
+          <span class="limit-name">Auth &amp; Transport</span>
+          <span>Replace static <code>LOCAL_QUERY_TOKEN_MAP_JSON</code> over loopback HTTP with TLS termination and OIDC/JWT validation carrying token TTL and revocation checks.</span>
+        </li>
+        <li>
+          <span class="limit-idx">02</span>
+          <span class="limit-name">Inference Tier</span>
+          <span>Move <code>qwen2.5:7b</code> off CPU-only Ollama (<code>hybrid_graph</code> API p50 ~<code>129.8s</code>) to GPU-backed vLLM/Ollama serving and raise <code>OLLAMA_MAX_CONCURRENT_REQUESTS</code>.</span>
+        </li>
+        <li>
+          <span class="limit-idx">03</span>
+          <span class="limit-name">Worker Resilience</span>
+          <span>Add active worker heartbeats alongside lease fencing and external side-effect recovery hooks for long-running reindex queues.</span>
+        </li>
+        <li>
+          <span class="limit-idx">04</span>
+          <span class="limit-name">CI &amp; Repeatability</span>
+          <span>A <a href="https://github.com/tonthatgiahuy16/OpsBrain/blob/main/docs/evaluation/runs/CLEAN_START_2026-12-16.md" target="_blank" rel="noopener noreferrer">Windows clean-start</a> covered Compose, migrations, indexing, and one API answer. Verify the expanded <code>ci.yml</code> on GitHub Actions and repeat the setup after future changes; this run did not repeat the Obsidian Desktop UI flow.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section id="nav-end">
+      <div class="action-links" style="margin-top: 0;">
+        <!-- Replace #top with your absolute Portfolio V2 URL once deployed, e.g. https://YOUR-DOMAIN/projects/opsbrain -->
+        <a class="btn-link btn-link-primary" href="#top">&uarr; Back to Top</a>
+        <a class="btn-link" href="https://github.com/tonthatgiahuy16/OpsBrain" target="_blank" rel="noopener noreferrer">OpsBrain Repository &nearr;</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>OpsBrain &middot; Evidence updated 2026-12-16 &middot; MIT License</span>
+    <span>Tôn Thất Gia Huy &middot; <a href="https://github.com/tonthatgiahuy16/OpsBrain" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a> &middot; <a href="https://www.linkedin.com/in/ton-that-gia-huy/" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      /* Tabs (walkthrough chapters + architecture diagrams) */
+      document.querySelectorAll('[role="tablist"]').forEach(function (tablist) {
+        var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+        function activate(tab) {
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.tabIndex = selected ? 0 : -1;
+            var panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !selected;
+          });
+        }
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener('click', function () {
+            activate(tab);
+            var seek = tab.getAttribute('data-seek');
+            var vid = document.getElementById('walkthrough-video');
+            if (seek !== null && vid) {
+              var targetTime = Number(seek);
+              var jumpTo = function () {
+                vid.currentTime = targetTime;
+                var p = vid.play();
+                if (p && typeof p.catch === 'function') p.catch(function () {});
+              };
+              if (vid.readyState >= 1) {
+                jumpTo();
+              } else {
+                vid.addEventListener('loadedmetadata', jumpTo, { once: true });
+                vid.load();
+              }
+            }
+          });
+          tab.addEventListener('keydown', function (e) {
+            var next = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+            if (next !== null) {
+              e.preventDefault();
+              tabs[next].focus();
+              activate(tabs[next]);
+            }
+          });
+        });
+      });
+
+      /* Highlight the nav link of the section being read */
+      var links = Array.prototype.slice.call(document.querySelectorAll('.masthead-nav a'));
+      var byId = {};
+      links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+      if ('IntersectionObserver' in window) {
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+            var link = byId[entry.target.id];
+            if (link) {
+              link.classList.add('active');
+              link.setAttribute('aria-current', 'true');
+              if (link.scrollIntoView) {
+                var nav = link.parentElement;
+                nav.scrollTo({ left: link.offsetLeft - 24, behavior: reduceMotion ? 'auto' : 'smooth' });
+              }
+            }
+          });
+        }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+        Object.keys(byId).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) observer.observe(el);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
