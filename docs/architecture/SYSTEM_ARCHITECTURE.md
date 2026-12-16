@@ -8,12 +8,12 @@ OpsBrain is an evidence-first knowledge infrastructure for IT incident investiga
 flowchart TD
     User["Engineer (Obsidian Desktop)"] --> Plugin["Obsidian Plugin (Thin Client)"]
     Plugin -->|HTTPS/HTTP + Bearer Token| API["FastAPI Gateway"]
-    API -->|opsbrain_app (RLS Enforced)| PG[("PostgreSQL + pgvector")]
+    API -->|opsbrain_app, RLS enforced| PG["PostgreSQL + pgvector"]
     API -->|Bounded Concurrency| Ollama["Local Ollama (Embed & LLM)"]
-    Ingest["Ingestion Worker"] -->|opsbrain_worker (BYPASSRLS)| PG
-    Reindex["Reindex Worker"] -->|opsbrain_worker (BYPASSRLS)| PG
+    Ingest["Ingestion Worker"] -->|opsbrain_worker, BYPASSRLS| PG
+    Reindex["Reindex Worker"] -->|opsbrain_worker, BYPASSRLS| PG
     Reindex --> Ollama
-    API -->|Terminal Audit Events| Audit[("audit_events Table")]
+    API -->|Terminal Audit Events| Audit["audit_events Table"]
 ```
 
 ## 2. Query, ACL & Revalidation Flow
